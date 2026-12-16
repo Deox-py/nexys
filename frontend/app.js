@@ -618,37 +618,43 @@ function runCommand(raw, print) {
 function viewReview() {
   let selected = null;
   let tab = "concepto";
+  const knowledge = {"dns":["DNS — resolución de nombres","El cliente consulta un resolver; este puede responder desde caché o consultar servidores raíz, TLD y autoritativos. Los registros A y AAAA contienen direcciones IPv4 e IPv6; el TTL limita la caché.","Ejecuta nslookup ejemplo.com y compara con nslookup ejemplo.com 8.8.8.8 si la política lo permite. Un timeout y NXDOMAIN tienen significados distintos."],"dhcp":["DHCP — configuración automática","DORA negocia una concesión temporal. DHCPv4 utiliza UDP 67 en servidor y 68 en cliente; un relay permite alcanzar servidores de otra subred.","Consulta ipconfig /all; identifica DHCP habilitado, servidor, concesión, máscara, gateway y DNS. Renueva solo después de revisar el enlace."],"dora":["DORA — negociación DHCP","Discover busca servidores; Offer propone una concesión; Request selecciona una oferta; ACK confirma la configuración.","En una captura autorizada de Wireshark usa el filtro dhcp y compara los cuatro mensajes. Ausencia de Offer orienta a enlace, VLAN, relay o servidor."],"gateway":["Puerta de enlace","La tabla de rutas decide el siguiente salto. Para destinos fuera de la subred, el cliente entrega la trama al router según la ruta aplicable.","Consulta route print y ipconfig. Prueba ping a la gateway; un timeout por sí solo no demuestra caída."],"apipa":["APIPA — IPv4 link-local","Windows puede asignar 169.254.0.0/16 cuando no obtiene una concesión DHCP. Es conectividad local limitada, no evidencia concluyente de servidor caído.","Revisa enlace, DHCP habilitado y alcance del incidente. Ejecuta ipconfig /renew cuando proceda y verifica la configuración resultante."],"ping":["Ping — ICMP","Echo Request y Echo Reply permiten medir respuesta y latencia. ICMP puede estar filtrado aunque el servicio TCP funcione.","Compara ping a gateway y destino autorizado. Registra pérdida y latencia; comprueba el puerto del servicio por separado."],"nslookup":["Nslookup — diagnóstico DNS","Consulta un servidor DNS y muestra la respuesta. No reproduce necesariamente toda la resolución del navegador, que puede usar caché o DNS seguro.","Ejecuta nslookup ejemplo.com. Identifica servidor consultado, respuesta, NXDOMAIN o timeout; compara con el DNS corporativo autorizado."],"private":["IPv4 privada y NAT","RFC 1918 reserva 10/8, 172.16/12 y 192.168/16. NAT es una forma habitual, no obligatoria, de conectar estas redes con internet.","Identifica el rango de tu IP con ipconfig. Compara con la red esperada; no confundas una IP privada con ausencia de internet."],"mask":["Máscara y prefijo IPv4","Un /24 contiene 256 direcciones; normalmente 254 son asignables. La operación AND entre IP y máscara obtiene la dirección de red.","Compara 192.168.1.50/24 con 192.168.2.1/24: pertenecen a redes distintas. Comprueba la máscara antes de modificar rutas."],"tracert":["Tracert — ruta IP","Incrementa el TTL de las sondas para provocar respuestas de routers intermedios. Las rutas de ida y vuelta pueden diferir.","Ejecuta tracert -d ejemplo.com. Un salto sin respuesta no implica fallo si los siguientes responden."],"mac":["Direcciones IP y MAC","La IP identifica interfaces a nivel de red; la MAC identifica interfaces en el enlace local y puede ser administrada o aleatorizada.","Consulta getmac e ipconfig /all. Relaciona la interfaz activa con su dirección física sin asumir que es inmutable."],"arp":["ARP — resolución local IPv4","ARP consulta por broadcast quién posee una IPv4 local y guarda la asociación IP-MAC en caché. No resuelve direcciones de redes remotas.","Ejecuta ping a la gateway y luego arp -a. Identifica la entrada correspondiente; una entrada ausente no demuestra por sí sola una avería."]};
+  let stage = 0, server = true;
   const render = () => {
     if (!selected) {
       $("#main").innerHTML = `<h1>Fichas de conocimiento</h1>
         <p class="lead">Comprende primero. La información está visible desde el principio: nada que adivinar ni revelar. Sin recompensas por pulsar botones.</p>
         ${FLASHCARDS.map((c, i) => `<div class="card" style="margin-bottom:10px">
           <p class="muted small">Fundamentos de redes · ${String(i + 1).padStart(2, "0")} / ${String(FLASHCARDS.length).padStart(2, "0")}</p>
-          <h2>${esc(c.front)}</h2><p>${esc(c.back)}</p>
+          <h2>${esc(knowledge[c.id]?.[0] || c.front)}</h2><p>${esc(c.back)}</p>
           <div class="btn-row"><button class="btn secondary" data-card="${c.id}" type="button">Explorar ficha</button></div></div>`).join("")}`;
       document.querySelectorAll("[data-card]").forEach((b) =>
-        b.addEventListener("click", () => { selected = FLASHCARDS.find((c) => c.id === b.dataset.card); tab = "concepto"; render(); }));
+        b.addEventListener("click", () => { selected = FLASHCARDS.find((c) => c.id === b.dataset.card); tab = "concepto"; stage=0; server=true; render(); }));
       return;
     }
     const c = selected;
     const body = tab === "concepto"
       ? `<p>${esc(c.back)}</p>`
       : tab === "funcionamiento"
-        ? `<p>${esc(c.deep || c.back)}</p>`
-        : `<p>Aplícalo en el laboratorio y en tickets: diagnostica con evidencia, verifica el resultado y documenta causa y solución. La práctica evaluable está en Laboratorio y en la evaluación, no aquí.</p>
+        ? `<p>${esc(knowledge[c.id]?.[1] || c.deep || c.back)}</p>`
+        : `<p>${esc(knowledge[c.id]?.[2] || c.deep || c.back)}</p>
            <div class="btn-row"><button class="btn" id="kc-lab" type="button">Ir al laboratorio</button></div>`;
+    const simulator = ["dhcp","dora","apipa"].includes(c.id) && tab === "funcionamiento" ? `<div class="card"><h3>Simulador DORA</h3><label><input id="kc-server" type="checkbox" ${server?"checked":""}> Servidor disponible</label><p aria-live="polite">${["Cliente sin concesión","Discover → búsqueda","Offer ← propuesta","Request → solicitud","ACK ← concesión: 192.168.1.105","Sin oferta: Windows puede usar APIPA 169.254.10.25"][stage]}</p><button class="btn" id="kc-next" type="button">${stage>=4?"Reiniciar":"Siguiente paso"}</button></div>` : "";
     $("#main").innerHTML = `<p class="muted small">NEXYS / KNOWLEDGE CARDS</p>
-      <h1>${esc(c.front)}</h1>
+      <h1>${esc(knowledge[c.id]?.[0] || c.front)}</h1>
       <div class="btn-row">
         ${[["concepto", "Concepto"], ["funcionamiento", "Funcionamiento"], ["practica", "Práctica"]].map(([id, label]) =>
           `<button class="btn ${tab === id ? "" : "secondary"}" data-tab="${id}" type="button">${label}</button>`).join("")}
       </div>
-      <div class="card">${body}</div>
+      <div class="card">${body}</div>${simulator}
       <p class="muted small">Ficha educativa · Sin recompensas por pulsar botones. Consulta ilimitada.</p>
       <div class="btn-row"><button class="btn secondary" id="kc-back" type="button">Volver a las fichas</button></div>`;
     document.querySelectorAll("[data-tab]").forEach((b) =>
       b.addEventListener("click", () => { tab = b.dataset.tab; render(); }));
     $("#kc-back").addEventListener("click", () => { selected = null; render(); });
+    const toggle = $("#kc-server"), next = $("#kc-next");
+    if(toggle) toggle.addEventListener("change", () => {server=toggle.checked; stage=0; render();});
+    if(next) next.addEventListener("click", () => {stage=stage>=4?0:!server&&stage===1?5:stage+1; render();});
     const labBtn = $("#kc-lab");
     if (labBtn) labBtn.addEventListener("click", () => go("lab"));
   };
