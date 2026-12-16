@@ -1,3 +1,6 @@
+Va, Maick. En el editor: Ctrl + A para seleccionar todo, borra, y pega esto completo:
+
+yaml
 # NExys - compilación de instaladores en GitHub Actions (gratis para repos públicos).
 # Se ejecuta al hacer push a main o manualmente desde la pestaña Actions.
 # Resultados: artefactos descargables con el instalador de Windows y el APK de Android.
@@ -78,6 +81,8 @@ jobs:
           java-version: "17"
       - name: Instalar Android SDK y NDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools"
       - name: Aceptar licencias e instalar paquetes
         run: |
           yes | sdkmanager --licenses > /dev/null || true
@@ -108,3 +113,6 @@ jobs:
           name: nexys-android
           path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+
+
+Después Commit changes dos veces y me avisas.
