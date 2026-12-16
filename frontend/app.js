@@ -139,18 +139,18 @@ const ROUTES = [
 ];
 
 const FLASHCARDS = [
-  { id: "dns", front: "¿Qué hace el DNS?", back: "Traduce nombres (ejemplo.com) a direcciones IP. Sin DNS, la red puede funcionar por IP pero no por nombre." },
-  { id: "dhcp", front: "¿Qué entrega el DHCP?", back: "Configuración automática: IP, máscara, puerta de enlace y servidores DNS, mediante el proceso DORA." },
-  { id: "dora", front: "¿Qué significa DORA?", back: "Discover, Offer, Request, Acknowledge: los 4 pasos con los que un equipo obtiene su IP por DHCP." },
-  { id: "gateway", front: "¿Para qué sirve la puerta de enlace?", back: "Es la salida de tu red local: todo tráfico hacia otra red (internet) pasa por el router/gateway." },
-  { id: "apipa", front: "Ves una IP 169.254.x.x. ¿Qué pasó?", back: "APIPA: el equipo no recibió respuesta del DHCP y se autoasignó una IP. Revisa cable/Wi-Fi y el servidor DHCP." },
-  { id: "ping", front: "¿Qué comprueba ping?", back: "Alcanzabilidad y latencia usando ICMP. Ping a la gateway prueba tu red local; ping a 8.8.8.8 prueba salida a internet." },
-  { id: "nslookup", front: "ping 8.8.8.8 funciona pero no abre ninguna web. ¿Sospechoso?", back: "DNS. Compruébalo con nslookup ejemplo.com: si no resuelve, el problema es de nombres, no de conexión." },
-  { id: "private", front: "Rangos de IP privada más comunes", back: "192.168.0.0/16, 10.0.0.0/8 y 172.16.0.0/12. No se enrutan en internet; salen vía NAT." },
-  { id: "mask", front: "¿Qué indica la máscara /24?", back: "255.255.255.0: los primeros 24 bits son la red y quedan 254 direcciones útiles para equipos." },
-  { id: "tracert", front: "¿Para qué sirve tracert?", back: "Muestra los saltos (routers) hasta el destino y dónde se detiene el tráfico: ideal para ubicar el tramo que falla." },
-  { id: "mac", front: "IP vs MAC", back: "La IP es lógica y cambia según la red; la MAC es física, viene en la tarjeta de red y opera en la red local (capa 2)." },
-  { id: "arp", front: "¿Qué hace ARP?", back: "Asocia una IP local con la MAC del equipo dueño de esa IP, para poder entregarle las tramas en la LAN." },
+  { id: "dns", front: "¿Qué hace el DNS?", back: "Traduce nombres (ejemplo.com) a direcciones IP. Sin DNS, la red puede funcionar por IP pero no por nombre.", deep: "Por qué importa: casi todo servicio se accede por nombre. Ejemplo: ping 8.8.8.8 responde pero ping ejemplo.com falla = sospecha DNS. Comprueba con nslookup ejemplo.com y revisa qué servidor responde. Error frecuente: cambiar la IP cuando el fallo es de resolución." },
+  { id: "dhcp", front: "¿Qué entrega el DHCP?", back: "Configuración automática: IP, máscara, puerta de enlace y servidores DNS, mediante el proceso DORA.", deep: "Por qué importa: sin DHCP el equipo puede quedar sin IP útil. Ejemplo: al conectar, Windows pide configuración y el router responde. Comprueba con ipconfig /all: busca Servidor DHCP, gateway y DNS. Error frecuente: renovar sin revisar cable/Wi-Fi ni si el adaptador usa DHCP." },
+  { id: "dora", front: "¿Qué significa DORA?", back: "Discover, Offer, Request, Acknowledge: los 4 pasos con los que un equipo obtiene su IP por DHCP.", deep: "Por qué importa: cada paso puede fallar en un punto distinto. Discover busca servidor, Offer propone, Request acepta y Acknowledge confirma. Si no hay Offer, revisa enlace, VLAN/puerto y servicio DHCP antes de tocar el equipo." },
+  { id: "gateway", front: "¿Para qué sirve la puerta de enlace?", back: "Es la salida de tu red local: todo tráfico hacia otra red (internet) pasa por el router/gateway.", deep: "Por qué importa: sin gateway solo hablas con tu red local. Ejemplo: ping a otro PC local funciona pero ninguna web abre. Comprueba ipconfig y ping a la gateway. Error frecuente: poner una gateway fuera de tu subred." },
+  { id: "apipa", front: "Ves una IP 169.254.x.x. ¿Qué pasó?", back: "APIPA: el equipo no recibió respuesta del DHCP y se autoasignó una IP. Revisa cable/Wi-Fi y el servidor DHCP.", deep: "Por qué importa: 169.254.x.x no es una IP de trabajo, es un síntoma. Significa que no llegó una concesión DHCP utilizable. Revisa enlace, Wi-Fi, puerto/VLAN y DHCP; después ipconfig /renew y verifica IP, máscara, gateway y DNS." },
+  { id: "ping", front: "¿Qué comprueba ping?", back: "Alcanzabilidad y latencia usando ICMP. Ping a la gateway prueba tu red local; ping a 8.8.8.8 prueba salida a internet.", deep: "Por qué importa: separa capas del problema. Ping a gateway prueba LAN, a 8.8.8.8 prueba salida IP y a un nombre prueba también DNS. Un timeout puede ser filtrado ICMP, no siempre caída. Documenta destino, pérdida y latencia." },
+  { id: "nslookup", front: "ping 8.8.8.8 funciona pero no abre ninguna web. ¿Sospechoso?", back: "DNS. Compruébalo con nslookup ejemplo.com: si no resuelve, el problema es de nombres, no de conexión.", deep: "Por qué importa: distingue conexión de resolución de nombres. Si nslookup falla, revisa servidor DNS configurado y si responde; si resuelve pero HTTPS falla, sigue con puerto/servicio. No concluyas «sin internet» solo porque una web no abre." },
+  { id: "private", front: "Rangos de IP privada más comunes", back: "192.168.0.0/16, 10.0.0.0/8 y 172.16.0.0/12. No se enrutan en internet; salen vía NAT.", deep: "Por qué importa: reconocerlas evita diagnósticos absurdos y errores de NAT. 192.168.1.50 es local; para salir a internet el router la traduce. Si un equipo recibe una IP pública inesperada o de otra red, revisa origen y configuración." },
+  { id: "mask", front: "¿Qué indica la máscara /24?", back: "255.255.255.0: los primeros 24 bits son la red y quedan 254 direcciones útiles para equipos.", deep: "Por qué importa: la máscara decide qué destinos son locales y cuáles van a la gateway. En /24, 192.168.1.50 y 192.168.1.1 son vecinos; 192.168.2.1 ya es otra red. Máscara errónea = rutas locales imposibles." },
+  { id: "tracert", front: "¿Para qué sirve tracert?", back: "Muestra los saltos (routers) hasta el destino y dónde se detiene el tráfico: ideal para ubicar el tramo que falla.", deep: "Por qué importa: ubica el tramo donde se detiene el tráfico. Asteriscos pueden ser filtrado ICMP, no prueba automática de avería. Compara con ping a gateway y a destino, y documenta el último salto que responde." },
+  { id: "mac", front: "IP vs MAC", back: "La IP es lógica y cambia según la red; la MAC es física, viene en la tarjeta de red y opera en la red local (capa 2).", deep: "Por qué importa: en la LAN la entrega final usa MAC; entre redes manda la IP y cada router reescribe la trama. Ejemplo: cambiar de Wi-Fi cambia tu IP, no la MAC de la tarjeta. Útil para reservas DHCP e inventario." },
+  { id: "arp", front: "¿Qué hace ARP?", back: "Asocia una IP local con la MAC del equipo dueño de esa IP, para poder entregarle las tramas en la LAN.", deep: "Por qué importa: si ARP no resuelve la gateway, el equipo no puede entregarle tramas aunque la IP parezca correcta. Comprueba con arp -a tras ping a la gateway. Entrada ausente no prueba caída: puede no haber tráfico reciente." },
 ];
 
 const GLOSSARY = [
@@ -634,7 +634,7 @@ function viewReview() {
       <p class="muted">${queue.length} ${esc(t("cardsLeft"))}</p>
       <div class="flash" id="flash" tabindex="0" role="button" aria-label="Tarjeta de repaso">
         <div class="front">${esc(card.front)}</div>
-        ${flipped ? `<div class="back">${esc(card.back)}</div>` : `<div class="back small">${esc(t("tapToFlip"))}</div>`}
+        ${flipped ? `<div class="back">${esc(card.back)}</div>${card.deep ? `<div class="back small" style="margin-top:10px;text-align:left">${esc(card.deep)}</div>` : ""}` : `<div class="back small">${esc(t("tapToFlip"))}</div>`}
       </div>
       ${flipped ? `<div class="btn-row" style="justify-content:center">
         <button class="btn secondary" data-grade="0" type="button">${esc(t("again"))}</button>
@@ -650,14 +650,19 @@ function viewReview() {
         const grade = Number(b.dataset.grade);
         const prev = state.cards[card.id] || { interval: 0 };
         const day = 24 * 60 * 60 * 1000;
+        const today = new Date().toDateString();
         let interval;
-        if (grade === 0) interval = 0;                                   // vuelve hoy
+        if (grade === 0) interval = 0;                                   // reaprender: vuelve en 10 min, sin XP
         else if (grade === 1) interval = Math.max(1, Math.round(prev.interval * 1.2) || 1);
         else if (grade === 2) interval = prev.interval ? Math.round(prev.interval * 2.2) : 2;
         else interval = prev.interval ? Math.round(prev.interval * 3.5) : 4;
-        state.cards[card.id] = { interval, due: Date.now() + interval * day };
+        const due = grade === 0 ? Date.now() + 10 * 60 * 1000 : Date.now() + interval * day;
+        // Anti-farmeo: "Otra vez" nunca da XP y cada tarjeta solo recompensa una vez al día.
+        const earnsXp = grade > 0 && prev.lastXpDay !== today;
+        state.cards[card.id] = { interval, due, lastXpDay: earnsXp ? today : prev.lastXpDay };
         persist();
-        addXp(2);
+        if (earnsXp) addXp(2);
+        else toast(grade === 0 ? "Sin XP: vuelve en 10 min para reaprenderla" : "XP ya ganado hoy en esta tarjeta");
         queue = dueCards();
         flipped = false;
         render();
