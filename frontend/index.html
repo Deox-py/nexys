@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>NExys - Aprende tecnología practicando</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar" aria-label="Navegación principal">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">N</div>
+        <div>
+          <div class="brand-name">NExys</div>
+          <div class="brand-sub" data-i18n="brandSub">Aprende practicando</div>
+        </div>
+      </div>
+      <nav id="nav"></nav>
+      <div class="sidebar-foot">
+        <div class="xp-mini">
+          <div class="xp-mini-row">
+            <span id="side-level">Nivel 1</span>
+            <span id="side-xp">0 XP</span>
+          </div>
+          <div class="bar"><div id="side-bar" class="bar-fill"></div></div>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Idioma / Idioma">
+          <button id="lang-es" class="lang-btn" type="button">ES</button>
+          <button id="lang-pt" class="lang-btn" type="button">PT</button>
+        </div>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
