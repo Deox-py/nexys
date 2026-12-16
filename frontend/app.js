@@ -614,75 +614,43 @@ function runCommand(raw, print) {
   }
 }
 
-/* ---------- Repaso SRS: respuesta activa, nada de voltear gratis ---------- */
+/* ---------- Fichas de conocimiento: enciclopedia interactiva, sin XP por navegar ---------- */
 function viewReview() {
-  let queue = dueCards();
-  let answered = null; // null | { ok:boolean }
-  const optionsFor = (card) => {
-    const others = FLASHCARDS.filter((c) => c.id !== card.id);
-    const seed = [...card.id].reduce((a, ch) => a + ch.charCodeAt(0), 0);
-    const picks = [0, 5, 9].map((n) => others[(seed + n) % others.length]);
-    const opts = [card, ...picks];
-    return opts.sort((a, b) => ((seed * (a.id.length + 3)) % 7) - ((seed * (b.id.length + 3)) % 7));
-  };
+  let selected = null;
+  let tab = "concepto";
   const render = () => {
-    if (!queue.length) {
-      $("#main").innerHTML = `<h1>${esc(t("reviewTitle"))}</h1>
-        <p class="lead">${esc(t("reviewLead"))}</p>
-        <div class="card"><p>${esc(t("noCards"))}</p>
-        <div class="btn-row"><button class="btn" id="rev-lesson" type="button">${esc(t("navLesson"))}</button></div></div>`;
-      $("#rev-lesson").addEventListener("click", () => go("lesson"));
+    if (!selected) {
+      $("#main").innerHTML = `<h1>Fichas de conocimiento</h1>
+        <p class="lead">Comprende primero. La información está visible desde el principio: nada que adivinar ni revelar. Sin recompensas por pulsar botones.</p>
+        ${FLASHCARDS.map((c, i) => `<div class="card" style="margin-bottom:10px">
+          <p class="muted small">Fundamentos de redes · ${String(i + 1).padStart(2, "0")} / ${String(FLASHCARDS.length).padStart(2, "0")}</p>
+          <h2>${esc(c.front)}</h2><p>${esc(c.back)}</p>
+          <div class="btn-row"><button class="btn secondary" data-card="${c.id}" type="button">Explorar ficha</button></div></div>`).join("")}`;
+      document.querySelectorAll("[data-card]").forEach((b) =>
+        b.addEventListener("click", () => { selected = FLASHCARDS.find((c) => c.id === b.dataset.card); tab = "concepto"; render(); }));
       return;
     }
-    const card = queue[0];
-    const opts = optionsFor(card);
-    $("#main").innerHTML = `
-      <h1>${esc(t("reviewTitle"))}</h1>
-      <p class="lead">Responde antes de ver la solución. Elegir bien por descarte no cuenta como dominar.</p>
-      <p class="muted">${queue.length} ${esc(t("cardsLeft"))}</p>
-      <div class="flash"><div class="front">${esc(card.front)}</div></div>
-      <div class="btn-row" style="flex-direction:column;align-items:stretch">
-        ${opts.map((o) => `<button class="btn secondary" data-opt="${o.id}" type="button" ${answered ? "disabled" : ""} style="text-align:left;${answered && o.id === card.id ? "border-color:#50c8b2" : ""}">${esc(o.back)}</button>`).join("")}
+    const c = selected;
+    const body = tab === "concepto"
+      ? `<p>${esc(c.back)}</p>`
+      : tab === "funcionamiento"
+        ? `<p>${esc(c.deep || c.back)}</p>`
+        : `<p>Aplícalo en el laboratorio y en tickets: diagnostica con evidencia, verifica el resultado y documenta causa y solución. La práctica evaluable está en Laboratorio y en la evaluación, no aquí.</p>
+           <div class="btn-row"><button class="btn" id="kc-lab" type="button">Ir al laboratorio</button></div>`;
+    $("#main").innerHTML = `<p class="muted small">NEXYS / KNOWLEDGE CARDS</p>
+      <h1>${esc(c.front)}</h1>
+      <div class="btn-row">
+        ${[["concepto", "Concepto"], ["funcionamiento", "Funcionamiento"], ["practica", "Práctica"]].map(([id, label]) =>
+          `<button class="btn ${tab === id ? "" : "secondary"}" data-tab="${id}" type="button">${label}</button>`).join("")}
       </div>
-      ${answered ? `<div class="card" style="margin-top:12px">
-        <p><b>${answered.ok ? "Correcto." : "No. Esa no es."}</b> ${esc(card.back)}</p>
-        ${card.deep ? `<p class="muted">${esc(card.deep)}</p>` : ""}
-        <div class="btn-row" style="justify-content:center">
-          <button class="btn secondary" data-grade="0" type="button">${esc(t("again"))}</button>
-          <button class="btn secondary" data-grade="1" type="button">${esc(t("hard"))}</button>
-          <button class="btn" data-grade="2" type="button" ${answered.ok ? "" : "disabled"}>${esc(t("good"))}</button>
-          <button class="btn" data-grade="3" type="button" ${answered.ok ? "" : "disabled"}>${esc(t("easy"))}</button>
-        </div></div>` : ""}`;
-    document.querySelectorAll("[data-opt]").forEach((b) =>
-      b.addEventListener("click", () => { if (answered) return; answered = { ok: b.dataset.opt === card.id }; render(); }));
-    document.querySelectorAll("[data-grade]").forEach((b) =>
-      b.addEventListener("click", () => {
-        if (b.disabled) return;
-        document.querySelectorAll("[data-grade]").forEach((x) => { x.disabled = true; });
-        const grade = Number(b.dataset.grade);
-        const prev = state.cards[card.id] || { interval: 0, stability: 0, difficulty: 5, reps: 0, lapses: 0 };
-        const day = 24 * 60 * 60 * 1000;
-        const today = new Date().toDateString();
-        const wasDue = !state.cards[card.id] || (prev.due || 0) <= Date.now();
-        let stability = prev.stability || 0;
-        let difficulty = Math.min(10, Math.max(1, prev.difficulty || 5));
-        let interval;
-        if (grade === 0) { stability = Math.max(0.01, stability * 0.35); difficulty = Math.min(10, difficulty + 0.8); interval = 0; }
-        else if (grade === 1) { stability = stability ? stability * 1.25 : 1; difficulty = Math.min(10, difficulty + 0.3); interval = Math.max(1, Math.round(stability)); }
-        else if (grade === 2) { stability = stability ? stability * (2.4 - difficulty * 0.08) : 2.5; interval = Math.max(1, Math.round(stability)); }
-        else { stability = stability ? stability * (3.6 - difficulty * 0.1) : 4.5; difficulty = Math.max(1, difficulty - 0.4); interval = Math.max(1, Math.round(stability)); }
-        const due = grade === 0 ? Date.now() + 10 * 60 * 1000 : Date.now() + interval * day;
-        const earnsXp = grade > 0 && answered && answered.ok && wasDue && prev.lastXpDay !== today;
-        state.cards[card.id] = { interval, due, stability, difficulty,
-          reps: (prev.reps || 0) + 1, lapses: (prev.lapses || 0) + (grade === 0 ? 1 : 0),
-          lastReview: Date.now(), lastXpDay: earnsXp ? today : prev.lastXpDay };
-        persist();
-        if (earnsXp) addXp(2);
-        else toast(grade === 0 ? "Sin XP: vuelve en 10 min para reaprenderla" : "Sin XP duplicado hoy en esta tarjeta");
-        queue = dueCards();
-        answered = null;
-        render();
-      }));
+      <div class="card">${body}</div>
+      <p class="muted small">Ficha educativa · Sin recompensas por pulsar botones. Consulta ilimitada.</p>
+      <div class="btn-row"><button class="btn secondary" id="kc-back" type="button">Volver a las fichas</button></div>`;
+    document.querySelectorAll("[data-tab]").forEach((b) =>
+      b.addEventListener("click", () => { tab = b.dataset.tab; render(); }));
+    $("#kc-back").addEventListener("click", () => { selected = null; render(); });
+    const labBtn = $("#kc-lab");
+    if (labBtn) labBtn.addEventListener("click", () => go("lab"));
   };
   render();
 }
