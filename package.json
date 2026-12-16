@@ -1,0 +1,1 @@
+{"description":"NExys - plataforma interactiva de aprendizaje tecnologico (Rust/Tauri)","devDependencies":{"@tauri-apps/cli":"^2"},"name":"nexys","private":true,"scripts":{"android:build":"tauri android build --apk --debug","android:init":"tauri android init","build":"tauri build","dev":"tauri dev","tauri":"tauri"},"version":"0.1.0"}
