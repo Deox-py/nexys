@@ -614,10 +614,17 @@ function runCommand(raw, print) {
   }
 }
 
-/* ---------- Repaso SRS ---------- */
+/* ---------- Repaso SRS: respuesta activa, nada de voltear gratis ---------- */
 function viewReview() {
   let queue = dueCards();
-  let flipped = false;
+  let answered = null; // null | { ok:boolean }
+  const optionsFor = (card) => {
+    const others = FLASHCARDS.filter((c) => c.id !== card.id);
+    const seed = [...card.id].reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    const picks = [0, 5, 9].map((n) => others[(seed + n) % others.length]);
+    const opts = [card, ...picks];
+    return opts.sort((a, b) => ((seed * (a.id.length + 3)) % 7) - ((seed * (b.id.length + 3)) % 7));
+  };
   const render = () => {
     if (!queue.length) {
       $("#main").innerHTML = `<h1>${esc(t("reviewTitle"))}</h1>
@@ -628,33 +635,35 @@ function viewReview() {
       return;
     }
     const card = queue[0];
+    const opts = optionsFor(card);
     $("#main").innerHTML = `
       <h1>${esc(t("reviewTitle"))}</h1>
-      <p class="lead">${esc(t("reviewLead"))}</p>
+      <p class="lead">Responde antes de ver la solución. Elegir bien por descarte no cuenta como dominar.</p>
       <p class="muted">${queue.length} ${esc(t("cardsLeft"))}</p>
-      <div class="flash" id="flash" tabindex="0" role="button" aria-label="Tarjeta de repaso">
-        <div class="front">${esc(card.front)}</div>
-        ${flipped ? `<div class="back">${esc(card.back)}</div>${card.deep ? `<div class="back small" style="margin-top:10px;text-align:left">${esc(card.deep)}</div>` : ""}` : `<div class="back small">${esc(t("tapToFlip"))}</div>`}
+      <div class="flash"><div class="front">${esc(card.front)}</div></div>
+      <div class="btn-row" style="flex-direction:column;align-items:stretch">
+        ${opts.map((o) => `<button class="btn secondary" data-opt="${o.id}" type="button" ${answered ? "disabled" : ""} style="text-align:left;${answered && o.id === card.id ? "border-color:#50c8b2" : ""}">${esc(o.back)}</button>`).join("")}
       </div>
-      ${flipped ? `<div class="btn-row" style="justify-content:center">
-        <button class="btn secondary" data-grade="0" type="button">${esc(t("again"))}</button>
-        <button class="btn secondary" data-grade="1" type="button">${esc(t("hard"))}</button>
-        <button class="btn" data-grade="2" type="button">${esc(t("good"))}</button>
-        <button class="btn" data-grade="3" type="button">${esc(t("easy"))}</button>
-      </div>` : ""}`;
-    const flip = () => { flipped = true; render(); };
-    $("#flash").addEventListener("click", flip);
-    $("#flash").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+      ${answered ? `<div class="card" style="margin-top:12px">
+        <p><b>${answered.ok ? "Correcto." : "No. Esa no es."}</b> ${esc(card.back)}</p>
+        ${card.deep ? `<p class="muted">${esc(card.deep)}</p>` : ""}
+        <div class="btn-row" style="justify-content:center">
+          <button class="btn secondary" data-grade="0" type="button">${esc(t("again"))}</button>
+          <button class="btn secondary" data-grade="1" type="button">${esc(t("hard"))}</button>
+          <button class="btn" data-grade="2" type="button" ${answered.ok ? "" : "disabled"}>${esc(t("good"))}</button>
+          <button class="btn" data-grade="3" type="button" ${answered.ok ? "" : "disabled"}>${esc(t("easy"))}</button>
+        </div></div>` : ""}`;
+    document.querySelectorAll("[data-opt]").forEach((b) =>
+      b.addEventListener("click", () => { if (answered) return; answered = { ok: b.dataset.opt === card.id }; render(); }));
     document.querySelectorAll("[data-grade]").forEach((b) =>
       b.addEventListener("click", () => {
-        if (b.disabled) return; // anti-carrera: doble clic rápido no duplica recompensa
+        if (b.disabled) return;
         document.querySelectorAll("[data-grade]").forEach((x) => { x.disabled = true; });
         const grade = Number(b.dataset.grade);
         const prev = state.cards[card.id] || { interval: 0, stability: 0, difficulty: 5, reps: 0, lapses: 0 };
         const day = 24 * 60 * 60 * 1000;
         const today = new Date().toDateString();
         const wasDue = !state.cards[card.id] || (prev.due || 0) <= Date.now();
-        // FSRS simplificado: estabilidad (días hasta olvidar) y dificultad 1-10.
         let stability = prev.stability || 0;
         let difficulty = Math.min(10, Math.max(1, prev.difficulty || 5));
         let interval;
@@ -663,16 +672,15 @@ function viewReview() {
         else if (grade === 2) { stability = stability ? stability * (2.4 - difficulty * 0.08) : 2.5; interval = Math.max(1, Math.round(stability)); }
         else { stability = stability ? stability * (3.6 - difficulty * 0.1) : 4.5; difficulty = Math.max(1, difficulty - 0.4); interval = Math.max(1, Math.round(stability)); }
         const due = grade === 0 ? Date.now() + 10 * 60 * 1000 : Date.now() + interval * day;
-        // Anti-farmeo: "Otra vez" nunca da XP, solo repaso programado y una vez por tarjeta/día.
-        const earnsXp = grade > 0 && wasDue && prev.lastXpDay !== today;
+        const earnsXp = grade > 0 && answered && answered.ok && wasDue && prev.lastXpDay !== today;
         state.cards[card.id] = { interval, due, stability, difficulty,
           reps: (prev.reps || 0) + 1, lapses: (prev.lapses || 0) + (grade === 0 ? 1 : 0),
           lastReview: Date.now(), lastXpDay: earnsXp ? today : prev.lastXpDay };
         persist();
         if (earnsXp) addXp(2);
-        else toast(grade === 0 ? "Sin XP: vuelve en 10 min para reaprenderla" : "XP ya ganado hoy en esta tarjeta");
+        else toast(grade === 0 ? "Sin XP: vuelve en 10 min para reaprenderla" : "Sin XP duplicado hoy en esta tarjeta");
         queue = dueCards();
-        flipped = false;
+        answered = null;
         render();
       }));
   };
