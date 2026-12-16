@@ -647,19 +647,27 @@ function viewReview() {
     $("#flash").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
     document.querySelectorAll("[data-grade]").forEach((b) =>
       b.addEventListener("click", () => {
+        if (b.disabled) return; // anti-carrera: doble clic rápido no duplica recompensa
+        document.querySelectorAll("[data-grade]").forEach((x) => { x.disabled = true; });
         const grade = Number(b.dataset.grade);
-        const prev = state.cards[card.id] || { interval: 0 };
+        const prev = state.cards[card.id] || { interval: 0, stability: 0, difficulty: 5, reps: 0, lapses: 0 };
         const day = 24 * 60 * 60 * 1000;
         const today = new Date().toDateString();
+        const wasDue = !state.cards[card.id] || (prev.due || 0) <= Date.now();
+        // FSRS simplificado: estabilidad (días hasta olvidar) y dificultad 1-10.
+        let stability = prev.stability || 0;
+        let difficulty = Math.min(10, Math.max(1, prev.difficulty || 5));
         let interval;
-        if (grade === 0) interval = 0;                                   // reaprender: vuelve en 10 min, sin XP
-        else if (grade === 1) interval = Math.max(1, Math.round(prev.interval * 1.2) || 1);
-        else if (grade === 2) interval = prev.interval ? Math.round(prev.interval * 2.2) : 2;
-        else interval = prev.interval ? Math.round(prev.interval * 3.5) : 4;
+        if (grade === 0) { stability = Math.max(0.01, stability * 0.35); difficulty = Math.min(10, difficulty + 0.8); interval = 0; }
+        else if (grade === 1) { stability = stability ? stability * 1.25 : 1; difficulty = Math.min(10, difficulty + 0.3); interval = Math.max(1, Math.round(stability)); }
+        else if (grade === 2) { stability = stability ? stability * (2.4 - difficulty * 0.08) : 2.5; interval = Math.max(1, Math.round(stability)); }
+        else { stability = stability ? stability * (3.6 - difficulty * 0.1) : 4.5; difficulty = Math.max(1, difficulty - 0.4); interval = Math.max(1, Math.round(stability)); }
         const due = grade === 0 ? Date.now() + 10 * 60 * 1000 : Date.now() + interval * day;
-        // Anti-farmeo: "Otra vez" nunca da XP y cada tarjeta solo recompensa una vez al día.
-        const earnsXp = grade > 0 && prev.lastXpDay !== today;
-        state.cards[card.id] = { interval, due, lastXpDay: earnsXp ? today : prev.lastXpDay };
+        // Anti-farmeo: "Otra vez" nunca da XP, solo repaso programado y una vez por tarjeta/día.
+        const earnsXp = grade > 0 && wasDue && prev.lastXpDay !== today;
+        state.cards[card.id] = { interval, due, stability, difficulty,
+          reps: (prev.reps || 0) + 1, lapses: (prev.lapses || 0) + (grade === 0 ? 1 : 0),
+          lastReview: Date.now(), lastXpDay: earnsXp ? today : prev.lastXpDay };
         persist();
         if (earnsXp) addXp(2);
         else toast(grade === 0 ? "Sin XP: vuelve en 10 min para reaprenderla" : "XP ya ganado hoy en esta tarjeta");
