@@ -471,12 +471,12 @@ function renderQuiz() {
 }
 
 /* ---------- Laboratorio: terminal simulada + escenario ---------- */
-const lab = { broken: true, hintsUsed: 0, diagnosed: false };
+const lab = { broken: true, hintsUsed: 0, diagnosed: false, gatewayVerified: false, dnsVerified: false };
 const LAB_HINTS = [
   "Pista 1: empieza mirando la configuración actual del equipo. ¿Qué comando la muestra en Windows?",
   "Pista 2: la IP empieza por 169.254… Eso tiene nombre propio (APIPA) y apunta a un servicio concreto que no respondió.",
   "Pista 3: el servicio que asigna IP automáticamente es DHCP. Hay un comando ipconfig con un modificador para pedir una configuración nueva.",
-  "Pista 4: prueba `ipconfig /renew` y luego verifica con `ping 192.168.1.1` y `ping ejemplo.com`.",
+  "Pista 4: prueba `ipconfig /renew` y luego verifica con `ping 192.168.1.1` y `nslookup ejemplo.com`, después `ping ejemplo.com`.",
 ];
 
 function viewLab() {
@@ -492,10 +492,11 @@ function viewLab() {
       <div class="btn-row">
         <button class="btn secondary" id="lab-hint" type="button">Pedir una pista</button>
         <button class="btn secondary" id="lab-reset" type="button">Reiniciar escenario</button>
-        <span id="lab-status" class="muted">${lab.broken ? "" : "Estado: conexión reparada ✓"}</span>
+        <span id="lab-status" class="muted">${lab.broken ? "" : "Estado: IP recuperada; falta verificar"}</span>
       </div>
       <div id="lab-hints"></div>
     </div>
+    <section class="card"><h2>Guía de procedimientos</h2><p class="muted">Consulta cómo ejecutar cada acción en un equipo real. La terminal inferior es simulada.</p><div id="procedure-guide"></div></section>
     <div class="terminal">
       <div class="terminal-head"><b>NExys LAB</b><span class="tag teal">Simulación</span></div>
       <p class="muted small" style="margin:0 0 10px">${esc(t("labHint"))}</p>
@@ -507,6 +508,7 @@ function viewLab() {
         <button class="btn" type="submit">${esc(t("run"))}</button>
       </form>
     </div>`;
+  renderProcedureGuide();
   const out = $("#term-out");
   const print = (text, cls) => {
     const div = document.createElement("div");
@@ -526,7 +528,7 @@ function viewLab() {
     } else toast("Ya usaste todas las pistas.");
   });
   $("#lab-reset").addEventListener("click", () => {
-    lab.broken = true; lab.hintsUsed = 0; lab.diagnosed = false;
+    lab.broken = true; lab.hintsUsed = 0; lab.diagnosed = false; lab.gatewayVerified = false; lab.dnsVerified = false;
     viewLab();
   });
   $("#term-form").addEventListener("submit", (e) => {
@@ -554,19 +556,19 @@ function runCommand(raw, print) {
   } else if (cmd === "ipconfig") {
     if (arg === "/renew") {
       if (lab.broken) {
-        lab.broken = false;
+        lab.broken = false; lab.gatewayVerified = false; lab.dnsVerified = false;
         print("Renovando configuración DHCP…\nNueva IP: 192.168.1.50  Máscara: 255.255.255.0\nPuerta de enlace: 192.168.1.1  DNS: 192.168.1.1", "good");
-        print("Ahora verifica: ping a la gateway y a un nombre (ej.: ping ejemplo.com).");
-        const st = $("#lab-status"); if (st) st.textContent = "Estado: conexión reparada ✓";
+        print("Ahora verifica: ping a la gateway, nslookup ejemplo.com y ping ejemplo.com.");
+        const st = $("#lab-status"); if (st) st.textContent = "Estado: IP recuperada; falta verificar";
         addXp(30, "labRenew");
       } else print("La configuración ya es válida (192.168.1.50). Nada que renovar.");
     } else if (arg === "/release") {
-      lab.broken = true;
+      lab.broken = true; lab.gatewayVerified = false; lab.dnsVerified = false;
       print("Configuración liberada. El equipo quedó sin IP válida (APIPA al reconectar).");
     } else if (arg === "/flushdns") {
       print("Caché de resolución DNS vaciada correctamente.");
     } else {
-      print(`Adaptador Ethernet:\n   Dirección IPv4 . . . . . . . . : ${ip}\n   Máscara de subred . . . . . . . : 255.255.0.0\n   Puerta de enlace predeterminada : ${gw || "(ninguna)"}` +
+      print(`Adaptador Ethernet:\n   Dirección IPv4 . . . . . . . . : ${ip}\n   Máscara de subred . . . . . . . : ${lab.broken ? "255.255.0.0" : "255.255.255.0"}\n   Puerta de enlace predeterminada : ${gw || "(ninguna)"}` +
         (arg === "/all" ? `\n   Servidor DHCP . . . . . . . . . : ${lab.broken ? "(sin respuesta)" : "192.168.1.1"}\n   Servidores DNS . . . . . . . . : ${lab.broken ? "(ninguno)" : "192.168.1.1"}\n   Dirección física (MAC) . . . . : 8C-16-45-2A-9F-01` : ""));
       if (lab.broken && !lab.diagnosed) {
         lab.diagnosed = true;
@@ -580,21 +582,25 @@ function runCommand(raw, print) {
       print(`Haciendo ping a ${arg}…\nError general. Paquetes: enviados = 4, recibidos = 0, perdidos = 4 (100% pérdida).`, "err");
     } else if (arg === "192.168.1.1") {
       print("Respuesta desde 192.168.1.1: tiempo=1ms TTL=64 (x4). Gateway alcanzable.", "good");
-      addXp(10, "labPingGw");
+      lab.gatewayVerified = true; addXp(10, "labPingGw");
     } else if (arg === "8.8.8.8") {
       print("Respuesta desde 8.8.8.8: tiempo=12ms TTL=117 (x4). Hay salida a internet.", "good");
-    } else {
+    } else if (arg === "ejemplo.com") {
       print(`Haciendo ping a ${arg} [192.0.2.10]…\nRespuesta: tiempo=18ms TTL=54 (x4). El nombre resolvió y el servidor responde.`, "good");
-      if (!state.labSolved) {
+      if (lab.diagnosed && lab.gatewayVerified && lab.dnsVerified) {
+        const status = $("#lab-status"); if (status) status.textContent = "Estado: ticket verificado";
+        if (!state.labSolved) {
         state.labSolved = true; persist();
         print("✓ Ticket #1042 resuelto y verificado. Documenta causa (DHCP/APIPA) y solución (/renew).", "good");
         addXp(40, "labSolved");
-      }
-    }
+        }
+      } else print("Falta evidencia: inspección inicial, ping a gateway y nslookup ejemplo.com.", "err");
+    } else print("Destino no definido en este escenario; no se puede inferir conectividad.", "err");
   } else if (cmd === "nslookup") {
     if (!arg) { print("Uso: nslookup <nombre>", "err"); return; }
     if (lab.broken) print(`Servidor: (desconocido)\n*** No se puede resolver ${arg}: sin servidor DNS configurado.`, "err");
-    else print(`Servidor: 192.168.1.1\nNombre: ${arg}\nDirección: 192.0.2.10`, "good");
+    else if (arg === "ejemplo.com") { lab.dnsVerified = true; print(`Servidor: 192.168.1.1\nNombre: ${arg}\nDirección: 192.0.2.10`, "good"); }
+    else print("Nombre no definido en este escenario.", "err");
   } else if (cmd === "tracert") {
     if (!arg) { print("Uso: tracert <ip o nombre>", "err"); return; }
     if (lab.broken) print("Traza a " + arg + ":\n  1  *  *  *  Tiempo de espera agotado.\nEl tráfico ni siquiera sale del equipo.", "err");
@@ -704,7 +710,7 @@ async function viewSettings() {
     if (!confirm(t("resetConfirm"))) return;
     const lang = state.lang;
     state = defaultState(); state.lang = lang;
-    lab.broken = true; lab.hintsUsed = 0; lab.diagnosed = false;
+    lab.broken = true; lab.hintsUsed = 0; lab.diagnosed = false; lab.gatewayVerified = false; lab.dnsVerified = false;
     persist(); renderSidebar(); go("panel");
   });
   $("#export-btn").addEventListener("click", async () => {
