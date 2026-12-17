@@ -133,6 +133,9 @@ async function exercise(browser, [width, height], language) {
     assert.ok(await main.locator(".searchable:visible").count() > 0);
     await tap(main.locator(".searchable:visible").first());
     await audit("reference");
+    await click("predict","0");
+    assert.ok((await main.locator("#reason").innerText()).length>20);
+    await click("predict","1");
     await tap(main.locator(".back"));
     for (const group of ["procedures","glossary"]) {
       await click("tab",group);
@@ -171,6 +174,25 @@ async function exercise(browser, [width, height], language) {
       if (id === "task") await snapshot("task");
       await tap(main.locator(".back"));
     }
+    await main.locator("#lab-find").fill("tickets");
+    assert.equal(await ui("lab","tickets").isVisible(),true);
+    await main.locator("#lab-find").fill("");
+    assert.equal(await ui("hub").count(),13);
+    for(const [id,action] of [["customer","cust-pick"],["noclive","noc-pick"],["guided","g-pick"],["deep911","deep-pick"],["interviewpt","i-pick"]]){
+      await click("hub",id);
+      if(id==="noclive")await click("noc-var","wan");
+      await click(action,"1");
+      await audit("feedback/"+id);
+      assert.equal(await main.locator(".review-answer").count(),1);
+      await click("continue-case");
+      await tap(main.locator(".back").first());
+    }
+    await click("hub","diagrams");await click("diag-pick","subnet");
+    await click("diag-jump","2");await audit("subnet");
+    await tap(main.locator(".back").first());
+    await click("hub","workshop");
+    assert.equal(await main.locator("nexys-network").count(),1);
+    await tap(main.locator(".back").first());
     await click("lab","windows");
     await command("ipconfig /foo");
     assert.equal(await main.locator(".terminal .warn").count(),1);

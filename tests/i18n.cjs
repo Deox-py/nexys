@@ -25,6 +25,8 @@ for (const id of globalThis.Labs.ids) {
   assert.notEqual(en.goal, es.goal, id + " EN goal translated");
 }
 // Lesson glossary for every lesson
+require("../frontend/course.ops.js");
+assert.equal(Course.flatMap(m=>m.lessons).length,37);
 for (const m of globalThis.Course) for (const l of m.lessons)
   assert.ok(globalThis.LessonDepth.LESSON_GLOSSARY[l.id]?.length >= 3, l.id + " glossary");
 // Automation lab solvable in EN path

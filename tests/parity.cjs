@@ -53,3 +53,20 @@ for (let l=0;l<3;l++){
  }
 }
 console.log("WorkShift: evidence, recovery, verification and XP passed in ES/PT/EN");
+
+// Contrast of primary controls, including the dark-mode override.
+const css=fs.readFileSync(__dirname+"/../frontend/styles.css","utf8");
+const luminance=hex=>hex.match(/../g).reduce((n,h,i)=>{
+ const u=parseInt(h,16)/255;
+ return n+[.2126,.7152,.0722][i]*(u<=.04045?u/12.92:((u+.055)/1.055)**2.4);
+},0);
+for(const theme of ["graphite","violet","midnight","ocean","amber","light"]){
+ const vars={};
+ for(const [,sel,body] of css.matchAll(/(:root(?:\[data-theme="\w+"\]|:not\(\[data-theme="light"\]\))?)\{([^}]+)\}/g)){
+  if(sel!==":root"&&sel!==':root[data-theme="'+theme+'"]'&&!(theme!=="light"&&sel.includes(":not")))continue;
+  for(const [,k,v] of body.matchAll(/--([a-z-]+):#([a-f0-9]{6})/gi))vars[k]=v;
+ }
+ const [a,b]=[vars.violet,vars["primary-text"]].map(luminance).sort((a,b)=>b-a);
+ assert((a+.05)/(b+.05)>=4.5,theme);
+ console.log(theme,"primary contrast",((a+.05)/(b+.05)).toFixed(2));
+}

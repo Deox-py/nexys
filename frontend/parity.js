@@ -234,17 +234,27 @@ const DIAGRAMS={
  dns:{name:["Resolución DNS","Resolução DNS","DNS resolution"],steps:[["El navegador pide la IP de portal.test","O navegador pede o IP de portal.test","Browser asks for portal.test IP"],["Caché local: sin respuesta","Cache local: sem resposta","Local cache: no answer"],["Resolver recursivo consulta raíz → TLD → autoritativo","Resolvedor recursivo consulta raiz → TLD → autoritativo","Recursive resolver queries root → TLD → authoritative"],["Respuesta A 192.0.2.10 con TTL; se guarda en caché","Resposta A 192.0.2.10 com TTL; salva em cache","A record 192.0.2.10 with TTL; cached"]]},
  dora:{name:["DHCP DORA","DHCP DORA","DHCP DORA"],steps:[["Discover: el cliente busca servidores (broadcast)","Discover: o cliente procura servidores (broadcast)","Discover: client broadcasts for servers"],["Offer: el servidor propone IP, máscara, gateway, DNS","Offer: o servidor propõe IP, máscara, gateway, DNS","Offer: server proposes IP, mask, gateway, DNS"],["Request: el cliente acepta la oferta","Request: o cliente aceita a oferta","Request: client accepts the offer"],["ACK: concesión confirmada con tiempo de alquiler","ACK: concessão confirmada com tempo de aluguel","ACK: lease confirmed"]]},
  subnet:{name:["Subnetting /24 → /26","Subnetting /24 → /26","Subnetting /24 → /26"],steps:[["Red padre 192.168.1.0/24: 256 direcciones","Rede pai 192.168.1.0/24: 256 endereços","Parent 192.168.1.0/24: 256 addresses"],["Pedir 2 bits prestados: 4 subredes /26","Pegar 2 bits emprestados: 4 sub-redes /26","Borrow 2 bits: 4 subnets /26"],["Bloques: .0, .64, .128, .192 (62 hosts útiles c/u)","Blocos: .0, .64, .128, .192 (62 hosts úteis cada)","Blocks: .0, .64, .128, .192 (62 usable hosts each)"],["Gateway típico: primera IP útil de cada bloque","Gateway típico: primeiro IP útil de cada bloco","Typical gateway: first usable IP per block"]]},
- osi:{name:["Modelo OSI en un ping","Modelo OSI num ping","OSI model in a ping"],steps:[["Aplicación: comando ping","Aplicação: comando ping","Application: ping command"],["Transporte/Red: ICMP dentro de IP, ruta por gateway","Transporte/Rede: ICMP dentro de IP, rota pelo gateway","Transport/Network: ICMP inside IP, routed via gateway"],["Enlace: trama Ethernet con MAC del siguiente salto","Enlace: quadro Ethernet com MAC do próximo salto","Link: Ethernet frame with next-hop MAC"],["Física: bits por cable/Wi-Fi; la respuesta recorre inverso","Física: bits por cabo/Wi-Fi; a resposta volta inverso","Physical: bits over cable/Wi-Fi; reply returns"]]},
+ osi:{name:["Modelo OSI en un ping","Modelo OSI num ping","OSI model in a ping"],steps:[["Aplicación: comando ping","Aplicação: comando ping","Application: ping command"],["Red: ICMP viaja en IP sin TCP ni UDP","Rede: ICMP viaja em IP sem TCP nem UDP","Network: ICMP travels in IP without TCP or UDP"],["Enlace: trama Ethernet con MAC del siguiente salto","Enlace: quadro Ethernet com MAC do próximo salto","Link: Ethernet frame with next-hop MAC"],["Física: bits por cable/Wi-Fi; el retorno puede usar otra ruta","Física: bits por cabo/Wi-Fi; a volta pode usar outra rota","Physical: bits over cable/Wi-Fi; reply returns"]]},
  tcp:{name:["Handshake TCP","Handshake TCP","TCP handshake"],steps:[["SYN: cliente propone conexión y secuencia","SYN: cliente propõe conexão e sequência","SYN: client proposes connection and sequence"],["SYN-ACK: servidor acepta y propone la suya","SYN-ACK: servidor aceita e propõe a sua","SYN-ACK: server accepts and proposes its own"],["ACK: conexión establecida, empiezan los datos","ACK: conexão estabelecida, começam os dados","ACK: connection established, data flows"],["FIN/ACK: cierre ordenado al terminar","FIN/ACK: fechamento ordenado ao terminar","FIN/ACK: orderly close when done"]]}};
 let diagId="dns",diagStep=0;
+const frames={
+ dns:["PC → DNS?","Cache ∅","DNS → NS","A · 192.0.2.10"],
+ dora:["Discover →","← Offer","Request →","← ACK"],
+ subnet:["/24 · 256","/26 × 4",".0 .64 .128 .192",".1 .65 .129 .193"],
+ osi:["ping","IP · ICMP","Ethernet","01001101"],
+ tcp:["SYN →","← SYN + ACK","ACK →","FIN ⇄ ACK"]
+};
 function diagramsView(){
-  const d=DIAGRAMS[diagId];
-  return title(tr("Diagramas vivos","Diagramas vivos","Live diagrams"),tr("Manipula paso a paso. Sin XP: comprender, no farmear.","Manipule passo a passo. Sem XP: compreender, não farmar.","Step through it. No XP: understand, don't farm."))+
-    `<div class="actions">${Object.entries(DIAGRAMS).map(([id,v])=>pBtn(pair(v.name),"diag-pick",id,id===diagId?"primary":"soft")).join("")}</div>`+
-    pCard(pair(d.name),`<ol>${d.steps.map((st,i)=>`<li class="${i<=diagStep?"ok":""}">${i<=diagStep?"✓ ":""}${pair(st)}</li>`).join("")}</ol>
-      <div class="actions">${pBtn(diagStep>=d.steps.length-1?tr("Reiniciar","Reiniciar","Restart"):tr("Siguiente paso","Próximo passo","Next step"),"diag-next")}</div>`);
+ const d=DIAGRAMS[diagId],end=diagStep===d.steps.length-1;
+ return title(tr("Diagramas vivos","Diagramas vivos","Live diagrams"))+
+ '<div class="actions">'+Object.entries(DIAGRAMS).map(([id,v])=>pBtn(pair(v.name),"diag-pick",id,id===diagId?"primary":"soft")).join("")+'</div>'+
+ pCard(pair(d.name),'<div class="stageboard"><div class="between">'+icon(diagId==="subnet"?"net":"win",32)+'<strong>'+frames[diagId][diagStep]+'</strong>'+icon(diagId==="osi"?"ops":"net",32)+'</div>'+
+ '<div class="stage-index">'+d.steps.map((_,i)=>'<button type="button" data-a="diag-jump" data-v="'+i+'" aria-current="'+(i===diagStep?"step":"false")+'">'+(i+1)+'</button>').join("")+'</div>'+
+ '<p role="status">'+pair(d.steps[diagStep])+'</p></div><div class="actions">'+
+ (diagStep?pBtn(tr("Anterior","Anterior","Back"),"diag-jump",String(diagStep-1)):"")+
+ pBtn(end?tr("Reiniciar","Reiniciar","Restart"):tr("Siguiente paso","Próximo passo","Next step"),"diag-next","","primary")+
+ (end?pBtn(tr("Practicar","Praticar","Practice"),"card",({dns:"dns",dora:"dora",subnet:"mask",osi:"ping",tcp:"ping"})[diagId]):"")+'</div>');
 }
-
 /* ---------- Comparisons ---------- */
 function compareView(){
   const rows=[
@@ -258,7 +268,7 @@ function compareView(){
   return title(tr("Comparativas","Comparativos","Comparisons"),tr("Salarios estimados Curitiba/remoto, no garantía","Salários estimados Curitiba/remoto, sem garantia","Estimated Curitiba/remote salaries, no guarantee"))+
     pCard("Service Desk vs NOC vs SOC",`<div class="card list">${rows.map(([a,b,c])=>`<div class="row"><span class="grow"><b>${a}</b><small>${b}</small></span><strong>${c}</strong></div>`).join("")}</div>
       <p>${tr("Ruta de Maick: entrar por SD/NOC N1 y especializarse en SOC. Pentesting es especialización posterior.","Rota do Maick: entrar por SD/NOC N1 e especializar-se em SOC. Pentesting é especialização posterior.","Maick's path: enter via SD/NOC N1, specialize in SOC. Pentesting comes later.")}</p>`)+
-    pCard("DNS vs DHCP vs Gateway",`<div class="card list">${proto.map(([a,b,c])=>`<div class="row"><span class="grow"><b>${a}</b><small>${b}</small></span><code>${c}</code></div>`).join("")}</div>`);
+    pCard("DNS vs DHCP vs Gateway",proto.map(([a,b,c])=>button('<span class="grow"><b>'+a+'</b><small>'+b+'</small></span><code>'+c+'</code>'+icon("right",16),"card",a.toLowerCase(),"row")).join(""));
 }
 
 /* ---------- Modules 9-11 with assessed practice ---------- */
@@ -386,7 +396,7 @@ function interviewPtView(){
 
 /* ---------- Automation module ---------- */
 function automationView(){
-  const code=(t,c)=>pCard(t,`<pre class="terminal">${esc(c)}</pre>`);
+  const code=(t,c)=>`<details class="card"><summary>${t}</summary><pre class="terminal">${esc(c)}</pre></details>`;
   return title(tr("Automatización","Automação","Automation"),tr("Python · Bash · PowerShell para logs","Python · Bash · PowerShell para logs","Python · Bash · PowerShell for logs"))+
    pCard(tr("Idea central","Ideia central","Core idea"),`<p>${tr("Automatizar es repetir un diagnóstico seguro: leer sin modificar, contar, agrupar por servicio y escribir un resumen. El log original es evidencia: nunca se borra ni se edita.","Automatizar é repetir um diagnóstico seguro: ler sem modificar, contar, agrupar por serviço e escrever um resumo. O log original é evidência: nunca se apaga nem edita.","Automation repeats a safe diagnosis: read without modifying, count, group by service and write a summary. The original log is evidence: never delete or edit it.")}</p>`)+
    code("Python",`from collections import Counter
@@ -436,21 +446,52 @@ function resetAcademy(){
 }
 
 /* ---------- Actions ---------- */
+// Hold the case open until the learner reads the feedback.
+
+const coaching=[
+ "La recuperación oficial protege la cuenta sin pedir secretos.|A recuperação oficial protege a conta sem pedir segredos.|Official recovery protects the account without soliciting secrets.",
+ "Una página de prueba confirma si la cola correcta entregó el trabajo.|Uma página de teste confirma se a fila correta entregou o trabalho.|A test page confirms delivery by the right queue.",
+ "Webmail permite seguir trabajando y aislar el fallo del cliente.|O webmail permite trabalhar e isolar a falha local.|Webmail preserves access and isolates client issues.",
+ "Los intervalos regulares ayudan a correlacionar los registros del túnel.|Intervalos regulares ajudam a correlacionar logs do túnel.|Regular intervals help correlate tunnel logs.",
+ "Una credencial antigua puede bloquear la cuenta de nuevo.|Uma credencial antiga pode bloquear a conta de novo.|Stale credentials can lock the account again.",
+ "Varios equipos afectados apuntan a un componente compartido.|Várias máquinas afetadas sugerem um componente compartilhado.|Multiple affected devices suggest a shared dependency.",
+ "El rechazo del receptor aporta evidencia sobre autenticación del dominio.|A rejeição indica problemas de autenticação do domínio.|The rejection provides evidence about domain authentication.",
+ "Registra la aprobación del responsable para limitar y justificar el acceso.|Registre a aprovação do responsável para justificar e limitar o acesso.|Record owner approval to justify and limit access.",
+ "Abrir el archivo aumenta el riesgo. Conserva el mensaje para análisis.|Abrir o arquivo aumenta o risco. Preserve a mensagem para análise.|Opening the file adds risk. Preserve the message for review.",
+ "Una sede sin servicio tiene más impacto que un fallo individual.|Uma filial parada afeta mais pessoas que uma falha individual.|A branch outage affects more people than a single fault."
+];
+function explainChoice(a,v){
+ const item=({"cust-pick":CUST[custStep],"noc-pick":NOCV[nocVar]?.steps[nocStep],"g-pick":GUIDED[gStep],"deep-pick":DEEP[deepStep],"i-pick":INTPT[iStep]})[a];
+ if(!item)return false;
+ const choice=item.opts[Number(v)],good=item.opts.find(o=>o[3]);
+ const reason=a==="cust-pick"?coaching[custStep].split("|"):item.why||item.b||null;
+
+ const host=$("#main .card .actions");
+ host.innerHTML='<div class="review-answer" role="status"><b>'+tr("Tu elección","Sua escolha","Your choice")+' · '+esc(optText(choice))+'</b><p>'+
+ (choice[3]?tr("Correcto","Correto","Correct"):tr("Respuesta recomendada","Resposta recomendada","Recommended response")+" · "+esc(optText(good)))+'</p>'+
+ (reason?'<p>'+esc(pair(reason))+'</p>':"")+'</div>'+pBtn(tr("Continuar","Continuar","Continue"),"continue-case","","primary");
+ host.querySelector("button").focus();
+ return true;
+}
+
 function parityAction(a,v){
+  if(a==="continue-case"){render();return true}
+  if(["cust-pick","noc-pick","deep-pick","g-pick","i-pick"].includes(a))explainChoice(a,v);
   const done=(id,pts)=>{parityAward(id,pts);save()};
   if(a.startsWith("ws-"))return wsAct(a,v);
   if(a==="cust-reset"){custStep=0;custScore=0;custCrit=false;custMsg="";render(false);return true}
-  if(a==="cust-pick"){const o=CUST[custStep].opts[Number(v)];if(o[3])custScore++;if(o[4])custCrit=true;custStep++;if(custStep>=CUST.length&&!custCrit&&custScore/CUST.length>=0.8)done("customer",60);else save();render(false);return true}
+  if(a==="cust-pick"){const o=CUST[custStep].opts[Number(v)];if(o[3])custScore++;if(o[4])custCrit=true;custStep++;if(custStep>=CUST.length&&!custCrit&&custScore/CUST.length>=0.8)done("customer",60);else save();return true}
   if(a==="noc-var"){nocVar=v;nocStep=0;nocScore=0;nocCrit=false;render(false);return true}
   if(a==="noc-reset"){nocVar=null;nocStep=0;nocScore=0;nocCrit=false;render(false);return true}
-  if(a==="noc-pick"){const o=NOCV[nocVar].steps[nocStep].opts[Number(v)];if(o[3])nocScore++;if(o[4])nocCrit=true;nocStep++;if(nocStep>=NOCV[nocVar].steps.length&&!nocCrit&&nocScore/NOCV[nocVar].steps.length>=0.8)done("noclive",60);else save();render(false);return true}
+  if(a==="noc-pick"){const o=NOCV[nocVar].steps[nocStep].opts[Number(v)];if(o[3])nocScore++;if(o[4])nocCrit=true;nocStep++;if(nocStep>=NOCV[nocVar].steps.length&&!nocCrit&&nocScore/NOCV[nocVar].steps.length>=0.8)done("noclive",60);else save();return true}
   if(a==="g-reset"){gStep=0;gScore=0;gMsg="";gHelp=false;render(false);return true}
   if(a==="g-help"){gHelp=true;render(false);return true}
-  if(a==="g-pick"){const g=GUIDED[gStep],o=g.opts[Number(v)];gMsg=pair(g.why);if(o[3])gScore++;gStep++;gHelp=false;if(gStep>=GUIDED.length&&gScore/GUIDED.length>=0.8)done("guided",40);else save();render(false);return true}
+  if(a==="g-pick"){const g=GUIDED[gStep],o=g.opts[Number(v)];gMsg="";if(o[3])gScore++;gStep++;gHelp=false;if(gStep>=GUIDED.length&&gScore/GUIDED.length>=0.8)done("guided",40);else save();return true}
   if(a==="diag-pick"){diagId=v;diagStep=0;render(false);return true}
+  if(a==="diag-jump"){diagStep=Number(v);render(false);return true}
   if(a==="diag-next"){diagStep=diagStep>=DIAGRAMS[diagId].steps.length-1?0:diagStep+1;render(false);return true}
   if(a==="deep-reset"){deepStep=0;deepScore=0;deepCrit=false;render(false);return true}
-  if(a==="deep-pick"){const o=DEEP[deepStep].opts[Number(v)];if(o[3])deepScore++;if(o[4])deepCrit=true;deepStep++;if(deepStep>=DEEP.length&&!deepCrit&&deepScore/DEEP.length>=0.8)done("deep911",60);else save();render(false);return true}
+  if(a==="deep-pick"){const o=DEEP[deepStep].opts[Number(v)];if(o[3])deepScore++;if(o[4])deepCrit=true;deepStep++;if(deepStep>=DEEP.length&&!deepCrit&&deepScore/DEEP.length>=0.8)done("deep911",60);else save();return true}
   if(a==="f-reset"){fStep=0;fByBlock={};fCrit=false;render(false);return true}
   if(a==="f-pick"){const f=FINAL[fStep],o=f[2][Number(v)];if(o[3])fByBlock[f[0]]=(fByBlock[f[0]]||0)+1;if(o[4])fCrit=true;fStep++;
     if(fStep>=FINAL.length){const good=Object.values(fByBlock).reduce((x,y)=>x+y,0);const blocksOk=FBLOCKS.every(([id])=>(fByBlock[id]||0)/FINAL.filter(x=>x[0]===id).length>=0.75);
@@ -458,7 +499,7 @@ function parityAction(a,v){
     render(false);return true}
   if(a==="apply-check"){const p=parityState();p.checks[v]=!p.checks[v];save();render(false);return true}
   if(a==="i-reset"){iStep=0;iScore=0;iCrit=false;render(false);return true}
-  if(a==="i-pick"){const o=INTPT[iStep].opts[Number(v)];if(o[3])iScore++;if(o[4])iCrit=true;iStep++;if(iStep>=INTPT.length&&!iCrit&&iScore/INTPT.length>=0.8)done("interviewpt",50);else save();render(false);return true}
+  if(a==="i-pick"){const o=INTPT[iStep].opts[Number(v)];if(o[3])iScore++;if(o[4])iCrit=true;iStep++;if(iStep>=INTPT.length&&!iCrit&&iScore/INTPT.length>=0.8)done("interviewpt",50);else save();return true}
   return false;
 }
 globalThis.ParityData={WS,CUST,NOCV,GUIDED,DIAGRAMS,DEEP,FINAL,FBLOCKS,APPLY,INTPT};

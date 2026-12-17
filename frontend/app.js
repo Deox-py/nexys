@@ -59,8 +59,9 @@ function save(){
   if(status==="unreadable") return;
   store.save(s);
 }
+let hubView="";
 function sidebar(){
-  const names=links(),current=({workshop:"route",lesson:"route",module:"route",lab:"labs",exam:"career",interview:"career",card:"learn",networkQuiz:"learn",workshift:"academy",customer:"academy",noclive:"academy",guided:"academy",deep911:"academy",finalexam:"academy",audit:"academy",diagrams:"academy",compare:"academy",ready:"academy",applyplan:"academy",interviewpt:"academy"})[page]||page;
+  const names=links(),current=hubView?"labs":({workshop:"route",lesson:"route",module:"route",lab:"labs",exam:"career",interview:"career",card:"learn",networkQuiz:"learn",workshift:"academy",customer:"academy",noclive:"academy",guided:"academy",deep911:"academy",finalexam:"academy",audit:"academy",diagrams:"academy",compare:"academy",ready:"academy",applyplan:"academy",interviewpt:"academy"})[page]||page;
   const nav=(id,mobile=false)=>button(icon(id)+`<span>${mobile&&id==="labs"?"Labs":names[id]}</span>`,"go",id,"navlink"+(current===id?" active":""));
   $("#sidebar").innerHTML=`<div class="brand">${brand}NExys</div>
     <nav aria-label="${tr("Principal","Principal")}">${["home","route","labs","review","learn","academy","career"].map(id=>nav(id)).join("")}</nav>
@@ -125,6 +126,7 @@ function menu(){
 }
 const back=(key,t=links()[key],v=key,a="go")=>button(icon("back",16)+esc(t),a,v,"link back");
 function workshopView(){
+  if(!param)return title(tr("Taller de redes","Oficina de redes","Network workshop · ES/PT"))+"<nexys-network></nexys-network>";
   const label=tr("Volver a la lección","Voltar à lição","Back to lesson");
   const exit=button(icon("back",16)+label,"lesson",param,"link back");
   return exit+title(tr("Taller de redes","Oficina de redes","Network workshop · ES/PT"))+
@@ -136,12 +138,13 @@ function render(top=true) {
   applyTheme();
   document.documentElement.lang=tr("es","pt-BR","en");
   sidebar();
-  $("#main").innerHTML=views[page]();
+  $("#main").innerHTML=(hubView?back("labs"):"")+views[page]();
   $("#main").setAttribute("aria-busy","false");
   if(top){ $("#main").focus({preventScroll:true});window.scrollTo(0,0) }
   notice();
 }
 function go(view,value=""){
+  if(view!==hubView)hubView="";
   page=view;param=value;feedback=null;stage=0;offline=false;
   if(page==="lesson"){s.last=param;save()}
   if(page==="lab"){
@@ -204,6 +207,7 @@ document.addEventListener("click",event=>{
   if(!b)return;
   if(!b.isConnected || b.disabled)return;
   const {a,v}=b.dataset;
+  if(a==="hub"){hubView=v;return go(v,v==="interview"?"0":"")}
   if(a==="workshop")return go("workshop",param);
   if(a==="go")return go(v);
   if(a==="language"){s.lang=v;save();return render(false)}
@@ -216,24 +220,9 @@ document.addEventListener("click",event=>{
 });
 document.addEventListener("change",async e=>{
   if(e.target.id==="server"){offline=!e.target.checked;stage=0;refreshDiagram()}
-  if(e.target.id==="cidr-range"){
-    const prefix=Number(e.target.value);
-    const octets=[0,0,0,0];
-    for(let i=0;i<4;i++){
-      const remaining=prefix-i*8;
-      if(remaining>=8)octets[i]=255;
-      else if(remaining>0)octets[i]=256-(1<<(8-remaining));
-    }
-    const mask=octets.join(".");
-    const block=32-prefix;
-    const addresses=2**block;
-    const hosts=prefix===32?1:prefix===31?2:Math.max(0,addresses-2);
-    $("#cidr-prefix").textContent="/"+prefix;
-    $("#cidr-mask").textContent=mask;
-    $("#cidr-addresses").textContent=addresses.toLocaleString(document.documentElement.lang);
-    $("#cidr-hosts").textContent=hosts.toLocaleString(document.documentElement.lang);
-  }
+  if(e.target.id==="cidr-range"){updatePrefix(e.target)}
   if(e.target.id==="file"){
+
     const f=e.target.files[0];
     if(!f)return;
     try{
@@ -250,7 +239,44 @@ document.addEventListener("submit",e=>{
   }else if(form.id==="command")labAction("submit",data.get("text"));
   else if(form.id==="quiz")gradeQuiz(data);
 });
+function updatePrefix(input){
+    const prefix=Number(input.value);
+    const octets=[0,0,0,0];
+    for(let i=0;i<4;i++){
+      const remaining=prefix-i*8;
+      if(remaining>=8)octets[i]=255;
+      else if(remaining>0)octets[i]=256-(1<<(8-remaining));
+    }
+    const mask=octets.join(".");
+    const block=32-prefix;
+    const addresses=2**block;
+    const hosts=prefix===32?1:prefix===31?2:Math.max(0,addresses-2);
+    $("#cidr-prefix").textContent="/"+prefix;
+    $("#cidr-mask").textContent=mask;
+    $("#cidr-addresses").textContent=addresses.toLocaleString(document.documentElement.lang);
+    $("#cidr-hosts").textContent=hosts.toLocaleString(document.documentElement.lang);
+  }
+
 document.addEventListener("input",e=>{
+  if(e.target.id==="cidr-range")updatePrefix(e.target);
+  if(e.target.id==="lab-find"){
+    const normalize=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+    const query=normalize(e.target.value.trim());
+    let count=0;
+    document.querySelectorAll(".hub-grid section").forEach(group=>{
+      let matches=0;
+      group.querySelectorAll("button").forEach(b=>{
+        b.hidden=!normalize(group.querySelector("h2").textContent+" "+b.textContent+" "+b.dataset.v).includes(query);
+        if(!b.hidden)matches++;
+      });
+      group.hidden=!matches;count+=matches;
+    });
+    $("#hub-empty").hidden=count>0;
+  }
+  if(e.target.matches(".walk input")){
+    const list=e.target.closest(".walk");
+    list.nextElementSibling.textContent=list.querySelectorAll(":checked").length+" / "+list.children.length;
+  }
   if(e.target.id==="search"){
     const term=e.target.value.toLowerCase().trim();
     document.querySelectorAll(".searchable").forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(term));

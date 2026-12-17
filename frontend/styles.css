@@ -2,7 +2,7 @@
 :root{
   color-scheme:dark;--bg:#0c0f18;--side:#10131e;--card:#151927;--line:#282e40;--text:#f0f2fc;
   --muted:#abb2c9;--violet:#b39bff;--blue:#83b9ff;--teal:#57dfcc;--warn:#ffc47d;
-  --primary-text:#ffffff;--hero1:#282049;--hero2:#1d1c39;--hero3:#1b213c;
+  --primary-text:#161424;--hero1:#282049;--hero2:#1d1c39;--hero3:#1b213c;
   font:16px/1.55 "Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg)
 }
 *{box-sizing:border-box}
@@ -171,7 +171,7 @@ summary{cursor:pointer;font-weight:600;padding:15px 0}
 :root[data-theme="midnight"]{--bg:#07111f;--side:#0a1626;--card:#102139;--line:#1d3552;--text:#edf7ff;--muted:#a7bdd1;--violet:#80aaff;--blue:#68c2ff;--teal:#55dbc2;--warn:#f7c86f;--hero1:#102139;--hero2:#0b1a2d;--hero3:#0c2438}
 :root[data-theme="ocean"]{--bg:#071416;--side:#0a1d20;--card:#10272a;--line:#1c4649;--text:#effffc;--muted:#abd0ce;--violet:#8fe6dc;--blue:#79bfff;--teal:#5de6c4;--warn:#f2c46e;--hero1:#12383b;--hero2:#10272a;--hero3:#0b202d}
 :root[data-theme="amber"]{--bg:#11100d;--side:#17150f;--card:#211e17;--line:#3d3727;--text:#fbf7ed;--muted:#bdb5a2;--violet:#ffc857;--blue:#78aef7;--teal:#75d8bd;--warn:#ff9f43;--primary-text:#17150f;--hero1:#3a311d;--hero2:#211e17;--hero3:#17251f}
-:root[data-theme="light"]{color-scheme:light;--bg:#f3f1f8;--side:#ebe8f4;--card:#ffffff;--line:#d8d2e5;--text:#201a32;--muted:#69627a;--violet:#6d4ad2;--blue:#356fd1;--teal:#087f75;--warn:#9a5a12;--hero1:#dfd4f7;--hero2:#eeeafd;--hero3:#dceafa}
+:root[data-theme="light"]{color-scheme:light;--primary-text:#ffffff;--bg:#f3f1f8;--side:#ebe8f4;--card:#ffffff;--line:#d8d2e5;--text:#201a32;--muted:#69627a;--violet:#6d4ad2;--blue:#356fd1;--teal:#087f75;--warn:#9a5a12;--hero1:#dfd4f7;--hero2:#eeeafd;--hero3:#dceafa}
 .theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
 .theme-option{display:grid;grid-template-columns:82px 1fr;align-items:center;text-align:left;gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:88px}
 .theme-option:hover,.theme-option.active{border-color:var(--violet);background:var(--soft,#25243a)}
@@ -223,3 +223,29 @@ summary{cursor:pointer;font-weight:600;padding:15px 0}
 .ws-file ul{padding-left:18px;color:var(--muted)}
 .ws-alert{border-left:3px solid var(--warn);padding-left:12px}
 .ws-chat{padding:12px 16px;background:var(--card);border-radius:4px 16px 16px 16px}.ws-chat b{color:var(--blue);font-size:.88rem}.ws-map svg{margin:auto;color:var(--teal)}
+
+/* Practice library */
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.hub-grid .card{margin:0;min-width:0}
+.hub-grid .row{min-width:0;padding-block:12px}
+.hub-grid .row[hidden],.hub-grid section[hidden],.searchable[hidden]{display:none}
+.glossaryGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));align-items:start}
+.glossaryCard summary,.card summary{min-height:44px;cursor:pointer;padding:10px 0;font-weight:600}
+.glossaryCard summary{color:var(--violet)}
+.walk{display:grid;gap:6px;margin-block:12px}
+.walk label{display:flex;align-items:flex-start;gap:9px;padding:12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.walk input{margin-top:3px}
+.walk label:has(:checked){border-color:var(--teal)}
+.specimen,.stageboard,.review-answer{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.specimen button{width:100%;justify-content:flex-start;text-align:left;padding:14px}
+.specimen code,.row code{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.specimen [aria-pressed=true],.stage-index [aria-current=step]{outline:2px solid var(--violet);color:var(--violet);background:var(--card)}
+#reason:not(:empty),.review-answer{padding:12px 14px;border-left:3px solid var(--violet);background:var(--bg);width:100%}
+.stageboard{background:var(--bg);border:1px solid var(--line);padding:16px;border-radius:12px;margin:12px 0}
+.stageboard strong{color:var(--teal);text-align:center;font:600 1rem monospace}
+.stage-index{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stage-index button{border-radius:9px;border:1px solid var(--line)}
+.flow b{padding:8px;min-width:0}
+:root[data-theme=light] .flow b{background:var(--bg);color:var(--text);border-color:var(--line)}
+:root[data-theme=light] .flow b.active{outline:2px solid var(--teal)}
+@media(max-width:450px){.flow{gap:3px}.flow b{font-size:.82rem;padding:6px}.flow svg{width:14px}.stageboard .between{flex-wrap:nowrap}.hub-grid .row{gap:8px}}

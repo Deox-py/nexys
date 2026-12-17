@@ -38,6 +38,29 @@ async function smoke(lang) {
   assert.equal((els["#main"].innerHTML.match(/theme-preview-/g)||[]).length >= 6, true, lang+" six theme previews");
   vm.runInContext(`go("lab","auto")`, ctx);
   assert.ok(els["#main"].innerHTML.length > 100, lang+" auto lab");
+  const run=code=>vm.runInContext(code,ctx);
+  run('go("labs")');
+  const hub=els["#main"].innerHTML;
+  assert.equal((hub.match(/data-a="hub"/g)||[]).length,13);
+  for(const id of ctx.Labs.ids)assert(hub.includes('data-a="lab" data-v="'+id+'"'));
+  for(const c of ctx.Reference.cards){
+    run('go("card","'+c.id+'")');
+    assert.equal((els["#main"].innerHTML.match(/data-a="predict"/g)||[]).length,2);
+    run('studyAction("predict","0")');
+    assert(els["#reason"].textContent.length>20);
+  }
+  for(const id of Object.keys(ctx.ParityData.DIAGRAMS)){
+    run('go("diagrams");parityAction("diag-pick","'+id+'")');
+    for(let k=0;k<4;k++){
+      assert(els["#main"].innerHTML.includes(ctx.ParityData.DIAGRAMS[id].steps[k][run("lang()")]));
+      run('parityAction("diag-next","")');
+    }
+  }
+  for(const m of ctx.Course)for(const l of m.lessons){
+    run('go("lesson","'+l.id+'")');
+    const content=els["#main"].innerHTML;
+    assert(content.includes("walk-count")&&content.includes("glossaryCard")&&!content.includes("undefined"),l.id);
+  }
   return html.length;
 }
 (async () => {

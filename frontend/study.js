@@ -117,7 +117,8 @@ function lessonView(){
   ${ptCard}
   <div id="diagram">${diagram(l.id,stage,offline)}</div>
   <section class="card"><h2>${tr("Procedimiento","Procedimento")}</h2>
-    <ol>${l.steps.map(step=>`<li>${esc(pair(step))}</li>`).join("")}</ol>
+    <div class="walk">${l.steps.map((step,i)=>`<label><input type="checkbox"><span>${num(i)} · ${esc(pair(step))}</span></label>`).join("")}</div>
+    <output class="walk-count">0 / ${l.steps.length}</output> · ${tr("Guía sin XP","Guia sem XP","Guide without XP")}
     <div class="callout"><b>${tr("Error frecuente","Erro frequente")}</b> · ${esc(pair(l.mistake))}</div>
     ${part(tr("Práctica guiada","Prática guiada"),l.practice)}
     <div class="actions">${button(icon("labs")+esc(Labs.view(Labs.create(l.lab),contentLang()).title),"lab",l.lab)}
@@ -130,13 +131,35 @@ function refreshDiagram(){
   $("#diagram button").focus({preventScroll:true});
 }
 function labIndex(){
-  const groups=[
-    [tr("Redes y monitoreo","Redes e monitoramento"),["network","monitor"]],
-    [tr("Windows y Active Directory","Windows e Active Directory"),["windows","powershell","ad","printer"]],
-    ["Service Desk",["task","tickets","mail"]],
-    ["Linux",["linux"]],[tr("Automatización","Automação","Automation"),["auto"]]];
-  return title(links().labs,tr("Entornos simulados por tipo. Usa solo datos ficticios.","Ambientes simulados por tipo. Use apenas dados fictícios."))+
-    groups.map(([name,ids])=>`<section class="card list"><h2>${name}</h2>${ids.map(labRow).join("")}</section>`).join("");
+ const groups=[
+ [tr("Tickets y turnos","Chamados e plantões","Tickets and shifts"),"desk",["tickets","customer","workshift","noclive"]],
+ [tr("Redes y monitoreo","Redes e monitoramento","Networks and monitoring"),"net",["workshop","network","windows","monitor"]],
+ [tr("Puesto de trabajo","Estação de trabalho","Workstation"),"win",["task","ad","mail","printer","powershell"]],
+ [tr("Linux y automatización","Linux e automação","Linux and automation"),"linux",["linux","auto"]],
+ [tr("Prácticas guiadas","Práticas guiadas","Guided practice"),"learn",["guided","diagrams","compare","deep911","networkQuiz"]],
+ [tr("Entrevistas y evaluación","Entrevistas e avaliação","Interviews and assessment"),"career",["interview","interviewpt","career","finalexam"]]];
+ const extras={
+ customer:["Customer LAB",tr("10 conversaciones con clientes","10 conversas com clientes","10 customer conversations")],
+ workshift:["WorkShift",tr("9 tickets con pruebas y seguimiento","9 chamados com evidências e retorno","9 tickets with evidence and follow-up")],
+ noclive:["NOC Live",tr("3 incidentes de guardia","3 incidentes de plantão","3 on-call incidents")],
+ workshop:[tr("Taller de redes","Oficina de redes","Network workshop"),"IP · DNS · DHCP · ES/PT"],
+ guided:[links().guided,tr("8 casos con pistas","8 casos com dicas","8 cases with hints")],
+ diagrams:[links().diagrams,"DNS · DHCP · CIDR · OSI · TCP"],
+ compare:[links().compare,"DNS · DHCP · Gateway"],
+ deep911:[links().deep911,"AD · M365 · SOC"],
+ networkQuiz:[tr("Prueba de redes","Prova de redes","Networking test"),"8 · DNS · DHCP · IPv4"],
+ interview:[tr("Entrevista técnica","Entrevista técnica","Technical interview"),"Service Desk N1"],
+ interviewpt:[tr("Entrevista en portugués","Entrevista em português","Portuguese interview"),"PT-BR"],
+ career:[tr("Evaluación práctica","Avaliação prática","Practical assessment"),"N1 · 50%"],
+ finalexam:[links().finalexam,"20 · N1"]};
+ const row=(id,mark)=>{
+   if(!extras[id])return labRow(id);
+   const [label,hint]=extras[id];
+   return button(tile(mark,"teal")+'<span class="grow"><b>'+esc(label)+'</b><small>'+esc(hint)+'</small></span>'+icon("right",17),"hub",id,"row");
+ };
+ return title(links().labs,tr("Elige una práctica. Usa datos ficticios.","Escolha uma prática. Use dados fictícios.","Choose an exercise. Use fictional data."))+
+ '<input type="search" id="lab-find" aria-label="'+links().labs+'" placeholder="'+tr("Buscar tickets, DNS, Linux…","Buscar chamados, DNS, Linux…","Find tickets, DNS, Linux…")+'">'+
+ '<div class="hub-grid">'+groups.map(([name,mark,ids])=>'<section class="card list"><h2>'+name+'</h2>'+ids.map(id=>row(id,mark)).join("")+'</section>').join("")+'</div><p id="hub-empty" role="status" hidden>'+tr("Sin resultados. Prueba otro término.","Sem resultados. Tente outro termo.","No results. Try another term.")+'</p>';
 }
 function labView(){
   return (fromLesson?back("route",pair(lesson(fromLesson).title),fromLesson,"lesson"):back("labs"))+sandbox(s.labs[param],false);
@@ -206,24 +229,52 @@ function library(){
   return title(links().learn)+`<div class="actions">${Object.entries(tabs).map(([k,n])=>button(n,"tab",k,k===selectedTab?"primary":"soft")).join("")}
     ${button(tr("Prueba de redes","Prova de redes"),"go","networkQuiz","link")}</div>
     <input id="search" type="search" placeholder="${tr("Buscar","Buscar")}" aria-label="${tr("Buscar","Buscar")}">
-    ${selectedTab==="glossary"?`<div class="glossaryGrid">${Reference.glossary.map(c=>`<article class="card glossaryCard searchable"><span class="eyebrow">${tr("Término","Termo")}</span><h2>${esc(pair(c.title))}</h2><p>${esc(pair(c.what))}</p></article>`).join("")}</div>`:
-    `<div class="card list">${Reference[selectedTab].map(c=>selectedTab==="cards"?
+    ${selectedTab==="glossary"?`<div class="glossaryGrid">${Reference.glossary.map(c=>`<details class="card glossaryCard searchable"><summary>${esc(pair(c.title))}</summary><p>${esc(pair(c.what))}</p></details>`).join("")}</div>`:
+    `<div class="card list">${(selectedTab==="cards"?Object.keys(specimens).map(id=>Reference.cards.find(x=>x.id===id)):Reference[selectedTab]).map(c=>selectedTab==="cards"?
       button(`<span class="grow"><b>${esc(pair(c.title))}</b><small>${esc(pair(c.what))}</small></span>${icon("right")}`,"card",c.id,"row searchable"):
       `<details class="searchable"><summary>${esc(pair(c.title))}</summary>${c.what?`<p>${esc(pair(c.what))}</p>`:
-        [["why","Objetivo","Objetivo"],["how","Pasos","Passos"],["verify","Verificación","Verificação"],["risk","Riesgo","Risco"]].map(([key,es,pt])=>`<p><b>${tr(es,pt)}</b> · ${esc(pair(c[key]))}</p>`).join("")}</details>`).join("")}</div>`}`;
+        [["why","Objetivo","Objetivo"],["how","Pasos","Passos"],["risk","Riesgo","Risco"],["verify","Verificación","Verificação"]].map(([key,es,pt])=>`<details><summary>${tr(es,pt)}</summary><p>${esc(pair(c[key]))}</p></details>`).join("")}</details>`).join("")}</div>`}`;
+}
+// Two observations per topic. The learner picks the one that meets the criterion.
+const specimens={
+ private:["network","172.20.0.5","172.32.0.5",0,"¿Cuál es privada según RFC 1918?|Qual é privada pela RFC 1918?|Which is private under RFC 1918?","El segundo octeto del bloque 172.16/12 va de 16 a 31.|O segundo octeto do bloco 172.16/12 vai de 16 a 31.|The second octet of 172.16/12 ranges from 16 to 31."],
+ mask:["network","192.168.2.1","192.168.1.220",1,"¿Qué destino es local para 192.168.1.50/24?|Qual destino é local para 192.168.1.50/24?|Which address is local to 192.168.1.50/24?","Con /24 deben coincidir los tres primeros octetos.|Em /24 os três primeiros octetos devem coincidir.|A /24 requires the first three octets to match."],
+ mac:["network","02:42:AC:11:00:02","10.14.22.6",0,"¿Qué identificador de interfaz aparece en la trama Ethernet?|Qual identificador de interface aparece no quadro Ethernet?|Which interface identifier appears in the Ethernet frame?","La MAC usa seis octetos hexadecimales. La otra dirección es IPv4.|A MAC usa seis octetos hexadecimais. O outro endereço é IPv4.|A MAC uses six hex octets. The other address is IPv4."],
+ arp:["windows","192.168.1.1 → 02:11:22:33:44:55","portal.test → 192.0.2.10",0,"¿Qué asociación muestra arp -a?|Qual associação aparece em arp -a?|Which mapping appears in arp -a?","ARP relaciona la IP local con una MAC. Los nombres se consultan por DNS.|ARP associa o IP local a uma MAC. Nomes são consultados via DNS.|ARP maps a local IP to a MAC. DNS handles names."],
+ dhcp:["network","IPv4: 192.168.1.30","DHCP: ON · ACK · 8 h",1,"¿Qué evidencia confirma una concesión dinámica?|Qual evidência confirma uma concessão dinâmica?|What confirms a dynamic lease?","Una IP también puede ser manual. El ACK confirma la concesión en este intercambio.|Um IP pode ser manual. O ACK confirma a concessão nesta troca.|An address can be static. ACK confirms the lease in this exchange."],
+ dora:["network","Discover → Offer","Discover → ACK",0,"¿Cómo empieza una primera concesión DORA?|Como começa uma primeira concessão DORA?|How does initial DORA start?","El servidor ofrece antes de que el cliente solicite esa oferta. Después llega ACK.|O servidor oferece antes de o cliente solicitar a oferta. Depois vem ACK.|The server offers before the client requests that offer. ACK follows."],
+ apipa:["windows","10.0.2.15/24","169.254.20.7/16",1,"¿Qué IP sugiere autoconfiguración de enlace local en Windows?|Qual IP sugere autoconfiguração local no Windows?|Which IP suggests Windows link-local autoconfiguration?","169.254/16 es de enlace local. Comprueba DHCP y el enlace antes de atribuir la causa.|169.254/16 é link-local. Verifique DHCP e o link antes do diagnóstico.|169.254/16 is link-local. Check DHCP and the link before assigning cause."],
+ gateway:["windows","0.0.0.0/0 → 192.168.1.1","192.168.1.0/24 → LAN",0,"¿Qué ruta usa el PC para 203.0.113.8 con estas dos entradas?|Qual rota atende 203.0.113.8 com essas duas entradas?|Which route applies to 203.0.113.8 given these entries?","La /24 solo cubre vecinos. El destino remoto usa la ruta por defecto.|A /24 só cobre vizinhos. O destino remoto usa a rota padrão.|The /24 covers local peers. The remote address uses the default route."],
+ ping:["windows","ping 192.0.2.10 · 4/4","HTTPS · 200 · login ✓",1,"¿Qué prueba confirma que se pudo iniciar sesión en el portal?|Qual teste confirma o login no portal?|Which test confirms portal sign-in?","ICMP demuestra respuesta de red. El inicio de sesión comprueba la función solicitada.|ICMP mostra resposta de rede. O login testa a função solicitada.|ICMP shows network reachability. Signing in tests the requested function."],
+ tracert:["windows","1 ✓   2 *   3 ✓ 192.0.2.10","1 ✓   2 *   3 *",0,"¿Qué traza llega al destino pese al silencio intermedio?|Qual rota chega ao destino apesar do silêncio intermediário?|Which trace reaches its target despite an intermediate timeout?","Un salto puede reenviar paquetes sin contestar la sonda. Busca la respuesta final.|Um salto pode encaminhar sem responder à sonda. Veja a resposta final.|A hop can forward without answering the probe. Check the final reply."],
+ dns:["network","ping 192.0.2.10 · 4/4","portal.test · A · 192.0.2.10",1,"¿Qué resultado muestra resolución de nombre?|Qual resultado mostra resolução de nome?|Which result shows name resolution?","El registro A asocia el nombre con IPv4. Un ping a la IP evita esa consulta.|O registro A associa o nome ao IPv4. Ping ao IP evita a consulta.|The A record maps a name to IPv4. Pinging the IP skips that lookup."],
+ nslookup:["windows","NXDOMAIN","DNS timeout",1,"¿En qué caso no llegó una respuesta a tiempo?|Em qual caso não houve resposta a tempo?|Which query received no timely reply?","NXDOMAIN es una respuesta negativa. Un timeout requiere revisar el servidor y la ruta.|NXDOMAIN é uma resposta negativa. No timeout verifique o servidor e a rota.|NXDOMAIN is a negative reply. A timeout warrants checking server and path."]
+};
+function specimen(id){
+ const [,a,b,,q]=specimens[id];
+ return '<section class="card specimen"><div class="eyebrow">'+icon("labs")+tr("Interpreta la evidencia","Interprete a evidência","Read the evidence")+'</div><h2>'+pair(q.split("|"))+'</h2>'+
+ shuffled([0,1]).map(k=>button(icon("linux",22)+'<code>'+esc([a,b][k])+'</code>',"predict",k,"soft")).join("")+
+ '<div id="reason" role="status"></div></section>';
 }
 function cardView(){
-  const c=Reference.cards.find(c=>c.id===param);
-  const id=["dora","dhcp","apipa"].includes(param)?"net-dhcp":param==="dns"?"net-dns":"";
-  return back("learn")+title(pair(c.title))+`<section class="card"><p class="intro">${esc(pair(c.what))}</p>
-  <h3>${tr("Cómo funciona","Como funciona")}</h3><p>${esc(pair(c.how))}</p><h3>${tr("Práctica","Prática")}</h3><p>${esc(pair(c.practice))}</p>
-  ${button(tr("Abrir laboratorio","Abrir laboratório"),"lab","windows")}</section><div id="diagram" data-diagram="${id}">${diagram(id,stage,offline)}</div>`;
+ const c=Reference.cards.find(c=>c.id===param),[lab]=specimens[param];
+ const id=["dora","dhcp","apipa"].includes(param)?"net-dhcp":["dns","nslookup"].includes(param)?"net-dns":["gateway","mask","ping","tracert"].includes(param)?"net-ip":"";
+ return back("learn")+title(pair(c.title))+specimen(param)+
+ '<section class="card"><h2>'+tr("Concepto","Conceito","Concept")+'</h2><p>'+esc(pair(c.what))+'</p><details><summary>'+tr("Cómo funciona","Como funciona","How it works")+'</summary><p>'+esc(pair(c.how))+'</p></details></section>'+
+ '<div id="diagram" data-diagram="'+id+'">'+diagram(id,stage,offline)+'</div>'+
+ '<section class="card"><h2>'+tr("Práctica","Prática","Practice")+'</h2><p>'+esc(pair(c.practice))+'</p>'+
+ button(icon("labs")+esc(Labs.view(Labs.create(lab),contentLang()).title),"lab",lab)+
+ (param==="mask"?button("CIDR","lesson","net-subnet","soft"):"")+'</section>';
 }
 function networkQuiz(){
   return back("learn")+title(tr("Prueba de redes","Prova de redes"),tr("Aprobación","Aprovação")+" · 6/8")+quizView(Reference.quiz);
 }
 function studyAction(a,v){
-  if(a==="retry"){render(false);$("#assessment").scrollIntoView()}
+  if(a==="predict"){
+    const [,,,key,,why]=specimens[param],good=Number(v)===key;
+    document.querySelectorAll('[data-a="predict"]').forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)));
+    $("#reason").textContent=(good?tr("Correcto. ","Correto. ","Correct. "):tr("Revisa tu elección. ","Revise sua escolha. ","Check your choice. "))+pair(why.split("|"));
+  }else if(a==="retry"){render(false);$("#assessment").scrollIntoView()}
   else if(a==="tab"){selectedTab=v;render(false)}
   else if(a==="act")labAction(v);
   else if(a==="variant"||a==="reset"){

@@ -58,8 +58,9 @@ function diagram(id,stage,offline){
   const next=end?0:dora&&offline&&stage===1?5:stage+1;
   const active=dora?(stage===5?0:stage%2):id==="net-dns"?[0,1,0,2][stage]:stage;
   return `<section class="card diagram"><h3>${dora?"DHCP · DORA":tr("Flujo paso a paso","Fluxo passo a passo")}</h3>
-    <div class="flow">${nodes.map((v,i)=>`<b class="${active===i?'active':''}">${v}</b>`).join(icon("next"))}</div>
+    <div class="flow">${nodes.map((v,i)=>`<b class="${active===i?'active':''}">${v}</b>`).join(icon(dora&&[2,4].includes(stage)?"back":"next"))}</div>
     <p aria-live="polite">${pair(steps[stage])}</p><div class="actions">
+    ${stage?button(tr("Anterior","Anterior","Back"),"diagram",dora&&stage===5?1:stage-1,"soft"):""}
     ${button(end?tr("Reiniciar","Reiniciar"):tr("Siguiente paso","Próximo passo"),"diagram",next,"soft")}
     ${dora?`<label><input id="server" type="checkbox" ${offline?'':'checked'}> ${tr("Servidor disponible","Servidor disponível")}</label>`:""}</div></section>`;
 }
