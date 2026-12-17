@@ -193,7 +193,7 @@ function go(view,value=""){
   render();
 }
 function settingsView(){
-  return title(links().settings,"NExys V14 · 0.2.5")+
+  return title(links().settings,"NExys V14 · 0.3.0")+
    `<section class="card"><h2>${tr("Perfil e idioma","Perfil e idioma")}</h2><form id="profile" class="actions">
     <label>${tr("Nombre","Nome")} <input required maxlength="30" name="name" value="${esc(s.name)}"></label>
     <button class="soft">${tr("Guardar","Salvar")}</button></form>

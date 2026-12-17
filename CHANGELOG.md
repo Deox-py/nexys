@@ -1,5 +1,10 @@
 # NExys — Changelog
 
+## 0.3.0 — Verificación y entrega (2026-12-17, Milo)
+- Versión sincronizada 0.3.0 en package.json, Cargo.toml, tauri.conf.json, versión visible en Ajustes y comprobaciones del workflow v14-study (MSI/APK).
+- HTML offline independiente reproducible: `npm run build:offline` genera `dist/NExys-0.3.0-offline.html` con CSS/JS/SVG inline y sin referencias de red; job `offline-html` en Actions lo genera, verifica y sube con SHA256/COMMIT. Prueba `tests/offline-html.cjs` en npm test.
+- Pendiente honesto: verificación visual en navegador real/dispositivo y compilación MSI/APK de esta revisión en Actions.
+
 ## 2026-12-17 — V17 adaptativo y V18 empleo (Milo)
 - V17: registro por habilidad de intentos, errores, pistas, evidencia, autonomía, fecha y versión (`frontend/adaptive.js`, enganchado en quiz, labs y ayudas); teoría/guiada/autónoma/retención separadas, transferencia solo con caso o versión nuevos y orden barajado determinista.
 - Revisiones 1/3/7/14/30 días con repaso temprano tras fallo, sin duplicar premios al restaurar; sesiones 15/30/60/120 (120 = 60 teoría + 45 práctica + 15 portugués) con pausa/reanudar y XP único.

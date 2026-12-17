@@ -18,3 +18,4 @@ Thumbs.db
 *.aab
 *.msi
 *.exe
+dist/

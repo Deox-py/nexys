@@ -1,0 +1,13 @@
+const fs=require('fs'),os=require('os'),path=require('path'),vm=require('vm'),assert=require('assert'),{execFileSync}=require('child_process');
+const root=path.join(__dirname,'..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'nexys-offline-'));
+const a=path.join(tmp,'a.html'),b=path.join(tmp,'b.html');
+execFileSync(process.execPath,[path.join(root,'tools/build-offline-html.cjs'),a]);
+execFileSync(process.execPath,[path.join(root,'tools/build-offline-html.cjs'),b]);
+const html=fs.readFileSync(a,'utf8');
+assert.strictEqual(html,fs.readFileSync(b,'utf8'),'HTML offline reproducible');
+assert(!/<script src=|<link[^>]+href=|src="workstation/.test(html),'sin referencias externas');
+assert(html.includes('NExys V14 · 0.3.0'),'versión visible 0.3.0');
+const scripts=[...html.matchAll(/<script>\n([\s\S]*?)\n<\/script>/g)].map(m=>m[1]);
+assert(scripts.length>=25,'scripts inline: '+scripts.length);
+scripts.forEach((s,i)=>new vm.Script(s,{filename:'inline-'+i+'.js'}));
+console.log('Offline HTML OK ·',html.length,'bytes ·',scripts.length,'scripts inline · reproducible');
