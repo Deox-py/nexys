@@ -1,5 +1,13 @@
 # NExys — Changelog
 
+## 2026-12-17 — Temas visuales Violet
+- Añadidas seis paletas persistentes inspiradas en las referencias: Graphite Lavender, Violet Night, Midnight Blue, Ocean Cyan, Terminal Amber y Lavender Light.
+- Selector visual con previsualización, estado activo y compatibilidad ES/PT/EN.
+
+## 2026-12-17 — Learning Kit Violet: primera unidad redes
+- Integrados en las lecciones reales componentes de comparación DNS/DHCP, contraste de diagnóstico DNS/IP y calculadora CIDR /0–/32 con /31 y /32 tratados explícitamente.
+- Conservados los diagramas DORA, laboratorios simulados, evaluaciones con explicaciones, ES/PT/EN y la persistencia local existente.
+
 ## 2026-12-16 — Instalador único MSI (Milo)
 - Solo instalador MSI en Windows (sin NSIS) y desinstalación estándar MSI (fragmento WiX retirado tras fallos de empaquetado). Versión 0.2.0.
 

@@ -1,2 +1,6 @@
 # Decisiones
 2026-12-17: prioridad estudiar cuanto antes; auditorías avanzadas no bloquean salvo impacto educativo o funcional real. Preservar main y exportación original. Kit visual en rama independiente; HTML solo referencia. Preferencia nativa sin migración inmediata. Nuevas decisiones: fecha, responsable, contexto, alternativas, decisión, consecuencias y estado; no inventar aprobaciones.
+
+2026-12-17: integrar la unidad Redes/IP/DNS/DHCP dentro de las 27 lecciones y 11 laboratorios existentes; no crear una demo paralela como sustituto de la app. Se reutilizan `course.network.js`, `study.js`, `labs.js`, persistencia existente y diagramas actuales. La calculadora CIDR, las comparaciones y los resúmenes se implementan como componentes incrementales en el frontend vanilla/Tauri. Responsable: Copilot. Estado: implementado y probado en suites locales.
+
+2026-12-17: añadir paletas visuales reales basadas en las referencias móviles de Muse: Graphite Lavender, Violet Night, Midnight Blue, Ocean Cyan, Terminal Amber y Lavender Light. Implementación incremental con variables CSS y persistencia local `nexys-theme`, sin cambiar arquitectura ni progreso. Estado: implementado.

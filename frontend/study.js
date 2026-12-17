@@ -41,6 +41,62 @@ function gradeQuiz(data){
 function lessonView(){
   const l=lesson(param),m=moduleOf(l);
   const part=(t,v)=>`<h3>${t}</h3><p>${esc(pair(v))}</p>`;
+  const portuguese=param==="net-dhcp"?{
+    term:["Concesión DHCP","Concessão DHCP"],
+    phrase:["La estación no recibió una concesión DHCP válida.","O computador não recebeu uma concessão DHCP válida."]
+  }:param==="net-dns"?{
+    term:["Resolución de nombres","Resolução de nomes"],
+    phrase:["La dirección IP responde, pero el nombre no se resuelve.","O endereço IP responde, mas o nome não é resolvido."]
+  }:param==="net-subnet"?{
+    term:["Cálculo de subred","Cálculo de sub-rede"],
+    phrase:["Esta dirección y el gateway deben pertenecer al mismo bloque.","Este endereço e o gateway devem pertencer ao mesmo bloco."]
+  }:null;
+  const interactive=param==="net-subnet"?`
+    <section class="card learning-component cidr-component">
+      <div class="between"><h2>${tr("Calculadora CIDR","Calculadora CIDR")}</h2><output id="cidr-prefix">/24</output></div>
+      <label for="cidr-range">${tr("Prefijo IPv4","Prefixo IPv4")}</label>
+      <input id="cidr-range" type="range" min="0" max="32" value="24">
+      <div class="cidr-results">
+        <div><small>${tr("Máscara","Máscara")}</small><b id="cidr-mask">255.255.255.0</b></div>
+        <div><small>${tr("Direcciones","Endereços")}</small><b id="cidr-addresses">256</b></div>
+        <div><small>${tr("Hosts convencionales","Hosts convencionais")}</small><b id="cidr-hosts">254</b></div>
+      </div>
+    </section>`:
+    param==="net-dhcp"?`
+    <section class="card learning-component">
+      <h2>${tr("Qué entrega cada servicio","O que cada serviço entrega")}</h2>
+      <div class="comparison-grid">
+        <article><span class="eyebrow">DHCP</span><h3>${tr("Configuración IP","Configuração IP")}</h3><p>${tr("IP, mascara, gateway y resolutores.","IP, máscara, gateway e resolvedores.")}</p></article>
+        <article><span class="eyebrow">DNS</span><h3>${tr("Resolución de nombres","Resolução de nomes")}</h3><p>${tr("Convierte nombres en registros de IP.","Converte nomes em registros de IP.")}</p></article>
+      </div>
+      <p class="warning-note">${tr("Una IP valida no demuestra que DNS funcione.","Um IP válido não demonstra que o DNS funcione.")}</p>
+    </section>`:
+    param==="net-dns"?`
+    <section class="card learning-component">
+      <h2>${tr("Diagnóstico por contraste","Diagnóstico por contraste")}</h2>
+      <div class="comparison-grid">
+        <article><span class="eyebrow">${tr("Nombre","Nome")}</span><h3>nslookup</h3><p>${tr("Falla: investigar DNS o registros.","Falha: investigar DNS ou registros.")}</p></article>
+        <article><span class="eyebrow">${tr("IP","IP")}</span><h3>ping 192.0.2.10</h3><p>${tr("OK: la ruta puede funcionar aunque el nombre falle.","OK: a rota pode funcionar mesmo o nome falhando.")}</p></article>
+      </div>
+    </section>`:"";
+  const ptCard=portuguese?`
+    <section class="card learning-component portuguese-card">
+      <span class="eyebrow">${tr("Portugués técnico","Português técnico")}</span>
+      <h2>${esc(pair(portuguese.term))}</h2>
+      <details><summary>${tr("Practicar la frase","Praticar a frase")}</summary><p>${esc(pair(portuguese.phrase))}</p></details>
+    </section>`:"";
+  const lessonIndex=lessons.indexOf(l);
+  const nextLesson=lessons[lessonIndex+1];
+  const sessionSummary=`
+    <section class="card session-summary">
+      <h2>${tr("Resumen de esta unidad","Resumo desta unidade")}</h2>
+      <div class="summary-grid">
+        <div><span>${tr("Concepto","Conceito")}</span><b>${Progress.learned(s,l)?tr("Leído","Lido"):tr("Pendiente","Pendente")}</b></div>
+        <div><span>${tr("Laboratorio","Laboratório")}</span><b>${Progress.practiced(s,l)?tr("Verificado","Verificado"):tr("Pendiente","Pendente")}</b></div>
+        <div><span>${tr("Evaluación","Avaliação")}</span><b>${Progress.passed(s,l)?tr("Aprobada","Aprovada"):tr("Pendiente","Pendente")}</b></div>
+      </div>
+      ${nextLesson?`<div class="actions">${button(tr("Continuar con el siguiente tema","Continuar no próximo tema"),"lesson",nextLesson.id,"soft")}</div>`:""}
+    </section>`;
   return back("route",pair(m.title),m.id,"module")+title(pair(l.title))+
   `<div class="split">
     <section class="card"><div class="eyebrow">${tr("Concepto","Conceito")}</div><p class="intro">${esc(pair(l.what))}</p>
@@ -48,6 +104,8 @@ function lessonView(){
     </section>
     <section class="card">${part(tr("En el día a día","No dia a dia"),l.daily)}${part(tr("En el trabajo","No trabalho"),l.job)}</section>
   </div>
+  ${interactive}
+  ${ptCard}
   <div id="diagram">${diagram(l.id,stage,offline)}</div>
   <section class="card"><h2>${tr("Procedimiento","Procedimento")}</h2>
     <ol>${l.steps.map(step=>`<li>${esc(pair(step))}</li>`).join("")}</ol>
@@ -56,7 +114,7 @@ function lessonView(){
     <div class="actions">${button(icon("labs")+esc(Labs.view(Labs.create(l.lab),contentLang()).title),"lab",l.lab)}
     <small id="learn-status">${Progress.practiced(s,l)?tr("Laboratorio verificado","Laboratório verificado")+" ✓":""}
     ${Progress.learned(s,l)?tr("Evaluación","Avaliação")+" ✓":""}</small></div>
-  </section>`+lessonDepth(l)+quizView(l.quiz);
+  </section>`+lessonDepth(l)+quizView(l.quiz)+sessionSummary;
 }
 function refreshDiagram(){
   $("#diagram").innerHTML=diagram(page==="lesson"?param:$("#diagram").dataset.diagram,stage,offline);
