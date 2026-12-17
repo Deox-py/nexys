@@ -60,7 +60,7 @@ function save(){
   store.save(s);
 }
 function sidebar(){
-  const names=links(),current=({lesson:"route",module:"route",lab:"labs",exam:"career",interview:"career",card:"learn",networkQuiz:"learn",workshift:"academy",customer:"academy",noclive:"academy",guided:"academy",deep911:"academy",finalexam:"academy",audit:"academy",diagrams:"academy",compare:"academy",ready:"academy",applyplan:"academy",interviewpt:"academy"})[page]||page;
+  const names=links(),current=({workshop:"route",lesson:"route",module:"route",lab:"labs",exam:"career",interview:"career",card:"learn",networkQuiz:"learn",workshift:"academy",customer:"academy",noclive:"academy",guided:"academy",deep911:"academy",finalexam:"academy",audit:"academy",diagrams:"academy",compare:"academy",ready:"academy",applyplan:"academy",interviewpt:"academy"})[page]||page;
   const nav=(id,mobile=false)=>button(icon(id)+`<span>${mobile&&id==="labs"?"Labs":names[id]}</span>`,"go",id,"navlink"+(current===id?" active":""));
   $("#sidebar").innerHTML=`<div class="brand">${brand}NExys</div>
     <nav aria-label="${tr("Principal","Principal")}">${["home","route","labs","review","learn","academy","career"].map(id=>nav(id)).join("")}</nav>
@@ -124,7 +124,13 @@ function menu(){
   return title(links().menu)+`<div class="card list">${["learn","academy","career","settings"].map(k=>button(tile(k)+links()[k],"go",k,"row")).join("")}</div>`;
 }
 const back=(key,t=links()[key],v=key,a="go")=>button(icon("back",16)+esc(t),a,v,"link back");
-const views={home,route,module:moduleView,menu,lesson:lessonView,labs:labIndex,lab:labView,review:reviewView,learn:library,card:cardView,
+function workshopView(){
+  const label=tr("Volver a la lección","Voltar à lição","Back to lesson");
+  const exit=button(icon("back",16)+label,"lesson",param,"link back");
+  return exit+title(tr("Taller de redes","Oficina de redes","Network workshop · ES/PT"))+
+    "<nexys-network></nexys-network>"+button(label,"lesson",param,"soft");
+}
+const views={workshop:workshopView,home,route,module:moduleView,menu,lesson:lessonView,labs:labIndex,lab:labView,review:reviewView,learn:library,card:cardView,
   networkQuiz:networkQuiz,career:careerView,exam:examView,interview:interviewView,settings:settingsView,academy:parityHome,workshift:workshiftView,customer:customerView,noclive:nocliveView,guided:guidedView,deep911:deep911View,finalexam:finalexamView,audit:auditView,diagrams:diagramsView,compare:compareView,ready:readyView,applyplan:applyPlanView,interviewpt:interviewPtView,automation:automationView};
 function render(top=true) {
   applyTheme();
@@ -145,7 +151,7 @@ function go(view,value=""){
   render();
 }
 function settingsView(){
-  return title(links().settings,"NExys V13.1 · 0.2.1")+
+  return title(links().settings,"NExys V14 · 0.2.2")+
    `<section class="card"><h2>${tr("Perfil e idioma","Perfil e idioma")}</h2><form id="profile" class="actions">
     <label>${tr("Nombre","Nome")} <input required maxlength="30" name="name" value="${esc(s.name)}"></label>
     <button class="soft">${tr("Guardar","Salvar")}</button></form>
@@ -198,6 +204,7 @@ document.addEventListener("click",event=>{
   if(!b)return;
   if(!b.isConnected || b.disabled)return;
   const {a,v}=b.dataset;
+  if(a==="workshop")return go("workshop",param);
   if(a==="go")return go(v);
   if(a==="language"){s.lang=v;save();return render(false)}
   if(a==="theme"){localStorage.setItem("nexys-theme",v);return render(false)}

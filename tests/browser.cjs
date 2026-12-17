@@ -109,6 +109,16 @@ async function exercise(browser, [width, height], language) {
     }
     await click("module","net");
     await click("lesson","net-dhcp");
+    await click("workshop");
+    await audit("network workshop");
+    const workshop = p.locator("nexys-network");
+    assert.equal(await workshop.getAttribute("lang"),language);
+    await tap(workshop.locator("#btn-guided"));
+    await workshop.locator("#term-in").fill("ipconfig");
+    await workshop.locator("#term-in").press("Enter");
+    assert.match(await workshop.locator("#term").innerText(),/192\.168\.1\.50/);
+    await snapshot("workshop");
+    await tap(ui("lesson","net-dhcp").first());
     await click("diagram","1");
     await click("diagram","2");
     assert.match(await p.locator("#diagram").innerText(),/Offer/);

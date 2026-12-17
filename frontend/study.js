@@ -108,6 +108,11 @@ function lessonView(){
     </section>
     <section class="card">${part(tr("En el día a día","No dia a dia"),l.daily)}${part(tr("En el trabajo","No trabalho"),l.job)}</section>
   </div>
+  ${["net-ip","net-dhcp","net-dns","net-subnet"].includes(param)?`<section class="card learning-component">
+    <h2>${tr("Taller de redes","Oficina de redes","Network workshop · ES/PT")}</h2>
+    <p>${tr("Investiga una avería con ipconfig, ping y nslookup. Aplica una corrección y verifica el resultado antes de cerrar el ticket.","Investigue uma falha com ipconfig, ping e nslookup. Corrija e verifique o resultado antes de fechar o chamado.","Troubleshoot a simulated outage and verify your fix. Available in Spanish and Portuguese.")}</p>
+    ${button(tr("Abrir taller","Abrir oficina","Open workshop"),"workshop")}
+  </section>`:""}
   ${interactive}
   ${ptCard}
   <div id="diagram">${diagram(l.id,stage,offline)}</div>
