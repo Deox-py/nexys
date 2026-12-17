@@ -36,3 +36,12 @@ Maick decidió detener mi programación y dejar la corrección en manos de Codex
 - Lecciones con iconos, medidores, mini-diagramas y cabeceras tipo tarjetita Graphite Lavender; explicar cada concepto dentro del lab antes de pedir la acción.
 - Verificación visual con capturas aprobadas por Maick antes de compilar; no declarar paridad sin equivalencia de experiencia.
 - Mantener: ES/PT/EN, solo MSI, CHANGELOG actualizado, sin XP por navegar, errores críticos que reprueban, offline.
+
+## Auditoría visual de Violet (2026-12-16, sobre capturas)
+- Valoración: identidad visual 65/100, organización 40, jerarquía 35, diseño pedagógico visual 25, realismo de laboratorios 10, aprovechamiento de pantalla 20, diferenciación entre herramientas 15, diseño/experiencia educativa 30/100. No aprobaría esta versión.
+- Diagnóstico: laboratorios = formularios de acciones disfrazados de simuladores; enseñar qué botón presionar no es enseñar la herramienta profesional. No se resuelve con paleta: reconstruir composición, componentes y modelo de interacción.
+- Estándar por lab: Task Manager con tabla de procesos ordenable y medidores; Network Studio con topología inspeccionable; NOC Operations con dashboard, gráfico de latencia vs línea base, hosts y eventos; Directory Manager con árbol OU, ficha de usuario y concepto contextual.
+- Lecciones interactivas con experimentos manipulables (ejemplo: RAM instalada vs aplicaciones abiertas y demanda), no definiciones aisladas.
+- Navegación en seis áreas: Inicio, Academia, Laboratorios, Operaciones, Evaluaciones, Carrera, más Biblioteca y Ajustes.
+- Orden de reconstrucción: Design System → Learning Engine → Simulation Engine → Operations → Assessment → Release con aprobación visual.
+- Recomendación clave: construir primero UN laboratorio de referencia completo y aprobado visualmente por Maick; ese nivel pasa a ser requisito obligatorio para los demás. No arreglar los diez a la vez.
