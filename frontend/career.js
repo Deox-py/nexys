@@ -104,7 +104,8 @@ globalThis.Assessment=(()=>{
   }
   function start(s,seed){
     if(!Progress.ready(s)||s.exam) return false;
-    s.exam={seed,answers:[],lab:Labs.create(ids[0],seed*2)};
+    const attempt=seed+"-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+    s.exam={seed,protocol:1,attempt,answers:[],evidence:[],lab:{...Labs.create(ids[0],seed*2),attempt}};
     return true;
   }
   const enText=t=>globalThis.EN_REF?.[t]??t;
@@ -134,23 +135,24 @@ globalThis.Assessment=(()=>{
     const e=s.exam;
     if(!e || !Progress.ready(s)) return false;
     const i=e.answers.length;
-    const complete=i<ids.length && e.lab.id===ids[i] && Labs.view(e.lab,0).done===true;
+    const complete=i<ids.length && e.lab.id===ids[i] && e.lab.seed===variant(e,i) && e.lab.attempt===e.attempt && e.lab.steps>0 && Labs.view(e.lab,0).done===true;
     const ok=i<ids.length?value!==null && complete && !e.lab.policyViolation:
       value===question(e,i,0).answer;
     if(i<ids.length && !complete && value!==null) return false;
+    if(i<ids.length) e.evidence.push(ok?{id:e.lab.id,seed:e.lab.seed,steps:e.lab.steps,es:Labs.view(e.lab,0).evidence,pt:Labs.view(e.lab,1).evidence,en:Labs.view(e.lab,2).evidence}:null);
     Progress.answer(s,"exam."+i,ok);
     e.answers.push(ok);
     const next=e.answers.length;
     if(next===10){
-      const result={time:now,answers:e.answers,seed:e.seed};
+      const result={time:now,answers:e.answers,seed:e.seed,evidence:e.evidence};
       s.results.unshift(result);
       if(score(result.answers).passed) {
         s.passes++;
         Progress.award(s,"assessment.n1",100);
       }
       s.exam=null;
-    }else e.lab=next<ids.length?Labs.create(ids[next],variant(e,next)):null;
+    }else e.lab=next<ids.length?{...Labs.create(ids[next],variant(e,next)),attempt:e.attempt}:null;
     return true;
   }
-  return {ids,labels,critical,score,start,question,submit,interview};
+  return {ids,labels,critical,score,variant,start,question,submit,interview};
 })();

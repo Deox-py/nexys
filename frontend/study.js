@@ -24,7 +24,7 @@ function gradeQuiz(data){
     s.quizBest=Math.max(n,s.quizBest||0);
     if(n>=6)Progress.award(s,"quizPassed",50);
   }
-  save();sidebar();
+  save();sidebar();if($("header .xp"))$("header .xp").innerHTML=icon("bolt",16)+s.xp+" XP";
   $("#quiz").querySelectorAll("input,button").forEach(b=>b.disabled=true);
   quiz.forEach((q,i)=>{
     $("#feedback"+i).innerHTML=`<p class="${good[i]?'ok':'warn'}">${good[i]?tr("✓ Correcto.","✓ Correto."):tr("Revisa esta decisión.","Revise esta decisão.")} ${esc(pair(q.feedback))}</p>`;
@@ -76,14 +76,17 @@ function labView(){
 }
 function sandbox(state,exam){
   const v=Labs.view(state,contentLang());
+  const prompt=({windows:"C:\\Users\\N1>",powershell:"PS C:\\Suporte>",linux:"n1@host:~$",auto:"logs $"})[state.id];
   const action=(a,i)=>button(esc(a.label),"act",a.id,"soft");
   const done=v.done?`<div class="callout success"><b>${tr("Verificado","Verificado")} ✓</b><p>${esc(v.evidence)}</p></div>`:"";
   return (exam?`<h2>${esc(v.title)}</h2>`:title(esc(v.title),tr("Simulación local","Simulação local")+" · "+v.steps+tr(" acciones"," ações")))+
     `<section class="card sandbox">
      <div class="eyebrow">${tr("Objetivo","Objetivo")}</div><p class="intro">${esc(v.goal)}</p><p>${esc(v.context)}</p>
-     <div class="terminal" aria-live="polite">${v.lines.map((l,i)=>`<div class="${i===v.lines.length-1&&v.error?"warn":""}">${esc(l)}</div>`).join("")}</div>
+     ${labScene(state,v,contentLang())}
+     ${prompt?`<div class="shellTitle ${state.id}">${esc(prompt)} · ${esc(v.title)} ${state.id==="powershell"?tr("· Spooler gestiona la cola de impresión","· Spooler gerencia a fila de impressão","· Spooler manages print jobs"):""}</div>`:""}
+     <div class="terminal ${state.id}" aria-live="polite">${prompt?(state.commandHistory||[]).map(line=>`<div class="history">${esc(prompt)} ${esc(line)}</div>`).join(""):""}${v.lines.map((l,i)=>`<div class="${i===v.lines.length-1&&v.error?"warn":""}">${esc(l)}</div>`).join("")}</div>
      ${v.placeholder?`<form id="command" class="command"><input aria-label="${esc(v.placeholder)}" name="text" placeholder="${esc(v.placeholder)}" maxlength="220" spellcheck="false" autocomplete="off" autocapitalize="off" required><button class="primary">${tr("Enviar","Enviar")}</button></form>`:""}
-     <div class="actions">${v.actions.map(action).join("")}</div>${done}
+     <div class="actions">${v.actions.filter(a=>state.id!=="task"||!["cpu","ram"].includes(a.id)).map(action).join("")}</div>${done}
      <div class="actions">${exam?
        (v.done?button(tr("Entregar evidencia","Entregar evidência"),"submitExam"):button(tr("Omitir y marcar como fallo","Pular e marcar como erro"),"skip","","link")):
        (v.done&&fromLesson?button(tr("Volver a la lección","Voltar à aula"),"lesson",fromLesson):"")+
@@ -97,7 +100,6 @@ function labAction(action,input=""){
   const view=Labs.view(now,contentLang());
   if(view.error){const key="lab."+now.id;s.errors[key]=(s.errors[key]||0)+1}
   if(exam){
-    if(now.id==="ad"&&["code","reset"].includes(action))now.policyViolation=true;
     s.exam.lab=now;
   }
   else{

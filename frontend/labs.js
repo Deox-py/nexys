@@ -19,7 +19,7 @@
     }
     return text;
   };
-  const pick = (pair, n) => typeof pair === "string" ? (n === 2 ? enText(pair) : pair) : (pair[n] ?? (n === 2 ? enText(pair[0]) : pair[0]));
+  const pick = (pair, n) => typeof pair === "string" ? (n === 2 ? enText(pair) : pair) : (typeof pair[n]==="string" ? pair[n] : (n === 2 ? enText(pair[0]) : pair[0]));
   const register = (id, scenario) => {
     if (!ids.includes(id) || cases.has(id)) throw new Error(id);
     cases.set(id, scenario);
@@ -43,6 +43,7 @@
       done: !!game.done, evidence: game.done ? pick(game.evidence, n) : "",
       error: state.error, steps: state.steps
     };
+    if(game.scene) v.scene=game.scene;
     if (game.command) v.placeholder = pick(game.placeholder || ["Comando · escribe help", "Comando · digite help"], n);
     return v;
   }
@@ -55,9 +56,13 @@
     else if (actionId === "submit" && game.command) {
       const valid = typeof input === "string" && input.length <= 220 && !/[\r\n\0]/.test(input);
       const cmd = valid ? input.trim().replace(/\s+/g, " ") : "";
-      if (s.id !== "tickets" && (cmd === "clear" || (s.id !== "linux" && /^cls$/i.test(cmd)))) return { ...s, log: [], error: false };
+      if (s.id !== "tickets" && (cmd === "clear" || (s.id !== "linux" && /^cls$/i.test(cmd)))) return { ...s, log: [], commandHistory:[], error: false };
       msg = cmd ? game.command(cmd) : unknown();
     } else msg = fail("Acción no disponible en este paso.", "Ação indisponível nesta etapa.", "Action not available at this step.");
+    if (actionId==="submit" && s.id!=="tickets" && !(Array.isArray(msg)&&msg[msg.length-1]===true) && !/^(clear|cls)$/i.test(input) && typeof input==="string" && input.length<=220) {
+      s.commandHistory=[...(s.commandHistory||[]).slice(-7),input];
+    }
+    if(s.id==="ad" && ["code","reset"].includes(actionId)) s.policyViolation=true;
     s.error = Array.isArray(msg) && msg[msg.length - 1] === true;
     // Keep feedback bilingual when the user changes locale or resumes a saved lab.
     s.log = [...s.log.slice(-3), msg];
@@ -87,6 +92,9 @@
       return all ? facts : cfg;
     };
     const configure = mode => {
+      if (s.dhcpDown && ["lease","all"].includes(mode)) return fail(
+        hasIP?"DHCP sin respuesta. La concesión vigente sigue activa.":"DHCP sin respuesta. No se pudo obtener una IP.",
+        hasIP?"DHCP sem resposta. A concessão vigente continua ativa.":"DHCP sem resposta. Não foi possível obter um IP.");
       if (!s.inspected) return fail("Registra la configuración actual antes de cambiarla.", "Registre a configuração atual antes da mudança.");
       if (badDNS && hasIP && !s.queryFailed) return fail("Contrasta el DNS configurado con una consulta al nombre afectado.", "Compare o DNS configurado com uma consulta ao nome afetado.");
       if (badGW && !s.routeFailed) return fail("Comprueba la salida a la IP externa antes de cambiar la ruta.", "Teste a saída para o IP externo antes de mudar a rota.");
@@ -159,6 +167,22 @@
       return test ? probe(test[2], test[1] !== "ping") : unknown();
     };
     const actions = [];
+    if (!manual) {
+      actions.push(s.dhcpDown
+        ? ["dhcpUp", ["Restaurar servidor DHCP","Restaurar servidor DHCP","Restore DHCP server"],()=>{
+            s.dhcpDown=false;
+            return ["Servidor activo. Si falta la concesión, solicita una nueva.","Servidor ativo. Se faltar a concessão, solicite outra.","Server online. Request a lease if necessary."];
+          }]
+        : ["dhcpDown", ["Simular caída de DHCP","Simular queda do DHCP","Simulate DHCP outage"],()=>{
+            s.dhcpDown=true;
+            return hasIP?["La concesión actual sigue válida hasta su vencimiento.","A concessão atual continua válida até o vencimento.","The current lease remains valid until it expires."]:
+              ["Servidor fuera de servicio.","Servidor fora de serviço.","DHCP server offline."];
+          }]);
+      if(hasIP && s.dhcpDown)actions.push(["expire",["Avanzar hasta el vencimiento","Avançar até o vencimento","Advance to expiry"],()=>{
+        release();s.released=false;
+        return ["Fallaron renovación y revinculación. La concesión venció. APIPA.","Falharam renovação e revinculação. A concessão expirou. APIPA.","Renew and rebind failed. Lease expired. APIPA."];
+      }]);
+    }
     if (panel) actions.push(
       ["inspect", ["Ver adaptador", "Ver adaptador"], () => inspect()],
       ["outside", "ICMP · " + remote, () => probe(remote)],
@@ -170,6 +194,7 @@
     );
     if (panel || fault === "dns") actions.push(["dns", "DNS → " + gw, () => configure("dns")]);
     return {
+      scene:{manual,hasIP,local,gw:hasIP?(badGW?subnet+"254":gw):"—",dns:hasIP?dns:"—",dhcpDown:!!s.dhcpDown},
       title: panel ? ["Configuración de red", "Configuração de rede"] : "Windows · CMD",
       goal: [`Recupera el acceso a ${host}. Diagnostica antes de intervenir. Verifica gateway, resolución DNS y respuesta por nombre.`,
              `Restaure o acesso a ${host}. Investigue antes de intervir. Verifique o gateway, a resolução DNS e a resposta pelo nome.`],
@@ -204,6 +229,7 @@
       return [app + " se cerró normalmente. Vuelve a medir.", app + " foi fechado normalmente. Meça novamente."];
     };
     return {
+      scene:{memory},
       title: ["Administrador de tareas", "Gerenciador de Tarefas"],
       goal: ["Aísla el cuello de botella, protege los archivos y comprueba la recuperación.", "Isole o gargalo, proteja os arquivos e verifique a recuperação."],
       context: ["Una persona nota lentitud al editar. Ambas aplicaciones responden. Compara el uso de los dos procesos de usuario.", "Uma pessoa relata lentidão ao editar. Ambos os aplicativos respondem. Compare o consumo dos dois processos de usuário."],

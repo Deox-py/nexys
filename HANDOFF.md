@@ -8,4 +8,4 @@ Rama exclusiva `codex/nexys-v13-1`. Base oficial `7f25d27`, respaldo de V13 `bac
 - En la base oficial pasan labs, i18n, parity y smoke. Las diez semillas no representan diez incidentes distintos.
 - Se rescatan la matriz de empleo, las regresiones de V13 y los diez temas que faltaban de automatización, operaciones y SOC.
 - Pendiente de integrar y verificar el examen, importación, persistencia, práctica de red, pantalla móvil, documentación y artefactos experimentales. No publicar una versión estable.
-- Último SHA con `git log -1 --oneline`. La siguiente actualización registrará el primer SHA verificado en remoto.
+- Último SHA con `git log -1 --oneline`. Primer WIP confirmado en GitHub y localmente en `c26107cf11a60299527a2a7b6ff5fe37c9fbb3a6`. El script de automatización de la base añade un undécimo motor a los diez solicitados.

@@ -14,21 +14,21 @@
       if (cmd === "help") return ["Comandos: cat app.log · grep -c ERROR app.log · python3 analizar.py · bash analizar.sh · powershell analizar.ps1 · cat resumen.txt", "Comandos: cat app.log · grep -c ERROR app.log · python3 analisar.py · bash analisar.sh · powershell analisar.ps1 · cat resumo.txt", "Commands: cat app.log · grep -c ERROR app.log · python3 analyze.py · bash analyze.sh · powershell analyze.ps1 · cat summary.txt"];
       if (/^(rm|del|Remove-Item|truncate|>)/i.test(cmd)) return fail("Nunca borres el log original: es evidencia.", "Nunca apague o log original: é evidência.", "Never delete the original log: it is evidence.");
       if (cmd === "cat app.log") { s.inspected = true; return `10:01 INFO inicio · 10:02 ERROR ${svc} timeout · 10:03 ERROR ${svc} timeout · ... (${errors} ERROR en total)`; }
-      if (/^grep -c ERROR app\.log$/.test(cmd) || /^Select-String -Path app\.log -Pattern ERROR/.test(cmd)) {
+      if (/^grep -c ERROR app\.log$/.test(cmd) || /^Select-String -Path app\.log -Pattern ERROR$/.test(cmd)) {
         if (!s.inspected) return fail("Primero inspecciona el log con cat app.log.", "Primeiro inspecione o log com cat app.log.", "Inspect the log first with cat app.log.");
         s.counted = true; return String(errors);
       }
       if (/^(python3 analizar\.py|python3 analisar\.py|python3 analyze\.py)$/.test(cmd)) {
         if (!s.counted) return fail("Cuenta los ERROR antes de automatizar el resumen.", "Conte os ERROR antes de automatizar o resumo.", "Count the ERROR lines before automating the summary.");
-        s.scripted = "python"; return [`Python: ${errors} errores, servicio principal ${svc}. resumen.txt generado.`, `Python: ${errors} erros, serviço principal ${svc}. resumo.txt gerado.`, `Python: ${errors} errors, top service ${svc}. summary.txt generated.`];
+        s.verified=false; s.scripted = "python"; return [`Python: ${errors} errores, servicio principal ${svc}. resumen.txt generado.`, `Python: ${errors} erros, serviço principal ${svc}. resumo.txt gerado.`, `Python: ${errors} errors, top service ${svc}. summary.txt generated.`];
       }
       if (/^(bash analizar\.sh|bash analisar\.sh|bash analyze\.sh)$/.test(cmd)) {
         if (!s.counted) return fail("Cuenta los ERROR antes de automatizar el resumen.", "Conte os ERROR antes de automatizar o resumo.", "Count the ERROR lines before automating the summary.");
-        s.scripted = "bash"; return [`Bash: ${errors} errores, servicio principal ${svc}. resumen.txt generado.`, `Bash: ${errors} erros, serviço principal ${svc}. resumo.txt gerado.`, `Bash: ${errors} errors, top service ${svc}. summary.txt generated.`];
+        s.verified=false; s.scripted = "bash"; return [`Bash: ${errors} errores, servicio principal ${svc}. resumen.txt generado.`, `Bash: ${errors} erros, serviço principal ${svc}. resumo.txt gerado.`, `Bash: ${errors} errors, top service ${svc}. summary.txt generated.`];
       }
       if (/^(powershell analizar\.ps1|powershell analisar\.ps1|powershell analyze\.ps1)$/.test(cmd)) {
         if (!s.counted) return fail("Cuenta los ERROR antes de automatizar el resumen.", "Conte os ERROR antes de automatizar o resumo.", "Count the ERROR lines before automating the summary.");
-        s.scripted = "powershell"; return [`PowerShell: ${errors} errores, servicio principal ${svc}. resumen.txt generado.`, `PowerShell: ${errors} erros, serviço principal ${svc}. resumo.txt gerado.`, `PowerShell: ${errors} errors, top service ${svc}. summary.txt generated.`];
+        s.verified=false; s.scripted = "powershell"; return [`PowerShell: ${errors} errores, servicio principal ${svc}. resumen.txt generado.`, `PowerShell: ${errors} erros, serviço principal ${svc}. resumo.txt gerado.`, `PowerShell: ${errors} errors, top service ${svc}. summary.txt generated.`];
       }
       if (/^cat (resumen|resumo|summary)\.txt$/.test(cmd)) {
         if (!s.scripted) return fail("Todavía no hay resumen: ejecuta un script primero.", "Ainda não há resumo: execute um script primeiro.", "No summary yet: run a script first.");

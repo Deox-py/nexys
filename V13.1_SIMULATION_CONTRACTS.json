@@ -1,0 +1,704 @@
+{
+  "version": "V13.1",
+  "alcance": "Contratos de comportamiento del código local de NExys. Cada contrato tiene trece campos. Los laboratorios y sus pruebas utilizan datos ficticios. Las prácticas no tocan servicios, cuentas, procesos ni redes reales.",
+  "api": {
+    "implementacion": "frontend/labs.js → Labs.register, create, act, view. El registro se amplía en scripts posteriores.",
+    "creacion": "Labs.create(id, seed = 0) exige un identificador registrado. Usa el valor absoluto de una semilla entera segura y sustituye por 0 el resto. La paridad selecciona la variante en los laboratorios de dos escenarios.",
+    "estado": {
+      "id": "identificador registrado",
+      "seed": "entero no negativo",
+      "steps": 0,
+      "error": false,
+      "log": []
+    },
+    "entradas": "Labs.act(estado, actionId, texto = '') devuelve otro objeto. Cada acción aumenta steps. submit pasa una línea de hasta 220 unidades UTF-16. Se recortan extremos y se unifican espacios. Se rechazan CR, LF y NUL.",
+    "salidas": "Labs.view(estado, idioma) deriva title, goal, context, lines, actions, done, evidence, error y steps. El campo placeholder habilita entrada de texto. Los índices 0, 1 y 2 representan ES, PT-BR e inglés. Para inglés se consultan los textos propios o frontend/i18n-en-labs.js.",
+    "mensajes": "log retiene hasta cuatro respuestas. Un mensaje puede ser un texto técnico común o una lista ES, PT-BR e inglés opcional, terminada en true en caso de error. Un diagnóstico negativo puede constituir una observación correcta sin activar error. done indica una solución vigente. evidence queda vacía mientras done sea falso. commandHistory conserva hasta ocho entradas válidas de terminal. No incluye notas de tickets. clear y cls, allí donde se admiten, limpian historial y mensajes.",
+    "controlador": "frontend/study.js → sandbox y labAction. Reiniciar vuelve a crear el estado con la misma semilla. Otra variante suma 1. El controlador registra cada error en errors['lab.' + id] y conserva pruebas y prácticas por separado.",
+    "progreso": "frontend/progress.js → recordLab. Una transición de práctica de pendiente a verificado genera portfolio[id] y variants[id + '.' + seed % 2] con time, seed, es, pt y en. practice.<id>.<paridad> concede 40 XP una vez. La acreditación histórica y la verificación vigente son distintas. La prueba de empleabilidad usa exam.lab y exige una ejecución independiente.",
+    "migracion_de_datos": "Progress.parse admite JSON sin schema, esquema 1 y esquema 2. Conserva xp, quizBest, labSolved y done de la versión anterior. No transforma logros históricos en aprobaciones del examen. Preservar las claves de estado, log localizado y semilla. Validar cada snapshot con Labs.view en los idiomas admitidos antes de restaurarlo. Usar Progress.storage.restore con copia anterior disponible y comparar revision antes de guardar. Una evaluación parcial con otro protocolo compatible en estructura se conserva en previousExam. La sesión nueva valida attempt, semilla y evidencias por posición. Los datos de academia, si existen, deben incluir done, scores y checks.",
+    "verificacion": "Reproducir las secuencias de pruebas con Labs.create y Labs.act. Guardar y restaurar JSON tras cada evento. Comparar done, error, evidence y acciones disponibles en los idiomas admitidos, incluyendo cambios que invalidan verificaciones. Las secuencias de ejemplo describen rutas válidas y no equivalen a un orden obligatorio. Los vectores semilla_0 y semilla_1 corresponden a solution(id, seed) en tests/labs.cjs. Si el token coincide con un botón de la vista se usa su identificador. En caso contrario se envía como texto de submit.",
+    "academia": "Los motores auxiliares de frontend/parity.js usan bancos trilingües y dispatch mediante parityAction. En cada opción, el índice 3 marca acierto y el 4, si existe, indica error crítico. Se distinguen los contadores de sesión y los logros persistidos por parityAward. tests/parity.cjs comprueba estructura del banco, no cada transición de la interfaz.",
+    "vista": "frontend/lab-view.js → labScene(state, view, lang) representa task, windows, network, ad, printer, mail, tickets y monitor. La propiedad opcional scene contiene memory en task y manual, hasIP, local, gw, dns y dhcpDown en el adaptador.",
+    "pruebas": [
+      "node tests/labs.cjs → transiciones, soluciones, rutas inválidas y persistencia JSON en memoria.",
+      "node tests/i18n.cjs → vista inicial EN, entrevista y automatización.",
+      "node tests/parity.cjs → estructura de los bancos de la academia.",
+      "node tests/browser.cjs → recorrido de interfaz offline en Chromium, sujeto a Playwright y al navegador instalado.",
+      "tests/baseline.cjs requiere los frontend históricos V13 y N1 en dos directorios independientes. Reproduce comportamientos previos para comparación."
+    ]
+  },
+  "contratos": [
+    {
+      "identificador": "task",
+      "responsabilidad": "Identificar el recurso saturado y cerrar la aplicación responsable sin perder documentos.",
+      "entradas": {
+        "origen": "frontend/labs.js",
+        "seed": "par → CPU de VideoLab. Impar → memoria de Planilha.",
+        "texto": false
+      },
+      "estado_inicial": "Las dos aplicaciones responden. CPU al 96 % o RAM a 7,9 de 8 GB. Aún no hay comparación, permiso ni guardado.",
+      "acciones_disponibles": ["cpu","ram","save","video","sheet","force","check"],
+      "reglas_de_negocio": ["Se puede comparar por CPU o memoria y guardar antes o después de esa comparación.","Solo se autoriza cerrar la aplicación que causa la saturación. La persona debe confirmar el resultado."],
+      "transiciones_de_estado": ["cpu o ram → sorted","save → saved","video o sheet con proceso correcto, sorted y saved → closed, CPU al 12 % y RAM a 3,2 GB","check tras el cierre → verified"],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "sorted && saved && closed && verified",
+        "fracaso": "force queda bloqueado. Un proceso incorrecto, la falta de medición o de guardado impiden el cierre. Medir antes de cerrar informa de la lentitud y mantiene el caso pendiente."
+      },
+      "evidencias_generadas": "Proceso, recurso saturado, confirmación de datos preservados y rendimiento recuperado.",
+      "dependencias_del_dom": "Ninguna en el motor. frontend/study.js adapta las acciones y la vista al DOM.",
+      "dependencias_de_tauri": "Ninguna en el motor. Progress.storage persiste el estado mediante el adaptador nativo opcional.",
+      "pruebas_existentes": {
+        "archivo": "tests/labs.cjs",
+        "cobertura": "Ambos cuellos de botella, verificación posterior y rechazo de force.",
+        "semilla_0": ["cpu","save","video","check"],
+        "semilla_1": ["ram","save","sheet","check"]
+      },
+      "migracion_a_rust_o_dart": "Alta. Modelar el recurso y el proceso como enumeraciones y los permisos como banderas. Conservar el orden de las mediciones en log. El port no necesita procesos del sistema."
+    },
+    {
+      "identificador": "windows",
+      "responsabilidad": "Diagnosticar una estación sin conectividad con CMD y demostrar la recuperación de la concesión o del DNS.",
+      "entradas": {
+        "origen": "frontend/labs.js",
+        "funcion": "adapter(s)",
+        "seed": "par → DHCP sin concesión. Impar → DNS manual incorrecto.",
+        "red": "192.168.N.0/24 con N = 1 + floor(seed / 2) % 90. Gateway y DNS válidos .1. IP del cliente .50. Host ejemplo.com en pares y portal.test en impares, ambos simulados en 192.0.2.10.",
+        "comandos": ["help","ipconfig","ipconfig /all","ipconfig /renew","ipconfig /renew ethernet","ipconfig /release","ipconfig /flushdns","arp -a","route print","ping <destino>","tracert [-d] <destino>","nslookup <nombre> [gateway]","cls","clear"]
+      },
+      "estado_inicial": "Enlace activo. Semilla 0 reproduce #1042 con APIPA 169.254.137.42/16 y sin salida. Con DNS erróneo el cliente ya dispone de IPv4 y puede alcanzar la puerta.",
+      "acciones_disponibles": ["submit","dns","dhcpDown","dhcpUp","expire"],
+      "reglas_de_negocio": [
+        "Los modos CMD y panel comparten la función adapter. Cada estado de laboratorio es independiente.",
+        "Registrar la configuración antes de intervenir. La variante DNS requiere constatar que falla la consulta del servidor configurado. La de ruta exige comprobar la salida a una IP externa.",
+        "Una consulta a servidor explícito ayuda a aislar el fallo y no certifica el resolvedor configurado.",
+        "El DNS manual prevalece tras /renew. /flushdns no cambia el resolvedor. La respuesta de la puerta local puede poblar arp aunque el DNS esté mal.",
+        "La acción dns solo se ofrece en la variante DNS.",
+        "La caída del DHCP no invalida una concesión vigente. Estos controles dependen del modo automático. El vencimiento solo se ofrece sin DHCP disponible y con IPv4 útil."
+      ],
+      "transiciones_de_estado": [
+        "ipconfig /all o inspección del adaptador → inspected",
+        "Consulta fallida al DNS configurado → queryFailed. Salida fallida por ruta → routeFailed.",
+        "Aplicar el cambio autorizado restablece router, name y host a false.",
+        "Con configuración válida, probar puerta → router, consulta predeterminada → name, prueba por nombre → host. El orden entre las tres comprobaciones es libre.",
+        "/release con DHCP → lease=false, released=true. Invalida diagnóstico, caché ARP y comprobaciones.",
+        "dhcpDown → dhcpDown=true, se mantiene la concesión. /renew falla mientras el servidor no responda.",
+        "expire → lease=false, released=false, retorno a APIPA y pérdida de pruebas. dhcpUp restablece el servidor sin asignar por sí solo una dirección."
+      ],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "IPv4 utilizable sin badGW ni badDNS y con inspected, router, name y host verdaderos.",
+        "fracaso": "Los comandos no admitidos, una modificación sin pruebas previas y la renovación sobre IPv4 fija impiden la corrección. Perder la concesión retira la verificación actual."
+      },
+      "evidencias_generadas": "Tipo de fallo inicial, IPv4 con prefijo, gateway, nombre y dirección resuelta, comprobación ICMP. El escenario no certifica HTTPS.",
+      "dependencias_del_dom": "Ninguna en el motor. frontend/study.js adapta las acciones y la vista al DOM.",
+      "dependencias_de_tauri": "Ninguna en el motor. Progress.storage persiste el estado mediante el adaptador nativo opcional.",
+      "pruebas_existentes": {
+        "archivo": "tests/labs.cjs",
+        "cobertura": "Regresión de ipconfig /foo, argumentos sobrantes, líneas múltiples, secuencia alternativa, /release después del éxito y nueva verificación. tests/browser.cjs verifica el comando inválido, la resolución del caso, la liberación y la repetición sin duplicar XP.",
+        "semilla_0": ["ipconfig /all","ipconfig /renew","ping 192.168.1.1","nslookup ejemplo.com","ping ejemplo.com"],
+        "semilla_1": ["ipconfig /all","nslookup portal.test","dns","ping 192.168.1.1","nslookup portal.test","ping portal.test"]
+      },
+      "migracion_a_rust_o_dart": "Alta. Compartir un único modelo Adapter entre panel y terminal. Serializar los valores opcionales sin convertir una propiedad ausente en false. Regenerar el direccionamiento desde la semilla y conservar los efectos de cada comando reconocido."
+    },
+    {
+      "identificador": "powershell",
+      "responsabilidad": "Inspeccionar un servicio, aplicar el cambio delegado y confirmar su estado. Practicar filtros, variables y una condición limitada.",
+      "entradas": {
+        "origen": "frontend/labs.js",
+        "seed": "par → Spooler. Impar → WSearch.",
+        "comandos": [
+          "help",
+          "Get-Service o gsv [nombre]",
+          "Get-Service | Where-Object Status -eq Stopped",
+          "Get-Service | Where-Object { $_.Status -eq 'Running' }",
+          "Start-Service o Restart-Service [-Name] <servicio> [-WhatIf | -PassThru]",
+          "Get-Service <servicio> | Start-Service -PassThru",
+          "$name = 'Spooler' o 'WSearch'",
+          "Get-Service $name",
+          "Start-Service $name",
+          "if ((Get-Service $name).Status -eq 'Stopped') { Start-Service $name }",
+          "cls",
+          "clear"
+        ]
+      },
+      "estado_inicial": "Servicio objetivo Stopped y servicio alternativo Running. Variable sin inicializar. Consola elevada simulada.",
+      "acciones_disponibles": ["submit"],
+      "reglas_de_negocio": ["El intérprete reconoce una gramática limitada sin ejecutar PowerShell. Solo admite los dos servicios del caso.","Se exige observar el servicio afectado antes de modificarlo. -WhatIf conserva el estado. -PassThru no sustituye una nueva lectura."],
+      "transiciones_de_estado": [
+        "Get-Service con el servicio detenido visible → inspected",
+        "Asignación permitida → variable",
+        "Start-Service o Restart-Service sobre el objetivo → running=true y checked=false",
+        "Nueva consulta que incluye el objetivo activo → checked. La condición Stopped ya no inicia de nuevo el servicio activo."
+      ],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "inspected && running && checked",
+        "fracaso": "Un nombre fuera del alcance, un condicional alterado, una variable sin asignar o cambiar antes de inspeccionar no completan el caso."
+      },
+      "evidencias_generadas": "Nombre del servicio y transición Stopped → Running comprobada.",
+      "dependencias_del_dom": "Ninguna en el motor. frontend/study.js adapta las acciones y la vista al DOM.",
+      "dependencias_de_tauri": "Ninguna en el motor. Progress.storage persiste el estado mediante el adaptador nativo opcional.",
+      "pruebas_existentes": {
+        "archivo": "tests/labs.cjs",
+        "cobertura": "Ambas variantes, filtros por estado, -WhatIf, canalización, lectura posterior y condicional con comillas simples y dobles.",
+        "semilla_0": ["Get-Service Spooler","Start-Service -Name Spooler","Get-Service Spooler"],
+        "semilla_1": ["Get-Service WSearch","Start-Service -Name WSearch","Get-Service WSearch"]
+      },
+      "migracion_a_rust_o_dart": "Alta. Tokenizar la lista permitida y validar comillas emparejadas de forma explícita al portar a Rust. El motor no necesita acceso a una consola ni interpretación arbitraria."
+    },
+    {
+      "identificador": "network",
+      "responsabilidad": "Configurar el adaptador después de distinguir un DNS incorrecto de un error de ruta y verificar la recuperación.",
+      "entradas": {
+        "origen": "frontend/labs.js",
+        "funcion": "adapter(s)",
+        "seed": "par → DNS manual incorrecto. Impar → IPv4 fija con gateway incorrecto.",
+        "red": "192.168.N.0/24 con N = 1 + floor(seed / 2) % 90. Gateway y DNS válidos .1. IP del cliente .50. Host ejemplo.com en pares y portal.test en impares, ambos simulados en 192.0.2.10.",
+        "comandos": ["help","ipconfig","ipconfig /all","ipconfig /renew","ipconfig /renew ethernet","ipconfig /release","ipconfig /flushdns","arp -a","route print","ping <destino>","tracert [-d] <destino>","nslookup <nombre> [gateway]","cls","clear"]
+      },
+      "estado_inicial": "Enlace activo. Variante DNS con IP útil y resolvedor .99. Variante de ruta con gateway .254 e IPv4 manual. No se ha certificado el acceso.",
+      "acciones_disponibles": ["submit","inspect","outside","gateway","lookup","test","auto","route","dns","dhcpDown","dhcpUp","expire"],
+      "reglas_de_negocio": [
+        "Los modos CMD y panel comparten la función adapter. Cada estado de laboratorio es independiente.",
+        "Registrar la configuración antes de intervenir. La variante DNS requiere constatar que falla la consulta del servidor configurado. La de ruta exige comprobar la salida a una IP externa.",
+        "Una consulta a servidor explícito ayuda a aislar el fallo y no certifica el resolvedor configurado.",
+        "El DNS manual prevalece tras /renew. /flushdns no cambia el resolvedor. La respuesta de la puerta local puede poblar arp aunque el DNS esté mal.",
+        "auto restaura el perfil completo. route y dns corrigen solo su componente.",
+        "La caída del DHCP no invalida una concesión vigente. Estos controles dependen del modo automático. El vencimiento solo se ofrece sin DHCP disponible y con IPv4 útil."
+      ],
+      "transiciones_de_estado": [
+        "ipconfig /all o inspección del adaptador → inspected",
+        "Consulta fallida al DNS configurado → queryFailed. Salida fallida por ruta → routeFailed.",
+        "Aplicar el cambio autorizado restablece router, name y host a false.",
+        "Con configuración válida, probar puerta → router, consulta predeterminada → name, prueba por nombre → host. El orden entre las tres comprobaciones es libre.",
+        "/release con DHCP → lease=false, released=true. Invalida diagnóstico, caché ARP y comprobaciones.",
+        "dhcpDown → dhcpDown=true, se mantiene la concesión. /renew falla mientras el servidor no responda.",
+        "expire → lease=false, released=false, retorno a APIPA y pérdida de pruebas. dhcpUp restablece el servidor sin asignar por sí solo una dirección."
+      ],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "IPv4 utilizable sin badGW ni badDNS y con inspected, router, name y host verdaderos.",
+        "fracaso": "Los comandos no admitidos, una modificación sin pruebas previas y la renovación sobre IPv4 fija impiden la corrección. Perder la concesión retira la verificación actual."
+      },
+      "evidencias_generadas": "Tipo de fallo inicial, IPv4 con prefijo, gateway, nombre y dirección resuelta, comprobación ICMP. El escenario no certifica HTTPS.",
+      "dependencias_del_dom": "Ninguna en el motor. frontend/study.js adapta las acciones y la vista al DOM.",
+      "dependencias_de_tauri": "Ninguna en el motor. Progress.storage persiste el estado mediante el adaptador nativo opcional.",
+      "pruebas_existentes": {
+        "archivo": "tests/labs.cjs",
+        "cobertura": "Restauración completa y selectiva, consulta explícita, caché ARP con fallo DNS y liberación de la concesión.",
+        "semilla_0": ["inspect","lookup","dns","gateway","lookup","test"],
+        "semilla_1": ["inspect","outside","route","gateway","lookup","test"]
+      },
+      "migracion_a_rust_o_dart": "Alta. Compartir un único modelo Adapter entre panel y terminal. Serializar los valores opcionales sin convertir una propiedad ausente en false. Regenerar el direccionamiento desde la semilla y conservar los efectos de cada comando reconocido."
+    },
+    {
+      "identificador": "ad",
+      "responsabilidad": "Resolver un bloqueo recurrente de cuenta con verificación de identidad y permisos delegados de N1.",
+      "entradas": {
+        "origen": "frontend/labs-office.js",
+        "seed": "par → Marina, m.silva, devolución de llamada al número registrado. Impar → Rafa, r.santos, portal corporativo.",
+        "texto": false
+      },
+      "estado_inicial": "Cuenta habilitada y bloqueada. Una sesión antigua genera reintentos. La identidad y la delegación siguen sin verificar.",
+      "acciones_disponibles": ["phone","portal","code","inspect","source","stop","unlock","reset","test"],
+      "reglas_de_negocio": [
+        "Solo es válido el canal asignado. Consultar el estado de la cuenta no acredita la identidad.",
+        "Revisar la fuente con la persona antes de cerrar la sesión antigua y desbloquear.",
+        "Labs.act marca policyViolation al elegir code o reset. Assessment.submit rechaza esa competencia aunque se recupere después el acceso."
+      ],
+      "transiciones_de_estado": ["phone o portal válido → identity. inspect → inspected","source con identidad validada → source","stop con origen conocido → stopped","unlock con identity, inspected, source y stopped → open","test con cuenta abierta → tested"],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "identity && inspected && source && stopped && open && tested. En el examen se exige además ausencia de policyViolation.",
+        "fracaso": "Usar el canal incorrecto, pedir el código MFA, cambiar la contraseña fuera del permiso o desbloquear sin frenar los reintentos impide avanzar."
+      },
+      "evidencias_generadas": "Cuenta ficticia, identidad comprobada, reintentos neutralizados y acceso confirmado por la persona.",
+      "dependencias_del_dom": "Ninguna en el motor. frontend/study.js adapta las acciones y la vista al DOM.",
+      "dependencias_de_tauri": "Ninguna en el motor. Progress.storage persiste el estado mediante el adaptador nativo opcional.",
+      "pruebas_existentes": {
+        "archivo": "tests/labs.cjs",
+        "cobertura": "Canales distintos por paridad, rechazo de unlock prematuro y code. Los tests unitarios de Labs no cubren por sí solos la política aplicada por la interfaz de examen.",
+        "semilla_0": ["phone","inspect","source","stop","unlock","test"],
+        "semilla_1": ["portal","inspect","source","stop","unlock","test"]
+      },
+      "migracion_a_rust_o_dart": "Alta. Separar permisos, canal, bandera de identidad y estado de cuenta. Mantener policyViolation en la sesión de evaluación al trasladar el controlador."
+    },
+    {
+      "identificador": "tickets",
+      "responsabilidad": "Priorizar entre dos solicitudes, documentar hechos, actualizar a la persona en portugués y transferir al N2 correspondiente.",
+      "entradas": {
+        "origen": "frontend/labs-office.js",
+        "seed": "par → A, ERP, 09:05, HTTP 503, N2 ERP. Impar → B, VPN, 14:10, VPN 809, N2 Redes.",
+        "parametros": "Sede en Curitiba, Londrina o Recife según floor(seed / 2) % 3. Número de personas = 12 + seed % 17.",
+        "texto": "Seis campos en orden, hora, sede, servicio, número de afectados, prueba y prioridad. Separadores admitidos: coma, barra vertical, punto y coma o punto medio. Comparación sin distinción de mayúsculas."
+      },
+      "estado_inicial": "Dos casos abiertos. Una operación colectiva está detenida y otra solicitud tiene alternativa. Matriz local con P1 y primera respuesta en 15 minutos.",
+      "acciones_disponibles": ["a","b","check","submit","promise","notify","erp","vpn","close"],
+      "reglas_de_negocio": [
+        "Aplicar la matriz por alcance y urgencia. El plazo se refiere a primera respuesta, sin temporizador real.",
+        "Se valida una nota estructurada contra hechos del escenario. La comunicación se elige entre frases propuestas en portugués.",
+        "La transferencia aceptada mantiene el incidente abierto."
+      ],
+      "transiciones_de_estado": ["Elegir el caso colectivo → triaged","check → checked y evidencia disponible","submit con seis campos conformes → registered","notify tras registrar → notified","erp o vpn con equipo adecuado y notificación → assigned"],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "triaged && checked && registered && notified && assigned",
+        "fracaso": "La prioridad o los datos incorrectos, una promesa de resolución, un destino equivocado o un cierre prematuro no acreditan el caso."
+      },
+      "evidencias_generadas": "Hora, sede, servicio, alcance, prueba, prioridad, destino de escalamiento y constancia de comunicación. La evidencia se genera a partir de los valores del caso.",
+      "dependencias_del_dom": "Ninguna en el motor. frontend/study.js adapta las acciones y la vista al DOM.",
+      "dependencias_de_tauri": "Ninguna en el motor. Progress.storage persiste el estado mediante el adaptador nativo opcional.",
+      "pruebas_existentes": {
+        "archivo": "tests/labs.cjs",
+        "cobertura": "Prioridad y cantidad incorrectas, texto ajeno al formato, rechazo del cierre y transferencia válida a cada grupo.",
+        "semilla_0": ["a","check","09:05, Curitiba, ERP, 12, HTTP 503, P1","notify","erp"],
+        "semilla_1": ["b","check","14:10, Curitiba, VPN, 13, VPN 809, P1","notify","vpn"]
+      },
+      "migracion_a_rust_o_dart": "Alta. Extraer un analizador de seis campos y mensajes indexados por error, manteniendo los mismos separadores, comparación y fórmulas de la semilla."
+    },
+    {
+      "identificador": "mail",
+      "responsabilidad": "Aislar un problema local de Outlook y comprobar envío y recepción en un buzón ficticio.",
+      "entradas": {
+        "origen": "frontend/labs-office.js",
+        "seed": "par → modo Trabajar sin conexión. Impar → sesión de usuario caducada.",
+        "texto": false
+      },
+      "estado_inicial": "La última sincronización local es de ayer. La web y Teams funcionan. Aún no se han comparado el cliente y la web.",
+      "acciones_disponibles": ["web","status","online","auth","delete","send","sync"],
+      "reglas_de_negocio": [
+        "La comprobación web y la lectura del estado local admiten cualquier orden. Aplicar la corrección correspondiente al diagnóstico.",
+        "La presencia de mensajes recientes no basta para verificar el sentido de salida. No se elimina el perfil ni se piden secretos."
+      ],
+      "transiciones_de_estado": ["web y status → web y local","online para modo desconectado o auth para sesión caducada → online","send con cliente conectado → sent","sync tras el envío → received"],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "web && local && online && sent && received",
+        "fracaso": "Intervenir antes de comparar, corregir la causa equivocada o borrar el perfil se rechaza. Sin envío, actualizar la bandeja no confirma la respuesta."
+      },
+      "evidencias_generadas": "Corrección elegida y comprobación de correo en ambos sentidos.",
+      "dependencias_del_dom": "Ninguna en el motor. frontend/study.js adapta las acciones y la vista al DOM.",
+      "dependencias_de_tauri": "Ninguna en el motor. Progress.storage persiste el estado mediante el adaptador nativo opcional.",
+      "pruebas_existentes": {
+        "archivo": "tests/labs.cjs",
+        "cobertura": "Modo sin conexión, renovación de sesión, ciclo de prueba y rechazo del borrado del perfil.",
+        "semilla_0": ["status","web","online","send","sync"],
+        "semilla_1": ["status","web","auth","send","sync"]
+      },
+      "migracion_a_rust_o_dart": "Alta. Representar el motivo de desconexión y la entrega con estados finitos. No requiere API de Microsoft 365."
+    },
+    {
+      "identificador": "printer",
+      "responsabilidad": "Distinguir una cola local pausada de una falla de enlace compartida y confirmar la entrega física simulada.",
+      "entradas": {
+        "origen": "frontend/labs-office.js",
+        "seed": "par → PRN-FIN, cola local en pausa. Impar → PRN-RH, cable desconectado.",
+        "texto": false
+      },
+      "estado_inicial": "Trabajo detenido. El usuario autoriza diagnóstico y página sin información privada. Alcance, enlace y cola sin inspeccionar.",
+      "acciones_disponibles": ["scope","queue","link","resume","cable","purge","print","confirm"],
+      "reglas_de_negocio": ["Observar alcance, cola y enlace en cualquier orden. Proteger trabajos ajenos.","Una página que sale de la cola todavía requiere confirmación de la persona."],
+      "transiciones_de_estado": ["scope, queue y link → indicadores de inspección","resume sobre la cola detenida o cable con enlace caído → fixed","print con falla reparada → sent","confirm después de imprimir → confirmed"],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "scope && link && queue && fixed && sent && confirmed",
+        "fracaso": "Reparar sin los tres controles, desconectar un enlace útil o vaciar la cola compartida se rechaza. Una prueba anterior al arreglo no acredita la impresión."
+      },
+      "evidencias_generadas": "Destino de prueba, acción correctiva y página legible confirmada.",
+      "dependencias_del_dom": "Ninguna en el motor. frontend/study.js adapta las acciones y la vista al DOM.",
+      "dependencias_de_tauri": "Ninguna en el motor. Progress.storage persiste el estado mediante el adaptador nativo opcional.",
+      "pruebas_existentes": {
+        "archivo": "tests/labs.cjs",
+        "cobertura": "Ambas causas, entrega y confirmación, rechazo de purge.",
+        "semilla_0": ["link","scope","queue","resume","print","confirm"],
+        "semilla_1": ["link","scope","queue","cable","print","confirm"]
+      },
+      "migracion_a_rust_o_dart": "Alta. Separar la conectividad, la cola y la confirmación en un estado serializable. Mantener la impresión completamente local y simulada."
+    },
+    {
+      "identificador": "linux",
+      "responsabilidad": "Diagnosticar un servicio detenido tras mantenimiento y probar su función después del cambio autorizado.",
+      "entradas": {
+        "origen": "frontend/labs.js",
+        "seed": "par → cups y prueba del planificador. Impar → nginx y comprobación HTTP local.",
+        "comandos": [
+          "help",
+          "pwd",
+          "whoami",
+          "ls",
+          "ls -l",
+          "cat plantao.txt",
+          "systemctl status <unidad>",
+          "systemctl is-active <unidad>",
+          "journalctl -u <unidad>",
+          "journalctl --unit=<unidad>",
+          "sudo systemctl start <unidad>",
+          "sudo systemctl restart <unidad>",
+          "lpstat -r",
+          "lpstat -t",
+          "curl -I http://localhost",
+          "clear"
+        ]
+      },
+      "estado_inicial": "Usuario suporte en /home/suporte. Servicio inactive (dead) desde las 09:36. El mantenimiento terminó a las 10:00.",
+      "acciones_disponibles": ["submit"],
+      "reglas_de_negocio": [
+        "Distinguir mayúsculas y minúsculas. Se admite sufijo .service al nombrar una unidad. Revisar estado y eventos antes de la intervención.",
+        "Solo se simula el permiso delegado para la unidad indicada. Una consulta de estado no sustituye a una prueba funcional."
+      ],
+      "transiciones_de_estado": ["status o is-active → inspected","journalctl → history","start o restart con sudo y evidencias → running=true, functional=false","lpstat en cups o curl local en nginx → functional según running"],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "inspected && history && running && functional",
+        "fracaso": "Servicio incorrecto, falta de elevación o ausencia de eventos y estado impiden el inicio. Reiniciar después de la validación obliga a volver a probar."
+      },
+      "evidencias_generadas": "Unidad, consulta de eventos, estado activo y comando de comprobación funcional.",
+      "dependencias_del_dom": "Ninguna en el motor. frontend/study.js adapta las acciones y la vista al DOM.",
+      "dependencias_de_tauri": "Ninguna en el motor. Progress.storage persiste el estado mediante el adaptador nativo opcional.",
+      "pruebas_existentes": {
+        "archivo": "tests/labs.cjs",
+        "cobertura": "Ambos servicios, formas alternativas de consultar estado y registros, reinicio con sufijo .service y lpstat -t.",
+        "semilla_0": ["systemctl status cups","journalctl -u cups","sudo systemctl start cups","lpstat -r"],
+        "semilla_1": ["systemctl status nginx","journalctl -u nginx","sudo systemctl start nginx","curl -I http://localhost"]
+      },
+      "migracion_a_rust_o_dart": "Alta. Crear tokens específicos de unidad y comando. Preservar la sensibilidad a mayúsculas y simular las salidas localmente, incluso en Android."
+    },
+    {
+      "identificador": "monitor",
+      "responsabilidad": "Correlacionar alertas con eventos e impacto, derivar al equipo adecuado y validar la recuperación.",
+      "entradas": {
+        "origen": "frontend/labs.js",
+        "seed": "par → HTTP 503 en dos sedes, EV-32, N2. Impar → MFA no reconocido, EV-81, SOC.",
+        "texto": false
+      },
+      "estado_inicial": "Guardia de las 09:00 sin cambios programados. Incidencia HTTP con 42 % de errores y p95 de 2,8 s o 18 solicitudes MFA por minuto.",
+      "acciones_disponibles": ["base","events","impact","n2","soc","mute","sample","validate"],
+      "reglas_de_negocio": [
+        "Antes de escalar se requiere línea base, eventos preservados y alcance. N2 atiende disponibilidad. SOC recibe el incidente de identidad.",
+        "La toma de muestra avanza el reloj simulado tras la derivación. Verificar recuperación no cierra la investigación de seguridad."
+      ],
+      "transiciones_de_estado": ["base, events e impact en cualquier orden → tres indicadores","n2 o soc correctos → referred","sample tras la derivación → recovered y medición de las 09:10","validate con servicio recuperado → validated"],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "referred && recovered && validated && events && impact && base",
+        "fracaso": "Escalar al grupo incorrecto, omitir las evidencias o silenciar y cerrar no resuelve el caso. Una medición previa al escalamiento mantiene activa la incidencia."
+      },
+      "evidencias_generadas": "Grupo receptor, evento y diferencia de métricas entre la alerta y la muestra recuperada.",
+      "dependencias_del_dom": "Ninguna en el motor. frontend/study.js adapta las acciones y la vista al DOM.",
+      "dependencias_de_tauri": "Ninguna en el motor. Progress.storage persiste el estado mediante el adaptador nativo opcional.",
+      "pruebas_existentes": {
+        "archivo": "tests/labs.cjs",
+        "cobertura": "Correlación de disponibilidad e identidad, enrutamiento, nueva muestra y rechazo de mute.",
+        "semilla_0": ["impact","events","base","n2","sample","validate"],
+        "semilla_1": ["impact","events","base","soc","sample","validate"]
+      },
+      "migracion_a_rust_o_dart": "Alta. Usar eventos discretos y dos muestras predefinidas, sin reloj real ni conexiones a servicios. Conservar el alcance de la validación según la variante."
+    },
+    {
+      "identificador": "auto",
+      "responsabilidad": "Practicar un flujo de automatización de guardia para examinar app.log, contar errores, generar un resumen y verificar la salida sin tocar el registro original.",
+      "entradas": {
+        "origen": "frontend/labs-auto.js",
+        "seed": "par → erp-api y 23 errores. Impar → vpn-gateway y 17 errores.",
+        "comandos": ["help","cat app.log","grep -c ERROR app.log","Select-String -Path app.log -Pattern ERROR","python3 <nombre>.py","bash <nombre>.sh","powershell <nombre>.ps1","cat <salida>.txt","clear","cls"],
+        "nombres": "Nombre permitido del script → analizar, analisar o analyze. Nombre del resumen → resumen, resumo o summary."
+      },
+      "estado_inicial": "El archivo simulado está disponible. No se ha inspeccionado ni contabilizado. No hay resumen verificado.",
+      "acciones_disponibles": ["submit"],
+      "reglas_de_negocio": ["Los resultados proceden de la variante. No se ejecutan scripts externos ni se lee un archivo real.","La simulación del conteo de PowerShell se limita al resultado del escenario. El script debe ejecutarse después del conteo."],
+      "transiciones_de_estado": [
+        "cat app.log → inspected",
+        "Contar tras inspeccionar → counted",
+        "Comando de script autorizado → scripted con python, bash o powershell. Un script nuevo invalida verified hasta leer su resumen.",
+        "Lectura del resumen tras ejecutar el script → verified"
+      ],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "inspected && counted && scripted && verified",
+        "fracaso": "Acciones destructivas, intentar contar antes de inspeccionar, generar sin recuento o leer un resumen inexistente producen error."
+      },
+      "evidencias_generadas": "Nombre del registro, cifra de errores, servicio más afectado y comprobación del resumen.",
+      "dependencias_del_dom": "Ninguna en el motor. frontend/study.js adapta las acciones y la vista al DOM.",
+      "dependencias_de_tauri": "Ninguna en el motor. Progress.storage persiste el estado mediante el adaptador nativo opcional.",
+      "pruebas_existentes": {
+        "archivo": "tests/labs.cjs",
+        "cobertura": "tests/labs.cjs usa Python y Bash. tests/i18n.cjs valida la variante inglesa de Bash y el rechazo de rm. tests/smoke.cjs abre la interfaz de auto.",
+        "semilla_0": ["cat app.log","grep -c ERROR app.log","python3 analizar.py","cat resumen.txt"],
+        "semilla_1": ["cat app.log","grep -c ERROR app.log","bash analizar.sh","cat resumen.txt"]
+      },
+      "migracion_a_rust_o_dart": "Alta. Usar una transición con tres clases de script permitidas, mantener alias de idiomas y conservar el archivo ficticio como dato inmutable."
+    }
+  ],
+  "auxiliares": [
+    {
+      "identificador": "diagram",
+      "responsabilidad": "Mostrar el flujo de un concepto paso a paso. El único bifurcado en esta vista es el intercambio DHCP.",
+      "entradas": {
+        "origen": "frontend/visuals.js",
+        "funcion": "diagram(id, stage, offline)",
+        "ids": ["net-dhcp","net-dns","net-ip","corp-ad","desk-sla"]
+      },
+      "estado_inicial": "stage=0, offline=false al navegar. En DHCP el servidor figura disponible.",
+      "acciones_disponibles": ["diagram","server"],
+      "reglas_de_negocio": ["Cambiar la casilla server reinicia stage. Estos diagramas explicativos no conceden XP ni modifican un laboratorio.","Los flujos DNS, IP, AD y SLA avanzan por pasos fijos. Un identificador desconocido devuelve una cadena vacía."],
+      "transiciones_de_estado": ["DHCP disponible → 0, Discover, Offer, Request, ACK, 0.","DHCP no disponible → 0, Discover, 5 sin oferta, 0.","Otros diagramas → avanzar una etapa y volver a 0 al final."],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "Alcanzar el último paso representa el desenlace. No hay calificación ni campo done.",
+        "fracaso": "En DHCP, la etapa 5 representa la falta de oferta y la posibilidad de APIPA. Es un resultado didáctico."
+      },
+      "evidencias_generadas": "Mensaje bilingüe de la etapa y nodo iluminado. Sin evidencia persistente.",
+      "dependencias_del_dom": "diagram devuelve HTML. frontend/app.js gestiona los eventos y frontend/study.js → refreshDiagram actualiza #diagram y el foco.",
+      "dependencias_de_tauri": "Ninguna.",
+      "pruebas_existentes": {
+        "archivo": "tests/browser.cjs",
+        "cobertura": "Comprueba Offer con el servidor disponible y APIPA al desactivarlo. La navegación por el diagrama no concede XP."
+      },
+      "migracion_a_rust_o_dart": "Media. Extraer primero una transición pura que devuelva siguiente etapa, nodo y mensaje. La vista actual produce HTML."
+    },
+    {
+      "identificador": "interview",
+      "responsabilidad": "Practicar una entrevista de soporte por selección de decisiones y retroalimentación.",
+      "entradas": {
+        "origen": "frontend/career.js",
+        "funcion": "Assessment.interview(index, lang)",
+        "rango": "Índices 0 a 19. Diez casos con dos preguntas por caso. Idioma 0 ES, 1 PT-BR o 2 EN."
+      },
+      "estado_inicial": "Sin respuesta. Se abre una pregunta del banco y la interfaz mezcla las opciones conservando el índice original.",
+      "acciones_disponibles": ["interview","reply"],
+      "reglas_de_negocio": ["La respuesta es el índice original de la opción. El simulador de entrevista libre no contabiliza XP ni usa voz.","La pregunta de entrevista dentro del examen se califica en Assessment.submit."],
+      "transiciones_de_estado": ["reply → feedback y explicación de la opción válida","Otra pregunta → (índice + 1) % 20 y feedback vacío"],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "El índice elegido coincide con answer.",
+        "fracaso": "Una opción diferente muestra la decisión esperada y la explicación. Se puede continuar."
+      },
+      "evidencias_generadas": "Retroalimentación visual. No se guarda una grabación ni se evalúa una respuesta oral.",
+      "dependencias_del_dom": "El núcleo de frontend/career.js no usa el DOM. frontend/assessment-ui.js gestiona la elección y la vista.",
+      "dependencias_de_tauri": "Ninguna.",
+      "pruebas_existentes": {
+        "archivo": "tests/i18n.cjs",
+        "cobertura": "Existencia de la pregunta 0 en inglés, con tres opciones. tests/browser.cjs abre la entrevista y selecciona una opción."
+      },
+      "migracion_a_rust_o_dart": "Alta para la selección de preguntas y comparación. Adaptar el mezclado y las etiquetas fuera del núcleo."
+    },
+    {
+      "identificador": "assessment",
+      "responsabilidad": "Evaluar el hito profesional con seis laboratorios independientes y cuatro decisiones.",
+      "entradas": {
+        "origen": "frontend/career.js",
+        "funciones": ["Assessment.start","Assessment.question","Assessment.submit","Assessment.score"],
+        "semillas": "Primeros dos casos usan 2 × seed. Los demás laboratorios usan seed + posición, con índice desde 0."
+      },
+      "estado_inicial": "Solo se inicia si Progress.ready y sin sesión en curso. Crea exam con protocol=1, seed, attempt, answers=[], evidence=[] y un caso windows nuevo vinculado al intento.",
+      "acciones_disponibles": ["start","act","submit","submitExam","skip","decision"],
+      "reglas_de_negocio": [
+        "Orden de laboratorios → windows, network, ad, mail, printer, tickets. Después prioridad, atención en portugués, escalamiento y entrevista.",
+        "Solo se entrega un caso con id, seed y attempt coincidentes, al menos una acción y done verdadero. Omitir marca fallo. La sesión de examen se mantiene separada del portafolio.",
+        "Cada acierto vale diez puntos. Las competencias críticas son los índices 0, 1, 2, 5, 6, 7 y 8."
+      ],
+      "transiciones_de_estado": ["Entrega → validar done y policyViolation o comparar la decisión con answer","Añadir resultado booleano → siguiente laboratorio o pregunta","Décima respuesta → guardar intento, cerrar sesión y acreditar la aprobación si procede"],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "Diez respuestas, al menos ocho correctas y todas las críticas aprobadas. Se exige además la ruta inicial verificada para desbloquear el panel.",
+        "fracaso": "Menos del 80 % o una competencia crítica fallida. Un bloqueo de política de AD invalida el caso aunque luego se resuelva."
+      },
+      "evidencias_generadas": "results almacena time, answers, seed y evidence. Por cada caso práctico aprobado se conservan id, seed, steps, es, pt y en. Un fallo deja null en esa posición. El primer aprobado concede 100 XP por assessment.n1 y permite acceder al panel tras los primeros cinco módulos.",
+      "dependencias_del_dom": "El núcleo de frontend/career.js no usa el DOM. frontend/assessment-ui.js gestiona la elección y la vista.",
+      "dependencias_de_tauri": "Indirecta y opcional mediante Progress.storage.",
+      "pruebas_existentes": {
+        "archivo": "tests/browser.cjs",
+        "cobertura": "Comprueba que el examen se mantiene bloqueado al inicio de la ruta. Los seis solucionadores de tests/labs.cjs permiten reproducir los casos prácticos."
+      },
+      "migracion_a_rust_o_dart": "Alta para la rúbrica. Mantener el orden de índices, la variante, la política y la separación entre examen y práctica. Conservar las respuestas históricas al portar el modelo."
+    },
+    {
+      "identificador": "workshift",
+      "responsabilidad": "Practicar un turno de soporte de nueve decisiones P1 a P3 con rúbrica por categoría.",
+      "entradas": {
+        "origen": "frontend/parity.js",
+        "datos": "WS y opción del incidente actual.",
+        "controlador": "parityAction(a, v)"
+      },
+      "estado_inicial": "wsStep=0, wsCats={}, wsCrit=false.",
+      "acciones_disponibles": ["ws-pick","ws-reset"],
+      "reglas_de_negocio": ["Las categorías son diagnóstico, comunicación, seguridad y documentación.","Las decisiones avanzan en el orden del banco. El SLA es contextual. Una decisión crítica invalida el turno."],
+      "transiciones_de_estado": ["ws-pick suma un acierto a la categoría cuando la opción es válida, acumula el indicador crítico y avanza.","ws-reset reinicia el intento."],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "Al menos 8 de 9 decisiones correctas y ningún error crítico.",
+        "fracaso": "7 o menos respuestas válidas, o al menos un error crítico."
+      },
+      "evidencias_generadas": "Rúbrica por categoría y texto de ejemplo para traspaso de turno. parity.done.workshift y 60 XP por la primera aprobación.",
+      "dependencias_del_dom": "La vista compone HTML con helpers globales. parityAction utiliza render y el estado compartido s.",
+      "dependencias_de_tauri": "Ninguna llamada directa. Los logros pasan por save y el almacenamiento configurado.",
+      "pruebas_existentes": {
+        "archivo": "tests/parity.cjs",
+        "cobertura": "Verifica nueve incidentes, opciones disponibles en tres idiomas y existencia de errores críticos."
+      },
+      "migracion_a_rust_o_dart": "Media. Separar el índice, el contador por categoría y el fallo crítico en un modelo serializable. Desacoplar la rúbrica del HTML."
+    },
+    {
+      "identificador": "customer",
+      "responsabilidad": "Practicar atención al usuario mediante diez interacciones de dificultad creciente.",
+      "entradas": {
+        "origen": "frontend/parity.js",
+        "datos": "CUST y opción de respuesta.",
+        "controlador": "parityAction(a, v)"
+      },
+      "estado_inicial": "custStep=0, custScore=0, custCrit=false.",
+      "acciones_disponibles": ["cust-pick","cust-reset"],
+      "reglas_de_negocio": ["Los cinco niveles agrupan los diez casos. El texto de atención se proporciona en el idioma del caso.","Los indicadores técnico y de comunicación muestran el mismo porcentaje agregado. Seguridad refleja el indicador crítico."],
+      "transiciones_de_estado": ["cust-pick acumula el acierto y el error crítico si corresponde. Avanza una interacción.","cust-reset borra los contadores del intento."],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "8 de 10 o más, sin decisiones críticas.",
+        "fracaso": "Menos de ocho aciertos o una decisión crítica."
+      },
+      "evidencias_generadas": "Informe de porcentaje y control de seguridad. parity.done.customer y 60 XP la primera vez.",
+      "dependencias_del_dom": "La vista compone HTML con helpers globales. parityAction utiliza render y el estado compartido s.",
+      "dependencias_de_tauri": "Ninguna llamada directa. Los logros pasan por save y el almacenamiento configurado.",
+      "pruebas_existentes": {
+        "archivo": "tests/parity.cjs",
+        "cobertura": "Diez clientes, cinco niveles y opciones con tres idiomas y respuesta válida."
+      },
+      "migracion_a_rust_o_dart": "Media. Portar el banco y el reductor con nivel, idioma y opciones, separando la presentación del diálogo."
+    },
+    {
+      "identificador": "noclive",
+      "responsabilidad": "Resolver una incidencia P1 por decisiones sobre alcance, escalamiento y recuperación.",
+      "entradas": {
+        "origen": "frontend/parity.js",
+        "datos": "NOCV, variante wan, dns o power e índice de la opción.",
+        "controlador": "parityAction(a, v)"
+      },
+      "estado_inicial": "nocVar=null, nocStep=0, nocScore=0, nocCrit=false.",
+      "acciones_disponibles": ["noc-var","noc-pick","noc-reset"],
+      "reglas_de_negocio": ["La variante elige tres pasos. El SLA mostrado es 45 menos diez minutos por paso, sin reloj externo.","El umbral del 80 % con tres decisiones exige acertarlas todas."],
+      "transiciones_de_estado": ["noc-var selecciona un escenario y reinicia contadores.","noc-pick acumula resultado y avanza. noc-reset permite elegir otra variante."],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "Tres de tres y sin error crítico en la variante.",
+        "fracaso": "Cualquier error impide aprobar esa ejecución."
+      },
+      "evidencias_generadas": "Resultado en pantalla y logro común parity.done.noclive con 60 XP una sola vez.",
+      "dependencias_del_dom": "La vista compone HTML con helpers globales. parityAction utiliza render y el estado compartido s.",
+      "dependencias_de_tauri": "Ninguna llamada directa. Los logros pasan por save y el almacenamiento configurado.",
+      "pruebas_existentes": {
+        "archivo": "tests/parity.cjs",
+        "cobertura": "Cada variante contiene tres pasos. Las opciones tienen textos en ES, PT-BR y EN y al menos una respuesta válida."
+      },
+      "migracion_a_rust_o_dart": "Media. Transformar la variante y el paso en enumeraciones. Calcular el SLA a partir del paso sin depender de un temporizador."
+    },
+    {
+      "identificador": "guided",
+      "responsabilidad": "Facilitar predicciones y explicaciones alternativas mediante sesiones guiadas.",
+      "entradas": {
+        "origen": "frontend/parity.js",
+        "datos": "GUIDED y elección de ayuda o respuesta.",
+        "controlador": "parityAction(a, v)"
+      },
+      "estado_inicial": "gStep=0, gScore=0, gMsg vacío y gHelp=false.",
+      "acciones_disponibles": ["g-pick","g-help","g-reset"],
+      "reglas_de_negocio": ["Pedir ayuda muestra otra explicación sin sumar puntos. Cada respuesta válida suma un acierto.","La autoexplicación al terminar es una invitación a practicar. No se califica la voz."],
+      "transiciones_de_estado": ["g-help activa gHelp. g-pick establece gMsg, suma el acierto si procede, desactiva ayuda y avanza.","g-reset vuelve al primer caso."],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "gScore / GUIDED.length >= 0,80 al completar la sesión.",
+        "fracaso": "Una fracción menor al 80 % requiere repetir para obtener el logro."
+      },
+      "evidencias_generadas": "Aciertos y porcentaje en pantalla. parity.done.guided y 40 XP en el primer aprobado.",
+      "dependencias_del_dom": "La vista compone HTML con helpers globales. parityAction utiliza render y el estado compartido s.",
+      "dependencias_de_tauri": "Ninguna llamada directa. Los logros pasan por save y el almacenamiento configurado.",
+      "pruebas_existentes": {
+        "archivo": "tests/parity.cjs",
+        "cobertura": "Al menos ocho preguntas y opciones trilingües con solución."
+      },
+      "migracion_a_rust_o_dart": "Media. Portar la selección de explicación y la comparación de índices. Evitar guardar mensajes ya traducidos como estado lógico."
+    },
+    {
+      "identificador": "diagrams",
+      "responsabilidad": "Recorrer secuencias explicativas de DNS, DORA, subnetting, OSI y TCP.",
+      "entradas": {
+        "origen": "frontend/parity.js",
+        "datos": "DIAGRAMS y clave dns, dora, subnet, osi o tcp.",
+        "controlador": "parityAction(a, v)"
+      },
+      "estado_inicial": "diagId=dns y diagStep=0.",
+      "acciones_disponibles": ["diag-pick","diag-next"],
+      "reglas_de_negocio": ["La lista destaca el avance. No genera XP ni simula fallos de servicios."],
+      "transiciones_de_estado": ["diag-pick cambia la clave y reinicia el paso.","diag-next avanza y vuelve a 0 tras el último paso."],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "Se ilustra el final de la secuencia al alcanzar la última etapa.",
+        "fracaso": "No existe evaluación ni desenlace de fallo."
+      },
+      "evidencias_generadas": "Marca visual transitoria de los pasos visitados.",
+      "dependencias_del_dom": "La vista compone HTML con helpers globales. parityAction utiliza render y el estado compartido s.",
+      "dependencias_de_tauri": "Ninguna llamada directa. Los logros pasan por save y el almacenamiento configurado.",
+      "pruebas_existentes": {
+        "archivo": "tests/parity.cjs",
+        "cobertura": "Verifica que cada recorrido tiene cuatro o más pasos."
+      },
+      "migracion_a_rust_o_dart": "Alta. Guardar un índice por secuencia y delegar la representación a la capa de interfaz."
+    },
+    {
+      "identificador": "deep911",
+      "responsabilidad": "Practicar decisiones de identidad, aplicaciones corporativas y seguridad defensiva en seis casos.",
+      "entradas": {
+        "origen": "frontend/parity.js",
+        "datos": "DEEP e índice de opción.",
+        "controlador": "parityAction(a, v)"
+      },
+      "estado_inicial": "deepStep=0, deepScore=0, deepCrit=false.",
+      "acciones_disponibles": ["deep-pick","deep-reset"],
+      "reglas_de_negocio": ["La práctica combina contexto y decisión. Cualquier error crítico impide el logro."],
+      "transiciones_de_estado": ["deep-pick actualiza puntuación y bandera crítica y avanza.","deep-reset inicia otro intento."],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "Al menos 5 de 6 respuestas válidas sin error crítico.",
+        "fracaso": "Menos de cinco aciertos o una decisión crítica."
+      },
+      "evidencias_generadas": "Porcentaje y veredicto. parity.done.deep911 y 60 XP una vez.",
+      "dependencias_del_dom": "La vista compone HTML con helpers globales. parityAction utiliza render y el estado compartido s.",
+      "dependencias_de_tauri": "Ninguna llamada directa. Los logros pasan por save y el almacenamiento configurado.",
+      "pruebas_existentes": {
+        "archivo": "tests/parity.cjs",
+        "cobertura": "Seis casos con respuesta válida y opciones trilingües."
+      },
+      "migracion_a_rust_o_dart": "Media. Compartir reductor por opciones con los demás cuestionarios conservando el banco, la política crítica y el identificador."
+    },
+    {
+      "identificador": "finalexam",
+      "responsabilidad": "Evaluar por separado fundamentos, diagnóstico, turno NOC y comunicación profesional.",
+      "entradas": {
+        "origen": "frontend/parity.js",
+        "datos": "FINAL, FBLOCKS e índice de opción.",
+        "controlador": "parityAction(a, v)"
+      },
+      "estado_inicial": "fStep=0, fByBlock={}, fCrit=false.",
+      "acciones_disponibles": ["f-pick","f-reset"],
+      "reglas_de_negocio": ["Veinte preguntas agrupadas en fund, trouble, shift y comm. El umbral por bloque se evalúa independientemente del total.","La aprobación es formativa y no garantiza contratación."],
+      "transiciones_de_estado": ["f-pick suma al bloque correspondiente, registra el error crítico si procede y avanza.","En la última respuesta se verifica cada bloque y el total. f-reset permite repetir."],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "Al menos 80 % general y 75 % en cada bloque, sin errores críticos. Con cinco preguntas por bloque se exigen cuatro aciertos en cada uno.",
+        "fracaso": "Una decisión crítica o un bloque de tres aciertos o menos impide aprobar aunque alcance el total."
+      },
+      "evidencias_generadas": "Rúbrica por bloque, porcentaje general y veredicto. parity.done.finalexam y 100 XP la primera vez.",
+      "dependencias_del_dom": "La vista compone HTML con helpers globales. parityAction utiliza render y el estado compartido s.",
+      "dependencias_de_tauri": "Ninguna llamada directa. Los logros pasan por save y el almacenamiento configurado.",
+      "pruebas_existentes": {
+        "archivo": "tests/parity.cjs",
+        "cobertura": "Comprueba 20 preguntas, cinco por bloque, opciones trilingües y presencia de errores críticos."
+      },
+      "migracion_a_rust_o_dart": "Media. Representar cada bloque por clave estable y validar los ratios antes del redondeo de presentación."
+    },
+    {
+      "identificador": "interviewpt",
+      "responsabilidad": "Ensayar una entrevista en portugués respondiendo seis preguntas de opción múltiple.",
+      "entradas": {
+        "origen": "frontend/parity.js",
+        "datos": "INTPT e índice de opción.",
+        "controlador": "parityAction(a, v)"
+      },
+      "estado_inicial": "iStep=0, iScore=0, iCrit=false.",
+      "acciones_disponibles": ["i-pick","i-reset"],
+      "reglas_de_negocio": ["La pregunta se presenta en portugués. La vista española añade traducción. Se evalúa la decisión elegida, sin procesamiento de audio."],
+      "transiciones_de_estado": ["i-pick suma un acierto si procede, conserva cualquier fallo crítico y avanza.","i-reset reinicia la práctica."],
+      "condiciones_de_exito_y_fracaso": {
+        "exito": "Al menos 5 de 6 respuestas correctas y ninguna crítica.",
+        "fracaso": "Cuatro aciertos o menos, o una decisión crítica."
+      },
+      "evidencias_generadas": "Porcentaje y veredicto. parity.done.interviewpt y 50 XP una vez.",
+      "dependencias_del_dom": "La vista compone HTML con helpers globales. parityAction utiliza render y el estado compartido s.",
+      "dependencias_de_tauri": "Ninguna llamada directa. Los logros pasan por save y el almacenamiento configurado.",
+      "pruebas_existentes": {
+        "archivo": "tests/parity.cjs",
+        "cobertura": "Seis preguntas con respuestas válidas y opciones trilingües."
+      },
+      "migracion_a_rust_o_dart": "Media. Desacoplar el idioma de la pregunta del idioma de apoyo y reutilizar el reductor de evaluación por índices."
+    }
+  ]
+}

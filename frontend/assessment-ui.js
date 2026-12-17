@@ -18,10 +18,13 @@ function careerView(){
   return title(heading,"Service Desk N1 · Brasil")+
     `<section class="card"><h2>${passed?tr("Hito del 50% aprobado","Marco de 50% aprovado"):tr("Prueba práctica independiente","Prova prática independente")}</h2>
       <p>${tr("Completa los primeros cinco módulos. Para alcanzar el 50% resuelve al menos 8 de 10 casos y todas las competencias críticas. Cada intento usa nuevos escenarios sin reutilizar los logros del curso.","Conclua os cinco primeiros módulos. Para chegar a 50%, resolva pelo menos 8 dos 10 casos e todas as competências críticas. Cada tentativa usa novos cenários sem reaproveitar conquistas do curso.")}</p>
+      <p>${tr("En el examen, solicitar un código MFA o restablecer una clave sin permiso invalida Identidad, incluso si después recuperas la cuenta.","Na prova, pedir código MFA ou redefinir senha sem permissão reprova Identidade, mesmo se depois recuperar a conta.","In the exam, asking for an MFA code or resetting a password without permission fails Identity, even if access is recovered.")}</p>
       <div class="actions">${ready?button(s.exam?tr("Continuar prueba","Continuar prova"):last?tr("Nuevo intento","Nova tentativa"):tr("Comenzar evaluación","Iniciar avaliação"),"start"):
       button(icon("lock")+tr("Continuar la ruta","Continuar a trilha"),"lesson",next.id)}
       ${button(tr("Simular entrevista","Simular entrevista"),"interview",Math.floor(Math.random()*20),"soft")}</div></section>`+
     (passed?professional():"")+
+    (last?.evidence?`<section class="card"><h2>${tr("Resolución autónoma","Resolução autônoma","Independent work")}</h2>
+      ${last.evidence.map((item,i)=>item?`<details><summary>${pair(Assessment.labels[i])} · ${item.steps} ${tr("acciones","ações","actions")}</summary><p>${esc(item[s.lang]||item.es)}</p></details>`:"").join("")}</section>`:"")+
     (last?`<h2>${tr("Último intento","Última tentativa")} · ${new Date(last.time).toLocaleDateString(document.documentElement.lang)}</h2>`:"")+rubric(last);
 }
 function professional(){
@@ -34,8 +37,9 @@ function professional(){
     <blockquote lang="pt-BR">Projeto de estudo · NExys. Diagnóstico de conectividade, validação de identidade e registro de chamados com evidências em ambiente simulado.</blockquote>
     ${button(tr("Ensayar entrevista","Treinar entrevista"),"interview","0","soft")}</section></div>
     <section class="card"><h2>${tr("Portafolio de laboratorios","Portfólio de laboratórios")}</h2>
-    ${Object.entries(s.portfolio).map(([id,item])=>`<details><summary>${esc(Labs.view(Labs.create(id),contentLang()).title)} · ${new Date(item.time).toLocaleDateString(document.documentElement.lang)}</summary>
-    <p>${esc((item[s.lang]||item.es))}</p>${button(tr("Practicar de nuevo","Praticar novamente"),"lab",id,"link")}</details>`).join("")}</section>`;
+    <p>${tr("Práctica asistida · última evidencia por variante","Prática guiada · última evidência por variante","Guided practice · last evidence per variant")}</p>
+    ${Object.entries(s.variants).map(([key,item])=>{const id=key.split(".")[0];return `<details><summary>${esc(Labs.view(Labs.create(id),contentLang()).title)} · ${new Date(item.time).toLocaleDateString(document.documentElement.lang)}</summary>
+    <p>${esc((item[s.lang]||item.es))}</p>${button(tr("Practicar de nuevo","Praticar novamente"),"lab",id,"link")}</details>`}).join("")}</section>`;
 }
 function choices(q,a){
   return `<section class="card"><div class="eyebrow">${esc(q.title)}</div><h2>${esc(q.q)}</h2>

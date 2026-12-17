@@ -25,11 +25,13 @@ globalThis.Progress = (() => {
       || !Array.isArray(s.results) || !s.results.every(r=>object(r)&&natural(r.seed)&&Array.isArray(r.answers)&&r.answers.length===10&&r.answers.every(v=>typeof v==="boolean")&&natural(r.time))
       || !Object.values(s.cards).every(v=>object(v)&&Number.isFinite(v.due))
       || typeof s.labSolved!=="boolean") throw Error("shape");
+    if (s.parity && (!object(s.parity)||!object(s.parity.done)||!object(s.parity.checks)||!object(s.parity.scores))) throw Error("academy");
+    if(s.schema===2 && !s.name.trim()) s.name="Maick";
     for (const [key,p] of [...Object.entries(s.portfolio),...Object.entries(s.variants)]) {
       if (!Labs.ids.includes(key.split(".")[0]) || !object(p) || !natural(p.seed) || typeof p.es!=="string" || typeof p.pt!=="string" || !natural(p.time)) throw Error("evidence");
     }
     function validLab(id,l) {
-      if (!object(l) || !Labs.ids.includes(id) || l.id!==id || !natural(l.seed)) throw Error("lab");
+      if (!object(l) || !Labs.ids.includes(id) || l.id!==id || !natural(l.seed) || (l.commandHistory!==undefined&&(!Array.isArray(l.commandHistory)||l.commandHistory.length>8||!l.commandHistory.every(x=>typeof x==="string"&&x.length<=220)))) throw Error("lab");
       Labs.view(l,0);
       Labs.view(l,1);
     }
@@ -37,7 +39,21 @@ globalThis.Progress = (() => {
     if (s.exam!==null) {
       const e=s.exam;
       if (!object(e)||!natural(e.seed)||!Array.isArray(e.answers)||e.answers.length>=10||!e.answers.every(v=>typeof v==="boolean")) throw Error("exam");
-      if (e.answers.length<6) validLab(Assessment.ids[e.answers.length],e.lab);
+      if (e.answers.length<6) {
+        validLab(Assessment.ids[e.answers.length],e.lab);
+        if(e.lab.seed!==Assessment.variant(e,e.answers.length)) throw Error("case mismatch");
+      }
+      if(e.protocol!==1){s.previousExam=e;s.exam=null}
+      else if(typeof e.attempt!=="string" || !e.attempt || (e.answers.length<6 && e.lab.attempt!==e.attempt) || !Array.isArray(e.evidence)||e.evidence.length!==Math.min(e.answers.length,6))throw Error("evidence");
+    }
+    for(const entry of [s.exam,...s.results]){
+      if(!entry || entry.evidence===undefined)continue;
+      if(!Array.isArray(entry.evidence) || entry.evidence.length!==Math.min(6,entry.answers.length)) throw Error("report");
+      entry.evidence.forEach((p,i)=>{
+        if(!entry.answers[i] && p===null)return;
+        if(!entry.answers[i] || !p || p.id!==Assessment.ids[i] || p.seed!==Assessment.variant(entry,i) || !natural(p.steps)|| !p.steps ||
+           ![p.es,p.pt,p.en].every(x=>typeof x==="string" && x.length>0)) throw Error("exam proof");
+      });
     }
     // Preserve old achievements, including n1v1-* and the old quiz record, separately.
     // An old pass is not equivalent to a fresh, independent practical exam.
@@ -69,7 +85,7 @@ globalThis.Progress = (() => {
   function recordLab(s,lab,now=Date.now()) {
     const v=Labs.view(lab,0);
     if (!v.done) return 0;
-    s.portfolio[lab.id]={time:now,seed:lab.seed,es:v.evidence,pt:Labs.view(lab,1).evidence};
+    s.portfolio[lab.id]={time:now,seed:lab.seed,es:v.evidence,pt:Labs.view(lab,1).evidence,en:Labs.view(lab,2).evidence};
     const key=lab.id+"."+lab.seed%2;
     s.variants[key]=s.portfolio[lab.id];
     if(lab.id==="windows"&&lab.seed%500===0) s.labSolved=true;
@@ -141,6 +157,7 @@ globalThis.Progress = (() => {
     }
     function restore(current,incoming) {
       const next=parse(incoming);
+      rev=Math.max(rev,current.revision);
       // Keep an explicit undo copy even after subsequent automatic saves.
       local.setItem(key+".before-import",JSON.stringify(current));
       return next;

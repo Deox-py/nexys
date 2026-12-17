@@ -64,6 +64,6 @@ for (const [i, m] of Course.entries()) {
     assert.equal(Progress.passed(user, l), false, "Quiz alone must not certify " + l.id);
   }
 }
-assert.deepEqual(labs, new Set(Labs.ids));
+assert.deepEqual(labs, new Set(Labs.ids.filter(id=>id!=="auto")));
 assert.ok(ids.size >= 37 && count >= 74);
 console.log("Curriculum ES/PT-BR: " + Course.length + " modules, " + ids.size + " lessons, " + count + " questions, " + labs.size + " labs.");

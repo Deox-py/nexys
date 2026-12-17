@@ -59,7 +59,7 @@ function workshiftView(){
   return title("WorkShift",`SLA · ${wsStep+1}/${WS.length}`)+pCard(`${t.pri} · ${pair(t.title)}`,
     `<p>${tr("Prioriza, investiga y comunica. Lo destructivo o inseguro reprueba el turno.","Priorize, investigue e comunique. O destrutivo ou inseguro reprova o turno.","Prioritize, investigate, communicate. Destructive or unsafe actions fail the shift.")}</p>
      ${wsMsg?`<p role="status">${wsMsg}</p>`:""}
-     <div class="actions">${t.opts.map((o,i)=>pBtn(optText(o),"ws-pick",String(i))).join("")}</div>`);
+     <div class="actions">${shuffled(t.opts.map((o,i)=>[o,i])).map(([o,i])=>pBtn(optText(o),"ws-pick",String(i))).join("")}</div>`);
 }
 
 /* ---------- Customer LAB: 10 scenarios, levels, personalities ---------- */
@@ -87,7 +87,7 @@ function customerView(){
   return title("Customer Interaction LAB",`${tr("Nivel","Nível","Level")} ${c.lvl} · ${pair(c.who)} · ${c.lang} · ${custStep+1}/${CUST.length}`)+pCard(tr("Cliente","Cliente","Customer"),
     `<blockquote>${esc(c.msg)}</blockquote>${s.lang==="es"?`<small>${esc(c.tr)}</small>`:""}
      ${custMsg?`<p role="status">${custMsg}</p>`:""}
-     <div class="actions">${c.opts.map((o,i)=>pBtn(optText(o),"cust-pick",String(i))).join("")}</div>`);
+     <div class="actions">${shuffled(c.opts.map((o,i)=>[o,i])).map(([o,i])=>pBtn(optText(o),"cust-pick",String(i))).join("")}</div>`);
 }
 
 /* ---------- NOC Live Incident: WAN / DNS / power variants ---------- */
@@ -119,7 +119,7 @@ function nocliveView(){
   }
   const n=steps[nocStep];
   return title("NOC Live Incident",`${pair(NOCV[nocVar].name)} · P1 · SLA ${45-nocStep*10} min`)+pCard(pair(n.q),
-    `<div class="actions">${n.opts.map((o,i)=>pBtn(optText(o),"noc-pick",String(i))).join("")}</div>`);
+    `<div class="actions">${shuffled(n.opts.map((o,i)=>[o,i])).map(([o,i])=>pBtn(optText(o),"noc-pick",String(i))).join("")}</div>`);
 }
 
 /* ---------- Guided sessions: prediction + alternative representation ---------- */
@@ -143,7 +143,7 @@ function guidedView(){
   const g=GUIDED[gStep];
   return title(tr("Sesiones guiadas","Sessões guiadas","Guided sessions"),`${gStep+1}/${GUIDED.length}`)+pCard(pair(g.q),
     `${gHelp?`<p>${pair(g.alt)}</p>`:""}${gMsg?`<p role="status">${gMsg}</p>`:""}
-     <div class="actions">${g.opts.map((o,i)=>pBtn(optText(o),"g-pick",String(i))).join("")}${pBtn(tr("No entendí","Não entendi","I don't get it"),"g-help","","link")}</div>`);
+     <div class="actions">${shuffled(g.opts.map((o,i)=>[o,i])).map(([o,i])=>pBtn(optText(o),"g-pick",String(i))).join("")}${pBtn(tr("No entendí","Não entendi","I don't get it"),"g-help","","link")}</div>`);
 }
 
 /* ---------- Live diagrams: manipulable, no XP ---------- */
@@ -203,7 +203,7 @@ function deep911View(){
   const d=DEEP[deepStep];
   return title(tr("Módulos 9–11 a fondo","Módulos 9–11 a fundo","Modules 9–11 in depth"),`${deepStep+1}/${DEEP.length}`)+
     pCard(d.h,`<p>${pair(d.b)}</p><p><b>${pair(d.q)}</b></p>${deepMsg?`<p role="status">${deepMsg}</p>`:""}
-      <div class="actions">${d.opts.map((o,i)=>pBtn(optText(o),"deep-pick",String(i))).join("")}</div>`);
+      <div class="actions">${shuffled(d.opts.map((o,i)=>[o,i])).map(([o,i])=>pBtn(optText(o),"deep-pick",String(i))).join("")}</div>`);
 }
 
 /* ---------- Final exam: block bank, 80% global / 75% per block ---------- */
@@ -242,7 +242,7 @@ function finalexamView(){
   }
   const f=FINAL[fStep],blk=FBLOCKS.find(b=>b[0]===f[0]);
   return title(tr("Examen final NOC","Exame final NOC","NOC final exam"),`${tr(blk[1],blk[2],blk[3])} · ${tr("sin pistas","sem dicas","no hints")} · ${fStep+1}/${FINAL.length}`)+pCard(pair(f[1]),
-    `<div class="actions">${f[2].map((o,i)=>pBtn(optText(o),"f-pick",String(i))).join("")}</div>`);
+    `<div class="actions">${shuffled(f[2].map((o,i)=>[o,i])).map(([o,i])=>pBtn(optText(o),"f-pick",String(i))).join("")}</div>`);
 }
 
 /* ---------- Readiness semaphore ---------- */
@@ -251,15 +251,16 @@ function readyView(){
   const labsDone=Object.keys(s.portfolio||{}).length;
   const rows=[
     [tr("Ruta principal (dominio demostrado)","Trilha principal (domínio demonstrado)","Main path (demonstrated mastery)"),Progress.percent(s)],
-    [tr("Laboratorios verificados","Laboratórios verificados","Verified labs"),Math.min(100,labsDone*10)],
+    [tr("Laboratorios verificados","Laboratórios verificados","Verified labs"),Math.round(labsDone*100/Labs.ids.length)],
     ["WorkShift",p.done.workshift?100:0],["Customer LAB",p.done.customer?100:0],
     ["NOC Live",p.done.noclive?100:0],[tr("Examen final","Exame final","Final exam"),p.done.finalexam?100:0],
     [tr("Entrevista PT","Entrevista PT","PT interview"),p.done.interviewpt?100:0]];
   const avg=Math.round(rows.reduce((a,r)=>a+r[1],0)/rows.length);
-  const light=avg>=80?"🟢":avg>=45?"🟡":"🔴";
+  const green=avg>=80 && Progress.unlocked(s) && !!p.done.finalexam;
+  const light=green?"🟢":avg>=45?"🟡":"🔴";
   return title(tr("¿Listo para trabajar?","Pronto para trabalhar?","Ready to work?"),tr("Evidencias, no XP","Evidências, não XP","Evidence, not XP"))+
     pCard(`${light} ${avg}%`,rubricBars(rows)+
-    `<p>${avg>=80?tr("Semáforo verde: postula a SD/NOC N1 en paralelo.","Semáforo verde: candidate-se a SD/NOC N1 em paralelo.","Green light: apply to SD/NOC N1 in parallel."):tr("Sigue la ruta; postula igual a vagas de entrada para medir el mercado, sin soltar tu ingreso actual.","Siga a trilha; candidate-se mesmo assim a vagas de entrada para medir o mercado, sem largar sua renda atual.","Keep going; still apply to entry jobs to test the market, without dropping current income.")}</p>`);
+    `<p>${green?tr("Semáforo verde: postula a SD/NOC N1 en paralelo.","Semáforo verde: candidate-se a SD/NOC N1 em paralelo.","Green light: apply to SD/NOC N1 in parallel."):tr("Sigue la ruta; postula igual a vagas de entrada para medir el mercado, sin soltar tu ingreso actual.","Siga a trilha; candidate-se mesmo assim a vagas de entrada para medir o mercado, sem largar sua renda atual.","Keep going; still apply to entry jobs to test the market, without dropping current income.")}</p>`);
 }
 
 /* ---------- Application plan ---------- */
@@ -296,7 +297,7 @@ function interviewPtView(){
   }
   const q=INTPT[iStep];
   return title(tr("Entrevista PT","Entrevista PT","PT interview"),`${iStep+1}/${INTPT.length}`)+pCard(esc(q.q),
-    `${s.lang==="es"?`<small>${esc(q.tr)}</small>`:""}<div class="actions">${q.opts.map((o,i)=>pBtn(optText(o),"i-pick",String(i))).join("")}</div>`);
+    `${s.lang==="es"?`<small>${esc(q.tr)}</small>`:""}<div class="actions">${shuffled(q.opts.map((o,i)=>[o,i])).map(([o,i])=>pBtn(optText(o),"i-pick",String(i))).join("")}</div>`);
 }
 
 

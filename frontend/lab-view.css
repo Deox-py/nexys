@@ -1,0 +1,168 @@
+/* Readouts for the local simulators. All selectors stay inside the scene. */
+.lv {
+  --lv-edge: #31394f;
+  background: #101521;
+  border: 1px solid var(--lv-edge);
+  border-radius: 12px;
+  overflow: hidden;
+  color: var(--text);
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  margin: 1rem 0 .75rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lv .lv-ok { color: var(--teal) }
+.lv .lv-blue { color: var(--blue) }
+.lv .lv-alert { color: var(--warn) }
+.lv .lv-purple { color: var(--violet) }
+.lv-head, .lv-head strong, .lv-checks, .lv-checks li, .lv-metric {
+  align-items: center;
+  display: flex;
+  gap: .5rem;
+}
+.lv-head {
+  background: #1d2437;
+  border-bottom: 1px solid var(--lv-edge);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: .65rem 1rem;
+}
+.lv-head strong { min-width: 0 }
+.lv-head svg { color: var(--violet) }
+.lv-status, .lv-note, .lv-checks, .lv-facts dt, .lv-idle, .lv-samples span {
+  color: var(--muted);
+  font-size: .82rem;
+}
+.lv-status { font-weight: 600 }
+.lv-note { padding: .7rem 1rem }
+.lv-facts {
+  display: grid;
+  gap: .85rem 1.2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  margin: 0;
+  padding: .9rem 1rem;
+}
+.lv-facts dd { margin: .18rem 0 0; font-weight: 600 }
+.lv-checks, .lv-queue { list-style: none; margin: 0; padding: 0 }
+.lv .lv-checks li, .lv .lv-queue li { margin: 0 }
+.lv-checks {
+  border-top: 1px solid var(--lv-edge);
+  flex-wrap: wrap;
+  gap: .4rem 1.35rem;
+  padding: .7rem 1rem;
+}
+.lv-checks li { gap: .36rem }
+.lv-checks li span { font-size: .95rem; line-height: 1 }
+.lv-queue li {
+  align-items: center;
+  display: grid;
+  gap: .4rem .8rem;
+  grid-template-columns: 1.75rem 1fr auto;
+  padding: .8rem 1rem;
+}
+.lv-queue li+li { border-top: 1px solid var(--lv-edge) }
+.lv-queue b {
+  background: #252c43;
+  border-radius: .45rem;
+  color: var(--violet);
+  line-height: 1.75rem;
+  text-align: center;
+}
+.lv-queue li>span:nth-child(2) { color: var(--text) }
+.lv-path {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 1rem .25rem;
+  color: var(--muted);
+}
+.lv-path div {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  min-width: 0;
+  padding: 0 .25rem;
+  position: relative;
+  text-align: center;
+}
+.lv-path div+div::before {
+  content: "";
+  border-top: 1px dashed #5d6780;
+  position: absolute;
+  right: calc(50% + 1.3rem);
+  top: 9px;
+  width: calc(100% - 2.6rem);
+}
+.lv-path span { margin-top: .25rem; color: var(--muted); font-size: .82rem }
+.lv-totals {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 1rem;
+}
+.lv-metric { justify-content: space-between; flex-wrap: wrap; gap: .15rem .5rem }
+.lv-metric span { color: var(--muted); font-size: .82rem }
+.lv-bar {
+  background: #30394d;
+  border-radius: .25rem;
+  display: block;
+  height: .35rem;
+  margin-top: .4rem;
+  overflow: hidden;
+}
+.lv-bar i { background: currentColor; display: block; height: 100%; border-radius: inherit }
+.lv-processes {
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+  width: 100%;
+}
+.lv-processes th, .lv-processes td {
+  border-block: 1px solid var(--lv-edge);
+  font-weight: 500;
+  padding: .65rem 1rem;
+}
+.lv-processes thead { color: var(--muted); background: #191f30 }
+.lv-processes thead th { font-size: .82rem; font-weight: 600; padding-block: 0 }
+.lv-processes th:has(button) { padding: 0 }
+.lv-processes button {
+  width: 100%;
+  justify-content: flex-start;
+  font-size: inherit;
+  padding: 0 1rem;
+}
+.lv-processes button:focus-visible { outline-offset: -3px }
+.lv-processes button:hover { color: var(--text); background: #28304a }
+.lv-processes th[aria-sort="descending"] { background: #292445; color: #d2c6ff }
+.lv-processes td { height: 3.6rem }
+.lv-processes td .lv-bar { height: .25rem; margin-top: .25rem }
+.lv-samples { padding: 1rem }
+.lv-samples>div {
+  align-items: center;
+  display: grid;
+  gap: .9rem;
+  grid-template-columns: 6rem minmax(1.5rem, 1fr) 7.5rem;
+}
+.lv-samples>div+div { margin-top: .6rem }
+.lv-samples .lv-bar { margin-top: 0; height: .5rem }
+.lv-samples b { text-align: right }
+@media (max-width: 540px) {
+  .lv-head, .lv-facts, .lv-checks, .lv-queue li, .lv-note, .lv-totals, .lv-samples { padding-inline: .7rem }
+  .lv-head, .lv-totals { gap: .32rem .7rem }
+  .lv-facts { gap: .7rem; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .lv-queue li { grid-template-columns: 1.75rem minmax(0, 1fr) }
+  .lv-queue .lv-status { grid-column: 2 }
+  .lv-processes th, .lv-processes td, .lv-processes button { padding-inline: .5rem }
+  .lv-processes th:first-child { width: 38% }
+  .lv-processes button { gap: .35rem }
+  .lv-samples>div { grid-template-columns: minmax(0, 1fr) auto; gap: .3rem }
+  .lv-samples .lv-bar { grid-column: 1 / -1; grid-row: 2 }
+}
+@media (max-width: 365px) {
+  .lv { font-size: .82rem }
+  .lv-processes td, .lv-processes th, .lv-processes button { padding-inline: .35rem }
+  .lv-checks { gap: .35rem .75rem }
+  .lv-facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)) }
+}

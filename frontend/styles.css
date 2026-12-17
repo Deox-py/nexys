@@ -161,3 +161,14 @@ summary{cursor:pointer;font-weight:600;padding:15px 0}
 .glossaryCard{margin:0;padding:18px}
 .glossaryCard h2{color:var(--violet);margin:.35rem 0}
 .glossaryCard p{margin:0}
+
+.shellTitle{margin-top:14px;padding:8px 12px;background:#202635;color:#dce1ed;font: .86rem/1.55 Consolas,monospace;border-radius:10px 10px 0 0}
+.shellTitle+.terminal{margin-top:0;border-radius:0 0 10px 10px}
+.terminal.windows{background:#0b0c10;color:#e7e8ee}
+.terminal.powershell{background:#0b2344;color:#d9ebff}
+.terminal.linux{background:#151321;color:#c7efd4}
+.terminal .history{color:#9aabc9;font-size:.88em}
+.terminal .history:last-of-type{margin-bottom:10px}
+#result:focus{outline:none}
+@media(max-width:390px){.actions button{overflow-wrap:anywhere}.hero img{width:41%}}
+

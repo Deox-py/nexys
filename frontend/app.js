@@ -23,7 +23,7 @@ const links=()=>({
   settings:tr("Ajustes","Ajustes"),menu:tr("Más","Mais"),academy:tr("Academia completa","Academia completa"),workshift:"WorkShift",customer:"Customer LAB",noclive:"NOC Live",guided:tr("Sesiones guiadas","Sessões guiadas"),deep911:tr("Módulos 9–11","Módulos 9–11"),finalexam:tr("Examen final","Exame final"),audit:tr("Auditoría","Auditoria"),diagrams:tr("Diagramas vivos","Diagramas vivos"),compare:tr("Comparativas","Comparativos"),ready:tr("¿Listo para trabajar?","Pronto para trabalhar?"),applyplan:tr("Plan de postulación","Plano de candidatura"),interviewpt:tr("Entrevista PT","Entrevista PT")
 });
 const native=window.__TAURI__?.core?.invoke;
-const theme=()=>localStorage.getItem("nexys-theme")||"graphite";
+const theme=()=>{try{return localStorage.getItem("nexys-theme")||"graphite"}catch{return "graphite"}};
 const applyTheme=()=>document.documentElement.dataset.theme=theme();
 let s=Progress.fresh(),page="home",param="",status="",timer,feedback=null,stage=0,offline=false,fromLesson="",selectedTab="cards";
 const store=Progress.storage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},native,kind=>{status=kind;notice()});
@@ -109,7 +109,7 @@ function moduleView(){
       <small>${Progress.learned(s,l)?"✓ ":""}${tr("Evaluación","Avaliação")} · ${Progress.practiced(s,l)?"✓ ":""}Lab</small></span>${icon(Progress.passed(s,l)?"check":"right")}`,"lesson",l.id,"row")).join("")}</section>`;
 }
 function menu(){
-  return title(links().menu)+`<div class="card list">${["learn","career","settings"].map(k=>button(tile(k)+links()[k],"go",k,"row")).join("")}</div>`;
+  return title(links().menu)+`<div class="card list">${["learn","academy","career","settings"].map(k=>button(tile(k)+links()[k],"go",k,"row")).join("")}</div>`;
 }
 const back=(key,t=links()[key],v=key,a="go")=>button(icon("back",16)+esc(t),a,v,"link back");
 const views={home,route,module:moduleView,menu,lesson:lessonView,labs:labIndex,lab:labView,review:reviewView,learn:library,card:cardView,
@@ -133,7 +133,7 @@ function go(view,value=""){
   render();
 }
 function settingsView(){
-  return title(links().settings,"NExys · 0.2.0")+
+  return title(links().settings,"NExys V13.1 · 0.2.1")+
    `<section class="card"><h2>${tr("Perfil e idioma","Perfil e idioma")}</h2><form id="profile" class="actions">
     <label>${tr("Nombre","Nome")} <input required maxlength="30" name="name" value="${esc(s.name)}"></label>
     <button class="soft">${tr("Guardar","Salvar")}</button></form>
