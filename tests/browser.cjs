@@ -125,7 +125,7 @@ async function exercise(browser, [width, height], language) {
     await click("module","net");
     await click("lesson","net-dns");
     await click("jump","example");
-    await tap(main.locator("#example summary"));
+    await tap(main.locator("#example summary").first());
     await audit("reasoning");
     await preview("reasoning");
     await nav("home");
