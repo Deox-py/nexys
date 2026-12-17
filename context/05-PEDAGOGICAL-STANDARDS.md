@@ -1,0 +1,2 @@
+# Estándares
+Lección: objetivo observable, prerrequisitos, explicación breve por bloques, ejemplo laboral, interacción significativa, práctica, evaluación con explicación, resumen y siguiente paso. Guiada: pistas progresivas; autónoma: síntomas sin causa revelada; ticket: hipótesis, evidencia, acción, verificación. No premiar azar ni texto irrelevante. Ejemplo modelo: DNS falla pero ping IP funciona; comprobar configuración, conectividad y nslookup; corregir y verificar de nuevo. Explicar que conectividad ICMP no garantiza todos los servicios. Incluir vocabulario PT-BR.
