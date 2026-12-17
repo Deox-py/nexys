@@ -1,9 +1,14 @@
 "use strict";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const tr=(es,pt)=>s.lang==="pt"?pt:es;
-const lang=()=>s.lang==="pt"?1:0;
-const pair=p=>p[lang()];
+/* ES/PT/EN: pair data may be [es,pt] or [es,pt,en]; EN falls back to ES
+   for legacy pairs, and tr() accepts a third English string or dictionary. */
+const EN_UI={"Inicio":"Home","Mi ruta":"My path","Laboratorios":"Labs","Repaso":"Review","Biblioteca":"Library","Carrera":"Career","Ajustes":"Settings","Más":"More","Academia completa":"Full academy","Sesiones guiadas":"Guided sessions","Módulos 9–11":"Modules 9–11","Examen final":"Final exam","Auditoría":"Audit","Diagramas vivos":"Live diagrams","Comparativas":"Comparisons","¿Listo para trabajar?":"Ready to work?","Plan de postulación":"Application plan","Entrevista PT":"PT interview","Perfil e idioma":"Profile and language","Nombre":"Name","Guardar":"Save","Tema":"Theme","Copias de progreso":"Progress backups","Exportar JSON":"Export JSON","Mostrar copia":"Show backup","Importar copia":"Import backup","Abrir archivo":"Open file","Historial conservado":"Preserved history","Nivel":"Level","Ver todos":"See all","Ver mapa":"See map","Ruta de aprendizaje":"Learning path","Dominio general":"Overall mastery","de la ruta":"of the path","Siguiente paso":"Next step","Continuar":"Continue","Abrir lección":"Open lesson","Ir a carrera":"Go to career","Repaso espaciado":"Spaced review","Sin repasos pendientes":"No reviews due","Evaluación":"Assessment","temas":"topics","Verificado":"Verified","En práctica":"In practice","Simulación":"Simulation","Fichas":"Cards","Procedimientos":"Procedures","Glosario":"Glossary","Buscar":"Search","Término":"Term","Prueba de redes":"Networking test","Cómo funciona":"How it works","Práctica":"Practice","Abrir laboratorio":"Open lab","Para practicar ahora":"Practice now","Programados":"Scheduled","Rendimiento":"Performance","respuestas correctas":"correct answers","Recomendaciones por errores":"Recommendations by errors","Todavía no hay errores registrados.":"No errors recorded yet.","Redes":"Networking","Entornos simulados por tipo. Usa solo datos ficticios.":"Simulated environments by type. Use fictional data only.","Redes y monitoreo":"Networking and monitoring","Windows y Active Directory":"Windows and Active Directory","Objetivo":"Goal","Enviar":"Send","Reiniciar caso":"Reset case","Otra variante":"Another variant","Resultado":"Result","Repetir":"Repeat","Cliente":"Customer","Cierre":"Close","Nueva variante":"New variant","Veredicto":"Verdict","Sin pistas":"No hints","Repetir examen":"Retake exam","Handover listo para entregar":"Handover ready to deliver"};
+const tr=(es,pt,en)=>s.lang==="pt"?pt:s.lang==="en"?(en??EN_UI[es]??es):es;
+const lang=()=>s.lang==="pt"?1:s.lang==="en"?2:0;
+const contentLang=()=>lang();
+const EN_CONTENT=()=>Object.assign({},globalThis.EN_COURSE,globalThis.EN_LABS,globalThis.EN_REF);
+const pair=p=>p[lang()]??(lang()===2?(EN_CONTENT()[p[0]]??p[0]):p[0]);
 const button=(text,action,value="",cls="primary")=>`<button type="button" class="${cls}" data-a="${action}" data-v="${esc(value)}">${text}</button>`;
 const bar=n=>`<div class="track" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,n))}%"></i></div>`;
 const title=(head,sub="")=>`<header><div><h1>${head}</h1>${sub?`<p>${sub}</p>`:""}</div><span class="xp">${icon("bolt",16)}${s.xp} XP</span></header>`;
@@ -15,7 +20,7 @@ const num=i=>String(i+1).padStart(2,"0");
 const links=()=>({
   home:tr("Inicio","Início"),route:tr("Mi ruta","Minha trilha"),labs:tr("Laboratorios","Laboratórios"),
   review:tr("Repaso","Revisão"),learn:tr("Biblioteca","Biblioteca"),career:tr("Carrera","Carreira"),
-  settings:tr("Ajustes","Ajustes"),menu:tr("Más","Mais"),academy:tr("Academia completa","Academia completa"),workshift:"WorkShift",customer:"Customer LAB",noclive:"NOC Live",guided:tr("Sesiones guiadas","Sessões guiadas"),deep911:tr("Módulos 9–11","Módulos 9–11"),finalexam:tr("Examen final","Exame final"),audit:tr("Auditoría","Auditoria")
+  settings:tr("Ajustes","Ajustes"),menu:tr("Más","Mais"),academy:tr("Academia completa","Academia completa"),workshift:"WorkShift",customer:"Customer LAB",noclive:"NOC Live",guided:tr("Sesiones guiadas","Sessões guiadas"),deep911:tr("Módulos 9–11","Módulos 9–11"),finalexam:tr("Examen final","Exame final"),audit:tr("Auditoría","Auditoria"),diagrams:tr("Diagramas vivos","Diagramas vivos"),compare:tr("Comparativas","Comparativos"),ready:tr("¿Listo para trabajar?","Pronto para trabalhar?"),applyplan:tr("Plan de postulación","Plano de candidatura"),interviewpt:tr("Entrevista PT","Entrevista PT")
 });
 const native=window.__TAURI__?.core?.invoke;
 const theme=()=>localStorage.getItem("nexys-theme")||"graphite";
@@ -43,7 +48,7 @@ function save(){
   store.save(s);
 }
 function sidebar(){
-  const names=links(),current=({lesson:"route",module:"route",lab:"labs",exam:"career",interview:"career",card:"learn",networkQuiz:"learn",workshift:"academy",customer:"academy",noclive:"academy",guided:"academy",deep911:"academy",finalexam:"academy",audit:"academy"})[page]||page;
+  const names=links(),current=({lesson:"route",module:"route",lab:"labs",exam:"career",interview:"career",card:"learn",networkQuiz:"learn",workshift:"academy",customer:"academy",noclive:"academy",guided:"academy",deep911:"academy",finalexam:"academy",audit:"academy",diagrams:"academy",compare:"academy",ready:"academy",applyplan:"academy",interviewpt:"academy"})[page]||page;
   const nav=(id,mobile=false)=>button(icon(id)+`<span>${mobile&&id==="labs"?"Labs":names[id]}</span>`,"go",id,"navlink"+(current===id?" active":""));
   $("#sidebar").innerHTML=`<div class="brand">${brand}NExys</div>
     <nav aria-label="${tr("Principal","Principal")}">${["home","route","labs","review","learn","academy","career"].map(id=>nav(id)).join("")}</nav>
@@ -66,7 +71,7 @@ function routeRow(m,i){
     <strong>${Math.floor(n*100/max)}%</strong>${icon("right",16)}`,"module",m.id,"row");
 }
 function labRow(id){
-  const v=Labs.view(s.labs[id]||Labs.create(id),lang());
+  const v=Labs.view(s.labs[id]||Labs.create(id),contentLang());
   return button(`${tile(labMark[id],s.portfolio[id]?"teal":"blue")}<span class="grow"><b>${esc(v.title)}</b><small>${v.done?tr("Verificado","Verificado"):v.steps?tr("En práctica","Em prática"):tr("Simulación","Simulação")}</small></span>${icon(v.done?"check":"right",17)}`,"lab",id,"row");
 }
 function home(){
@@ -108,10 +113,10 @@ function menu(){
 }
 const back=(key,t=links()[key],v=key,a="go")=>button(icon("back",16)+esc(t),a,v,"link back");
 const views={home,route,module:moduleView,menu,lesson:lessonView,labs:labIndex,lab:labView,review:reviewView,learn:library,card:cardView,
-  networkQuiz:networkQuiz,career:careerView,exam:examView,interview:interviewView,settings:settingsView,academy:parityHome,workshift:workshiftView,customer:customerView,noclive:nocliveView,guided:guidedView,deep911:deep911View,finalexam:finalexamView,audit:auditView};
+  networkQuiz:networkQuiz,career:careerView,exam:examView,interview:interviewView,settings:settingsView,academy:parityHome,workshift:workshiftView,customer:customerView,noclive:nocliveView,guided:guidedView,deep911:deep911View,finalexam:finalexamView,audit:auditView,diagrams:diagramsView,compare:compareView,ready:readyView,applyplan:applyPlanView,interviewpt:interviewPtView,automation:automationView};
 function render(top=true) {
   applyTheme();
-  document.documentElement.lang=tr("es","pt-BR");
+  document.documentElement.lang=tr("es","pt-BR","en");
   sidebar();
   $("#main").innerHTML=views[page]();
   $("#main").setAttribute("aria-busy","false");
@@ -132,7 +137,7 @@ function settingsView(){
    `<section class="card"><h2>${tr("Perfil e idioma","Perfil e idioma")}</h2><form id="profile" class="actions">
     <label>${tr("Nombre","Nome")} <input required maxlength="30" name="name" value="${esc(s.name)}"></label>
     <button class="soft">${tr("Guardar","Salvar")}</button></form>
-    <div class="actions">${button("Español","language","es",lang()?"soft":"primary")}${button("Português (BR)","language","pt",lang()?"primary":"soft")}</div><h3>${tr("Tema","Tema")}</h3><div class="actions">${button("Graphite Lavender","theme","graphite",theme()==="graphite"?"primary":"soft")}${button("Violet","theme","violet",theme()==="violet"?"primary":"soft")}</div></section>
+    <div class="actions">${button("Español","language","es",s.lang==="es"?"primary":"soft")}${button("Português (BR)","language","pt",s.lang==="pt"?"primary":"soft")}${button("English","language","en",s.lang==="en"?"primary":"soft")}</div><h3>${tr("Tema","Tema")}</h3><div class="actions">${button("Graphite Lavender","theme","graphite",theme()==="graphite"?"primary":"soft")}${button("Violet","theme","violet",theme()==="violet"?"primary":"soft")}</div></section>
    <section class="card"><h2>${tr("Copias de progreso","Cópias de progresso")}</h2>
     <p>${native?tr("En este dispositivo y en el archivo local de NExys.","Neste dispositivo e no arquivo local do NExys."):tr("Guardado en este navegador.","Salvo neste navegador.")} ${tr("Exporta antes de cambiar de teléfono o reinstalar. La copia puede contener texto de las prácticas.","Exporte antes de trocar de celular ou reinstalar. A cópia pode conter texto das práticas.")}</p>
     <div class="actions">${button(tr("Exportar JSON","Exportar JSON"),"export")}${button(tr("Mostrar copia","Mostrar cópia"),"show","","soft")}</div>

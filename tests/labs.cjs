@@ -2,6 +2,7 @@
 const assert = require("node:assert/strict");
 require("../frontend/labs.js");
 require("../frontend/labs-office.js");
+require("../frontend/labs-auto.js");
 const { create, view, act, ids } = globalThis.Labs;
 
 // Public fixtures also drive navigation and independent assessment tests.
@@ -26,7 +27,8 @@ function solution(id, seed = 0) {
     printer: ["link", "scope", "queue", odd ? "cable" : "resume", "print", "confirm"],
     linux: [type("systemctl status " + unit), type("journalctl -u " + unit), type("sudo systemctl start " + unit),
       type(odd ? "curl -I http://localhost" : "lpstat -r")],
-    monitor: ["impact", "events", "base", odd ? "soc" : "n2", "sample", "validate"]
+    monitor: ["impact", "events", "base", odd ? "soc" : "n2", "sample", "validate"],
+    auto: [type("cat app.log"), type("grep -c ERROR app.log"), type(odd ? "bash analizar.sh" : "python3 analizar.py"), type("cat resumen.txt")]
   };
   return routes[id].map(row => typeof row === "string" ? [row, ""] : row);
 }
@@ -39,7 +41,8 @@ if (require.main === module) {
   const replay = (s, ...rows) => rows.reduce((state, row) =>
     Array.isArray(row) ? act(state, ...row) : type(state, row), s);
   function checkUI(s) {
-    const es = view(s, 0), pt = view(s, 1);
+    const es = view(s, 0), pt = view(s, 1), en = view(s, 2);
+    assert.equal(es.done, en.done); assert.ok(en.title && en.goal && en.context);
     assert.equal(es.done, pt.done);
     assert.notEqual(es.goal, pt.goal);
     assert.notEqual(es.context, pt.context);
@@ -55,7 +58,7 @@ if (require.main === module) {
     }
   }
   const seeds = [0, 1, 2, 3, 4, 5, 24, 99, 120, 63902];
-  assert.equal(ids.length, 10);
+  assert.equal(ids.length, 11);
   for (const id of ids) for (const seed of seeds) {
     let s = create(id, seed);
     const steps = solution(id, seed);
@@ -129,5 +132,5 @@ if (require.main === module) {
     assert.ok(!result.registered && !JSON.stringify(result).includes(note));
   }
   assert.throws(() => view({...s, log:[{}]}));
-  console.log("Labs OK · 10 simulators × 10 seeds × 2 locales, alternate paths and invalidation");
+  console.log("Labs OK · 11 simulators × 10 seeds × 2 locales, alternate paths and invalidation");
 }

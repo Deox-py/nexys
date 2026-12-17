@@ -1,0 +1,39 @@
+"use strict";
+const fs = require("fs"), vm = require("vm"), assert = require("assert");
+const scripts = ["course.js","course.network.js","course.desk.js","reference.js","labs.js","labs-office.js","labs-auto.js","career.js","progress.js","visuals.js","lesson-depth.js","study.js","assessment-ui.js","parity.js","i18n-en-course.js","i18n-en-labs.js","i18n-en-ref.js","app.js"];
+async function smoke(lang) {
+  const els = {};
+  const mk = () => ({ innerHTML:"", textContent:"", dataset:{}, style:{}, focus(){}, setAttribute(){}, querySelector(){return null} });
+  const store = new Map([["nexys-progress-v1", JSON.stringify({schema:2,revision:1,name:"Maick",lang,xp:0,done:{},cards:{},quizBest:null,labSolved:false,studyMinutes:0,errors:{},attempts:0,correct:0,portfolio:{},variants:{},labs:{},exam:null,results:[],passes:0,last:""})]]);
+  const ctx = {
+    console, setTimeout, setInterval: () => 0, confirm: () => true,
+    localStorage: { getItem:k=>store.get(k)??null, setItem:(k,v)=>store.set(k,v) },
+    document: {
+      documentElement:{dataset:{},lang:""}, hidden:false,
+      querySelector:q=>els[q]||(els[q]=mk()), querySelectorAll:()=>[],
+      addEventListener(){}, createElement:()=>mk()
+    },
+    window:{ scrollTo(){}, addEventListener(){} },
+    URL, Blob, FormData: class {}
+  };
+  ctx.globalThis = ctx; ctx.window.__TAURI__ = undefined;
+  vm.createContext(ctx);
+  for (const f of scripts) vm.runInContext(fs.readFileSync(__dirname+"/../frontend/"+f,"utf8"), ctx, {filename:f});
+  await new Promise(r=>setTimeout(r,30));
+  const html = els["#main"].innerHTML;
+  assert.ok(html.length > 200, lang+" home render");
+  // Navigate key views via exposed go()
+  for (const view of ["route","labs","learn","academy","automation","audit","settings","career"]) {
+    vm.runInContext(`go(${JSON.stringify(view)})`, ctx);
+    assert.ok(els["#main"].innerHTML.length > 100, lang+" "+view);
+    assert.ok(!/undefined|\[object Object\]/.test(els["#main"].innerHTML), lang+" "+view+" clean");
+  }
+  vm.runInContext(`go("lesson","fund-hw")`, ctx);
+  assert.ok(els["#main"].innerHTML.includes(lang==="en"?"Lesson glossary":lang==="pt"?"Glossário da aula":"Glosario de la lección"), lang+" lesson glossary");
+  vm.runInContext(`go("lab","auto")`, ctx);
+  assert.ok(els["#main"].innerHTML.length > 100, lang+" auto lab");
+  return html.length;
+}
+(async () => {
+  for (const lang of ["es","pt","en"]) console.log("smoke", lang, "OK · home", await smoke(lang), "chars");
+})().catch(e => { console.error(e); process.exit(1); });

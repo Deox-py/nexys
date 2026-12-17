@@ -17,7 +17,7 @@ globalThis.Progress = (() => {
     });
     if (!object(a) || !natural(a.xp) || ![undefined,1,2].includes(a.schema)) throw Error("format");
     const s = {...fresh(),...a,schema:2};
-    if (!["es","pt"].includes(s.lang) || typeof s.name !== "string" || typeof s.last !== "string"
+    if (!["es","pt","en"].includes(s.lang) || typeof s.name !== "string" || typeof s.last !== "string"
       || ![s.revision,s.passes,s.attempts,s.correct,s.studyMinutes].every(natural)
       || s.correct>s.attempts || ![s.done,s.cards,s.errors,s.portfolio,s.variants,s.labs].every(object)
       || !Object.values(s.errors).every(natural) || !Object.values(s.done).every(v=>typeof v==="boolean")

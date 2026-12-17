@@ -1,0 +1,20 @@
+# NExys — Changelog
+
+## 2026-12-16 — Fusión academia web → app nativa (Milo)
+- Porteo total de la academia web a la nativa Rust/Tauri; la web queda congelada como referencia.
+- Ruta principal Camino a NOC (27 temas), evaluación de empleabilidad al 50% y examen final por bloques (80% global, 75% por bloque, errores críticos reprueban).
+- 11 laboratorios separados por tipo: redes/monitoreo, Windows/AD, Service Desk, Linux y automatización (Python/Bash/PowerShell para logs).
+- WorkShift (9 tickets P1–P3 con rúbrica y handover PT), Customer Interaction LAB (10 escenarios, niveles 1–5, personalidades, traducción), NOC Live Incident (variantes WAN/DNS/energía).
+- Sesiones guiadas con predicción y «No entendí», diagramas vivos (DNS, DORA, subnetting, OSI, TCP), comparativas SD/NOC/SOC y DNS/DHCP/gateway.
+- Módulos 9–11 a fondo con práctica evaluable, entrevista PT, semáforo «¿Listo para trabajar?» por evidencias y plan de postulación Brasil/Curitiba.
+- Biblioteca: fichas de conocimiento, procedimientos y glosario visual en tarjetas (34 términos); glosario trilingüe por lección.
+- Idiomas ES/PT/EN reales: cobertura EN del contenido legacy 713/713; selector en rueda de Ajustes junto a temas Graphite Lavender y Violet.
+- Persistencia JSON versionada atómica con respaldos rotativos y export/import; diseño SQLite-ready documentado (SQLite real pendiente de verificación de build).
+- Pruebas: parity, labs (11 simuladores), i18n y smoke render ES/PT/EN en verde.
+- Pendientes honestos: SQLite real y sincronización entre dispositivos.
+
+## 2026-12-16 — Update desde copia de Codex (Milo)
+- Integración de la copia de trabajo de Codex: ruta, progreso inmediato, corrección de XP por comando inválido y guardado protegido.
+
+## 2026-12-16 — Knowledge Cards (Violet)
+- 12 fichas con contenido propio y simulador DORA; sin XP por navegar. Compilación #13 verde.

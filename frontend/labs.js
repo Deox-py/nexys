@@ -3,11 +3,23 @@
 // Simulators are pure data transitions. No shell, socket, real account or filesystem.
 // A case describes its actions against a fresh, flat snapshot. State stays JSON-safe.
 (() => {
-  const ids = ["task", "windows", "powershell", "network", "ad", "tickets", "mail", "printer", "linux", "monitor"];
+  const ids = ["task", "windows", "powershell", "network", "ad", "tickets", "mail", "printer", "linux", "monitor", "auto"];
   const cases = new Map();
-  const fail = (es, pt) => [es, pt, true];
-  const unknown = () => fail("Comando fuera de la simulación. Escribe help.", "Comando fora da simulação. Digite help.");
-  const pick = (pair, n) => typeof pair === "string" ? pair : pair[n];
+  const fail = (es, pt, en) => en ? [es, pt, en, true] : [es, pt, true];
+  const unknown = () => fail("Comando fuera de la simulación. Escribe help.", "Comando fora da simulação. Digite help.", "Command outside the simulation. Type help.");
+  let enPatterns = null;
+  const enText = text => {
+    const dict = globalThis.EN_LABS || {};
+    if (dict[text]) return dict[text];
+    if (!enPatterns) enPatterns = Object.entries(dict).filter(([k]) => k.includes("${"))
+      .map(([k, v]) => [new RegExp("^" + k.split(/\$\{[^}]+\}/).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("(.+?)") + "$"), v]);
+    for (const [re, tpl] of enPatterns) {
+      const m = text.match(re);
+      if (m) { let i = 1; return tpl.replace(/\$\{[^}]+\}/g, () => m[i++] ?? ""); }
+    }
+    return text;
+  };
+  const pick = (pair, n) => typeof pair === "string" ? (n === 2 ? enText(pair) : pair) : (pair[n] ?? (n === 2 ? enText(pair[0]) : pair[0]));
   const register = (id, scenario) => {
     if (!ids.includes(id) || cases.has(id)) throw new Error(id);
     cases.set(id, scenario);
@@ -22,7 +34,7 @@
         typeof row === "string" || (Array.isArray(row) && typeof row[0] === "string" && typeof row[1] === "string"))) {
       throw new Error("lab snapshot");
     }
-    const n = lang === 1 || lang === "pt" ? 1 : 0;
+    const n = lang === 1 || lang === "pt" ? 1 : lang === 2 || lang === "en" ? 2 : 0;
     const game = cases.get(state.id)(state);
     const v = {
       title: pick(game.title, n), goal: pick(game.goal, n), context: pick(game.context, n),
@@ -45,8 +57,8 @@
       const cmd = valid ? input.trim().replace(/\s+/g, " ") : "";
       if (s.id !== "tickets" && (cmd === "clear" || (s.id !== "linux" && /^cls$/i.test(cmd)))) return { ...s, log: [], error: false };
       msg = cmd ? game.command(cmd) : unknown();
-    } else msg = fail("Acción no disponible en este paso.", "Ação indisponível nesta etapa.");
-    s.error = Array.isArray(msg) && msg[2] === true;
+    } else msg = fail("Acción no disponible en este paso.", "Ação indisponível nesta etapa.", "Action not available at this step.");
+    s.error = Array.isArray(msg) && msg[msg.length - 1] === true;
     // Keep feedback bilingual when the user changes locale or resumes a saved lab.
     s.log = [...s.log.slice(-3), msg];
     return s;

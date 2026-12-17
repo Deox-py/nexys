@@ -21,7 +21,7 @@ const marks={
   bolt:"M14 2 4 14h7l-1 8 10-12h-7z",menu:"M3 6h18M3 12h18M3 18h18",
   mail:"M2 5h20v14H2zM2 6l10 8L22 6",printer:"M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11h1"
 };
-const labMark={task:"ops",windows:"linux",powershell:"auto",network:"net",ad:"corp",tickets:"desk",mail:"mail",printer:"printer",linux:"linux",monitor:"ops"};
+const labMark={task:"ops",windows:"linux",powershell:"auto",network:"net",ad:"corp",tickets:"desk",mail:"mail",printer:"printer",linux:"linux",monitor:"ops",auto:"auto"};
 const icon=(id,size=20)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" aria-hidden="true"><path d="${marks[id]||marks.right}"/></svg>`;
 const brand=`<svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27V5" stroke="#ac91ff" stroke-width="6"/><path d="M27 27V5" stroke="#40d9cc" stroke-width="6"/><path d="M5 5l22 22" stroke="#7789ff" stroke-width="6"/><path d="M2 2h6v6H2z" fill="#ac91ff"/><path d="M24 24h6v6h-6z" fill="#40d9cc"/></svg>`;
 function diagram(id,stage,offline){

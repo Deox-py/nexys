@@ -53,10 +53,10 @@ function lessonView(){
     <ol>${l.steps.map(step=>`<li>${esc(pair(step))}</li>`).join("")}</ol>
     <div class="callout"><b>${tr("Error frecuente","Erro frequente")}</b> · ${esc(pair(l.mistake))}</div>
     ${part(tr("Práctica guiada","Prática guiada"),l.practice)}
-    <div class="actions">${button(icon("labs")+esc(Labs.view(Labs.create(l.lab),lang()).title),"lab",l.lab)}
+    <div class="actions">${button(icon("labs")+esc(Labs.view(Labs.create(l.lab),contentLang()).title),"lab",l.lab)}
     <small id="learn-status">${Progress.practiced(s,l)?tr("Laboratorio verificado","Laboratório verificado")+" ✓":""}
     ${Progress.learned(s,l)?tr("Evaluación","Avaliação")+" ✓":""}</small></div>
-  </section>`+quizView(l.quiz);
+  </section>`+lessonDepth(l)+quizView(l.quiz);
 }
 function refreshDiagram(){
   $("#diagram").innerHTML=diagram(page==="lesson"?param:$("#diagram").dataset.diagram,stage,offline);
@@ -67,7 +67,7 @@ function labIndex(){
     [tr("Redes y monitoreo","Redes e monitoramento"),["network","monitor"]],
     [tr("Windows y Active Directory","Windows e Active Directory"),["windows","powershell","ad","printer"]],
     ["Service Desk",["task","tickets","mail"]],
-    ["Linux",["linux"]]];
+    ["Linux",["linux"]],[tr("Automatización","Automação","Automation"),["auto"]]];
   return title(links().labs,tr("Entornos simulados por tipo. Usa solo datos ficticios.","Ambientes simulados por tipo. Use apenas dados fictícios."))+
     groups.map(([name,ids])=>`<section class="card list"><h2>${name}</h2>${ids.map(labRow).join("")}</section>`).join("");
 }
@@ -75,7 +75,7 @@ function labView(){
   return (fromLesson?back("route",pair(lesson(fromLesson).title),fromLesson,"lesson"):back("labs"))+sandbox(s.labs[param],false);
 }
 function sandbox(state,exam){
-  const v=Labs.view(state,lang());
+  const v=Labs.view(state,contentLang());
   const action=(a,i)=>button(esc(a.label),"act",a.id,"soft");
   const done=v.done?`<div class="callout success"><b>${tr("Verificado","Verificado")} ✓</b><p>${esc(v.evidence)}</p></div>`:"";
   return (exam?`<h2>${esc(v.title)}</h2>`:title(esc(v.title),tr("Simulación local","Simulação local")+" · "+v.steps+tr(" acciones"," ações")))+
@@ -94,7 +94,7 @@ function labAction(action,input=""){
   const exam=page==="exam";
   const old=exam?s.exam.lab:s.labs[param];
   const now=Labs.act(old,action,input);
-  const view=Labs.view(now,lang());
+  const view=Labs.view(now,contentLang());
   if(view.error){const key="lab."+now.id;s.errors[key]=(s.errors[key]||0)+1}
   if(exam){
     if(now.id==="ad"&&["code","reset"].includes(action))now.policyViolation=true;
@@ -126,7 +126,7 @@ function reviewView(){
      ${errors.map(([id,n])=>{
        const l=lesson(id),lab=id.startsWith("lab.")&&Labs.ids.includes(id.slice(4))?id.slice(4):null;
        const exam=id.startsWith("exam.")&&Assessment.labels[Number(id.slice(5))];
-       const name=l?pair(l.title):lab?Labs.view(Labs.create(lab),lang()).title:exam?pair(exam):tr("Redes","Redes");
+       const name=l?pair(l.title):lab?Labs.view(Labs.create(lab),contentLang()).title:exam?pair(exam):tr("Redes","Redes");
        return button(`<span class="grow">${esc(name)}</span> × ${n}`,l?"lesson":lab?"lab":"go",l?id:lab|| (exam?"career":"networkQuiz"),"row");
      }).join("")||`<p>${tr("Todavía no hay errores registrados.","Ainda não há erros registrados.")}</p>`}
      ${button(links().route,"go","route","soft")}

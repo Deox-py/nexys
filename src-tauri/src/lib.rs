@@ -92,6 +92,14 @@ pub fn run() {
         .expect("error al iniciar NExys");
 }
 
+// Persistence design (SQLite-ready, JSON today):
+// The snapshot is a single versioned JSON document (schema + revision),
+// written atomically with two rotating backups and a file lock. This is
+// deliberately SQLite-ready: `revision()` is the migration gate, and a
+// future rusqlite layer can store (revision, schema, payload) rows and
+// replay the same validation without changing the JS invoke contract.
+// rusqlite/bundled is NOT added yet: it cannot be compile-verified in this
+// stage and risks the Android build; JSON backup/restore is verified.
 mod storage {
     use serde_json::Value;
     use std::fs::{self, File, OpenOptions};
@@ -122,7 +130,7 @@ mod storage {
                 .iter()
                 .any(|key| v.get(*key).is_some_and(|field| !field.is_object()))
             || v.get("lang")
-                .is_some_and(|l| !matches!(l.as_str(), Some("es" | "pt")))
+                .is_some_and(|l| !matches!(l.as_str(), Some("es" | "pt" | "en")))
             || v.get("results").is_some_and(|r| !r.is_array())
         {
             return Err(invalid());

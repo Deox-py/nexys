@@ -34,15 +34,15 @@ function professional(){
     <blockquote lang="pt-BR">Projeto de estudo · NExys. Diagnóstico de conectividade, validação de identidade e registro de chamados com evidências em ambiente simulado.</blockquote>
     ${button(tr("Ensayar entrevista","Treinar entrevista"),"interview","0","soft")}</section></div>
     <section class="card"><h2>${tr("Portafolio de laboratorios","Portfólio de laboratórios")}</h2>
-    ${Object.entries(s.portfolio).map(([id,item])=>`<details><summary>${esc(Labs.view(Labs.create(id),lang()).title)} · ${new Date(item.time).toLocaleDateString(document.documentElement.lang)}</summary>
-    <p>${esc(item[s.lang])}</p>${button(tr("Practicar de nuevo","Praticar novamente"),"lab",id,"link")}</details>`).join("")}</section>`;
+    ${Object.entries(s.portfolio).map(([id,item])=>`<details><summary>${esc(Labs.view(Labs.create(id),contentLang()).title)} · ${new Date(item.time).toLocaleDateString(document.documentElement.lang)}</summary>
+    <p>${esc((item[s.lang]||item.es))}</p>${button(tr("Practicar de nuevo","Praticar novamente"),"lab",id,"link")}</details>`).join("")}</section>`;
 }
 function choices(q,a){
   return `<section class="card"><div class="eyebrow">${esc(q.title)}</div><h2>${esc(q.q)}</h2>
     ${shuffled(q.options.map((_,i)=>i)).map(i=>button(esc(q.options[i]),a,i,"choice option")).join("")}</section>`;
 }
 function interviewView(){
-  const i=Number(param),q=Assessment.interview(i,lang());
+  const i=Number(param),q=Assessment.interview(i,contentLang());
   return back("career")+title(tr("Entrevista técnica","Entrevista técnica"),tr("Explica tu decisión en voz alta antes de elegir. Cambia a PT-BR para practicar en portugués.","Explique sua decisão em voz alta antes de escolher."))+
     (feedback===null?choices(q,"reply"):`<section class="card"><h2>${esc(q.q)}</h2>
       <p class="${feedback===q.answer?"ok":"warn"}">${feedback===q.answer?tr("Buena decisión","Boa decisão"):tr("Revisa tu respuesta","Revise a resposta")}</p>
@@ -53,7 +53,7 @@ function examView(){
   const e=s.exam,i=e.answers.length;
   const header=back("career")+title(pair(Assessment.labels[i]),tr("Caso","Caso")+" "+(i+1)+"/10"+
     (Assessment.critical.includes(i)?tr(" · Competencia crítica"," · Competência crítica"):""));
-  return header+bar(10*i)+(i<6?sandbox(e.lab,true):choices(Assessment.question(e,i,lang()),"decision"));
+  return header+bar(10*i)+(i<6?sandbox(e.lab,true):choices(Assessment.question(e,i,contentLang()),"decision"));
 }
 function careerAction(a,v){
   if(a==="reply"){feedback=Number(v);render(false);return}

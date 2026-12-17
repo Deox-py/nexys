@@ -107,9 +107,12 @@ globalThis.Assessment=(()=>{
     s.exam={seed,answers:[],lab:Labs.create(ids[0],seed*2)};
     return true;
   }
+  const enText=t=>globalThis.EN_REF?.[t]??t;
   function interview(index,lang){
-    const row=(lang?workplacePT:workplaceES)[Math.floor(index/2)%10], q=index%2?5:2;
-    return {title:row[0],q:row[q],options:row[q+1],answer:row[q+2],feedback:row[1]};
+    const row=(lang===1?workplacePT:workplaceES)[Math.floor(index/2)%10], q=index%2?5:2;
+    const base={title:row[0],q:row[q],options:row[q+1],answer:row[q+2],feedback:row[1]};
+    if(lang!==2)return base;
+    return {title:enText(base.title),q:enText(base.q),options:base.options.map(enText),answer:base.answer,feedback:enText(base.feedback)};
   }
   function question(e,i,lang){
     if(i===7) {
@@ -122,7 +125,7 @@ globalThis.Assessment=(()=>{
           ["O servidor caiu, mas está resolvido.","Vou fechar agora. Se falhar, abra outro.","Vamos confirmar se as novas mensagens chegam e se você consegue enviar um teste? Fico aqui até validar."],2]
       ][e.seed%3];
       return {title:"Atendimento · PT-BR",q:pt[0],options:pt[1],answer:pt[2],
-        feedback:lang?"Acolha, preserve a identidade e combine uma verificação ou retorno.":"Reconoce el impacto, protege la identidad y acuerda cómo comprobar el resultado o dar seguimiento."};
+        feedback:lang===1?"Acolha, preserve a identidade e combine uma verificação ou retorno.":lang===2?"Acknowledge the impact, protect identity and agree how to verify the result or follow up.":"Reconoce el impacto, protege la identidad y acuerda cómo comprobar el resultado o dar seguimiento."};
     }
     const index=i===6?e.seed%2:i===8?12+Math.floor(e.seed/2)%2:[2,3,4,5,6,7,8,9,10,11][e.seed%10];
     return interview(index,lang);
