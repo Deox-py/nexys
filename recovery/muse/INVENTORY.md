@@ -117,3 +117,25 @@ Obtenido por copiar desde Auditoría (descargar/compartir no funcionan en la app
 | `recovery/muse/academic-content/exportacion-auditoria/LEEME.md` | 562 | `80859149a8dee32f71e9af94c6c0d8e8d4133d9d106c08842a125d4d6eeba3d5` |
 
 La standalone con contenido real queda solo como respaldo independiente, no integrada en la versión de Codex. Sin Etapa 1 hasta aprobación definitiva de Violet.
+
+## Actualización 2026-12-17 — Etapa 1: lección modelo (autorizada por Violet)
+
+Etapa 0 aprobada con observaciones. Validador corregido: falla si falta par ES/PT, si `correct` está fuera de rango y si `lecciones[].quiz` no corresponde con `preguntas.enLecciones` (antes los tres casos pasaban con exit 0; regresiones reproducibles en `etapa1/tests/regresiones_validador.py`). Lección modelo única redes/IP/DNS/DHCP desde la lección original `cero-internet`, modelo de datos independiente de WebView, demo autónoma ES/PT con simulador causal (DORA, T1/T2, expiración→APIPA, DNS≠IP, gateway) y 48 aserciones Node en verde. Sin migrar las otras 40 lecciones, sin tocar `main`, sin integrar standalone en Codex, sin Etapa 2.
+
+| Ruta en repo | Bytes | SHA256 |
+|---|---:|---|
+| `recovery/muse/etapa1/LEEME.md` | 1435 | `f35167ef83e83705a4457b5a856ba5c159e5556e6473c1be838fbcc808447d9a` |
+| `recovery/muse/etapa1/demo/app.js` | 34732 | `a1db32c2c33c62497d1cd3fa6481676ab5f51b373325c0feb484505d8e4da1fe` |
+| `recovery/muse/etapa1/demo/index.html` | 4970 | `c66578f5dce40d862a3a96adcd28747d696362d460839f8fd8171199fcbf5c6e` |
+| `recovery/muse/etapa1/demo/sim.js` | 11030 | `cad53c3e3b77fbf755c85f90be7e3e2bef234891d7b206d0bb21d8d20aa37a7b` |
+| `recovery/muse/etapa1/tests/regresiones_validador.py` | 5234 | `8128adcc686f2f10cd6237e273c11e787ff2df028c9478f23fc6ce3a8a5d3461` |
+| `recovery/muse/etapa1/tests/test_etapa1.js` | 8461 | `a8415db59eadea505000acb8229609410e437ed72398d6f9b3fe185a3637c16a` |
+| `recovery/muse/etapa1/docs/CRITERIOS-ACEPTACION.md` | 1506 | `a98f6a4a76be43625b4eca4e3a251069c8debd7fd5e5132535052b4948cbc4e6` |
+| `recovery/muse/etapa1/docs/DECISIONES-LIMITACIONES.md` | 1771 | `0b06b2f4ee15297635e962b6fc55ef1e87343d1a14eeb199e67713184bf23887` |
+| `recovery/muse/etapa1/docs/ESPECIFICACION.md` | 1910 | `5618437c688c9292393955895462fc8eb7a7dfe4d7698eec00b43c8e8dfefbaf` |
+| `recovery/muse/etapa1/docs/ESTADOS-TRANSICIONES.md` | 1963 | `b2c0b6829744a62240b6098d64eb81124331325aff061006cbfe92d6a91d16e6` |
+| `recovery/muse/etapa1/docs/INFORME-PARA-VIOLET.md` | 4867 | `e5074f36754bafe0b74a7d36a45b124750d2c17da28c0be5a1d98ea342064506` |
+| `recovery/muse/etapa1/docs/MODELO-DATOS.md` | 1675 | `f1577acf242328b84b136a45ad7d4aec8a7b2b257db0c43901d4e56ef91b94fb` |
+| `recovery/muse/etapa1/modelo/leccion-modelo.json` | 56781 | `0ed69224a77062f26bd0eb320610f5d599218c71af2b2680dd0550eadd54a6b6` |
+| `recovery/muse/etapa1/modelo/registro-ids.json` | 3840 | `9503868ca8b7d5a3109df6e1bcf801c7f50c2e476478f5c637cb61b47d4ec926` |
+| `recovery/muse/etapa1/validador/validar_exportacion.py` | 22926 | `a403af1262fbc8fc020b04da2621474a40bd39d181efc077b79ce629d30406ca` |

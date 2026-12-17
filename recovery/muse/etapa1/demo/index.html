@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NExys V14 · cero-internet — IP, DHCP, DNS, Gateway</title>
+<style>
+:root{--bg:#0c0d12;--surface:#151722;--surface2:#1b1e2e;--text:#e8e9f2;--muted:#9aa0b8;
+--border:#2a2e45;--violet:#a78bfa;--blue:#60a5fa;--teal:#2dd4bf;--amber:#fbbf24;--red:#f87171;--green:#4ade80}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);
+font:16px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;background:rgba(12,13,18,.94);border-bottom:1px solid var(--border);
+padding:.7rem 1rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;z-index:5}
+header h1{font-size:1.05rem;margin:0;flex:1;min-width:220px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;letter-spacing:.04em;color:var(--violet);text-transform:uppercase}
+main{max-width:1060px;margin:0 auto;padding:1rem}
+nav.stages{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 1rem}
+nav.stages a{color:var(--muted);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:.25rem .8rem;font-size:.9rem}
+nav.stages a:hover{color:var(--text);border-color:var(--violet)}
+section{margin:1.6rem 0}h2{font-size:1.3rem;margin:.2rem 0 .8rem}h3{margin:.4rem 0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem;margin:.7rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.7rem}
+button{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:10px;
+padding:.45rem .9rem;cursor:pointer;font:inherit;font-size:.95rem}
+button:hover{border-color:var(--violet)}button.primary{background:var(--violet);color:#14101f;border-color:var(--violet);font-weight:600}
+button.on{border-color:var(--green);color:var(--green)}button.off{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.45;cursor:default}
+select,input[type=text],textarea{background:#0f1119;color:var(--text);border:1px solid var(--border);
+border-radius:10px;padding:.5rem .7rem;font:inherit;width:100%}
+label{display:block;margin:.6rem 0 .25rem;color:var(--muted);font-size:.92rem}
+.diagram{display:flex;flex-wrap:wrap;align-items:stretch;gap:.4rem;justify-content:space-between}
+.node{flex:1;min-width:130px;text-align:center;background:var(--surface2);border:2px solid var(--border);
+border-radius:14px;padding:.9rem .4rem;transition:border-color .3s,box-shadow .3s}
+.node .ic{font-size:1.7rem}.node small{display:block;color:var(--muted)}
+.node.ok{border-color:var(--green)}.node.down{border-color:var(--red);opacity:.75}
+.node.pulse{box-shadow:0 0 0 4px rgba(167,139,250,.35)}
+.arrow{align-self:center;color:var(--violet);font-size:1.2rem}
+.term{background:#0a0b10;border:1px solid var(--border);border-radius:12px;padding:.8rem;
+font-family:ui-monospace,Consolas,monospace;font-size:.88rem;white-space:pre-wrap;word-break:break-word;
+max-height:320px;overflow:auto}
+.term .in{color:var(--blue)}.term .good{color:var(--green)}.term .bad{color:var(--red)}.term .ev{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0}
+.bar{height:14px;background:#0f1119;border:1px solid var(--border);border-radius:999px;position:relative;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--violet));width:0}
+.bar .mark{position:absolute;top:0;bottom:0;width:2px;background:var(--amber)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.15rem .8rem;font-size:.95rem}
+.kv b{color:var(--muted);font-weight:500}
+.feedback{border-left:4px solid var(--violet);background:var(--surface2);border-radius:0 12px 12px 0;padding:.7rem 1rem;margin:.6rem 0}
+.feedback.good{border-color:var(--green)}.feedback.bad{border-color:var(--red)}
+.opt{display:block;width:100%;text-align:left;margin:.35rem 0}
+.opt.sel{border-color:var(--violet)}.opt.right{border-color:var(--green);color:var(--green)}
+.opt.wrong{border-color:var(--red);color:var(--red)}
+.chip{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:.1rem .7rem;font-size:.85rem;color:var(--muted)}
+.chip.done{color:var(--green);border-color:var(--green)}
+small.note{color:var(--muted)}
+@media(max-width:640px){.arrow{transform:rotate(90deg);margin:0 auto}.diagram{flex-direction:column}.node{min-width:0}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="mono">NExys V14 · Etapa 1 · cero-internet</div>
+  <h1 id="h-title"></h1></div>
+  <div class="row" role="group" aria-label="Idioma / Idioma">
+    <button id="lang-es" class="primary">ES</button><button id="lang-pt">PT</button>
+  </div>
+</header>
+<main>
+  <p id="h-tagline"></p>
+  <nav class="stages" id="stages"></nav>
+  <div id="app"></div>
+  <footer><small class="note" id="foot"></small></footer>
+</main>
+<script src="sim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

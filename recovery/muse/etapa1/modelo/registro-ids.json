@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "generado": "2026-12-17",
+  "fuenteSha256": "2c6b354de75b73611b09ccb2ff07d0980a42536d24fff3a678ab65f41eaef210",
+  "nota": "IDs estables según nexys-v14-etapa0/IDENTIFICADORES.md. El original no se modifica: cero-internet se conserva tal cual; secciones/preguntas originales reciben ID en este registro.",
+  "alias": {
+    "cero-internet": {
+      "original": "cero-internet",
+      "entidad": "lesson",
+      "desde": "2026-12-17"
+    },
+    "sim-dhcp-dns-gateway": {
+      "original": "cero-internet (practice)",
+      "entidad": "simulator",
+      "desde": "2026-12-17"
+    }
+  },
+  "entidades": [
+    {
+      "id": "sec-cero-internet-01",
+      "entidad": "section",
+      "sourceLessonId": "cero-internet",
+      "origen": "original"
+    },
+    {
+      "id": "sec-cero-internet-02",
+      "entidad": "section",
+      "sourceLessonId": "cero-internet",
+      "origen": "original"
+    },
+    {
+      "id": "sec-cero-internet-03",
+      "entidad": "section",
+      "sourceLessonId": "cero-internet",
+      "origen": "nuevo-v14"
+    },
+    {
+      "id": "sec-cero-internet-04",
+      "entidad": "section",
+      "sourceLessonId": "cero-internet",
+      "origen": "nuevo-v14"
+    },
+    {
+      "id": "sec-cero-internet-05",
+      "entidad": "section",
+      "sourceLessonId": "cero-internet",
+      "origen": "nuevo-v14"
+    },
+    {
+      "id": "sec-cero-internet-06",
+      "entidad": "section",
+      "sourceLessonId": "cero-internet",
+      "origen": "nuevo-v14"
+    },
+    {
+      "id": "sec-cero-internet-07",
+      "entidad": "section",
+      "sourceLessonId": "cero-internet",
+      "origen": "nuevo-v14"
+    },
+    {
+      "id": "q-cero-internet-01",
+      "entidad": "question",
+      "sourceLessonId": "cero-internet",
+      "origen": "original"
+    },
+    {
+      "id": "q-cero-internet-02",
+      "entidad": "question",
+      "sourceLessonId": "cero-internet",
+      "origen": "original"
+    },
+    {
+      "id": "q-cero-internet-03",
+      "entidad": "question",
+      "sourceLessonId": "cero-internet",
+      "origen": "original"
+    },
+    {
+      "id": "q-cero-internet-04",
+      "entidad": "question",
+      "sourceLessonId": "cero-internet",
+      "origen": "original"
+    },
+    {
+      "id": "q-cero-internet-05",
+      "entidad": "question",
+      "sourceLessonId": "cero-internet",
+      "origen": "nuevo-v14"
+    },
+    {
+      "id": "q-cero-internet-06",
+      "entidad": "question",
+      "sourceLessonId": "cero-internet",
+      "origen": "nuevo-v14"
+    },
+    {
+      "id": "q-cero-internet-07",
+      "entidad": "question",
+      "sourceLessonId": "cero-internet",
+      "origen": "nuevo-v14"
+    },
+    {
+      "id": "q-cero-internet-08",
+      "entidad": "question",
+      "sourceLessonId": "cero-internet",
+      "origen": "nuevo-v14"
+    },
+    {
+      "id": "comp-ip-mascara-gateway",
+      "entidad": "competency",
+      "sourceLessonId": "cero-internet",
+      "origen": "nuevo-v14"
+    },
+    {
+      "id": "comp-dhcp-concesion",
+      "entidad": "competency",
+      "sourceLessonId": "cero-internet",
+      "origen": "nuevo-v14"
+    },
+    {
+      "id": "comp-dns-vs-ip",
+      "entidad": "competency",
+      "sourceLessonId": "cero-internet",
+      "origen": "nuevo-v14"
+    },
+    {
+      "id": "comp-gateway-lan",
+      "entidad": "competency",
+      "sourceLessonId": "cero-internet",
+      "origen": "nuevo-v14"
+    },
+    {
+      "id": "comp-diagnostico-ordenado",
+      "entidad": "competency",
+      "sourceLessonId": "cero-internet",
+      "origen": "nuevo-v14"
+    },
+    {
+      "id": "sim-dhcp-dns-gateway",
+      "entidad": "simulator",
+      "sourceLessonId": "cero-internet",
+      "origen": "nuevo-v14"
+    },
+    {
+      "id": "diag-cero-internet-sim",
+      "entidad": "diagram",
+      "sourceLessonId": "cero-internet",
+      "origen": "nuevo-v14"
+    }
+  ]
+}
