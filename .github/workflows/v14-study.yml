@@ -229,19 +229,19 @@ jobs:
             adb install -r dist/NExys-0.3.0-experimental.apk
             adb shell pm path com.maick.nexys
 
-    offline-html:
-      name: Offline HTML
-      needs: qa
-      runs-on: ubuntu-24.04
-      steps:
-        - uses: actions/checkout@v4
-        - uses: actions/setup-node@v4
-          with:
-            node-version: 22
-        - name: Build offline HTML
-          run: npm run build:offline
-        - uses: actions/upload-artifact@v4
-          with:
-            name: nexys-v14-offline-html
-            path: dist/NExys-0.3.0-offline.html
-            if-no-files-found: error
+  offline-html:
+    name: Offline HTML
+    needs: qa
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build offline HTML
+        run: npm run build:offline
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexys-v14-offline-html
+          path: dist/NExys-0.3.0-offline.html
+          if-no-files-found: error
