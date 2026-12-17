@@ -22,3 +22,34 @@ assert(D.FINAL.some(f=>f[2].some(o=>o[4])),"final critical errors exist");
 assert.strictEqual(D.INTPT.length,6);D.INTPT.forEach(q=>checkOpts("INTPT",q.opts));
 D.APPLY.forEach(a=>assert(a[0]&&a[1]&&a[2],"apply trilingual"));
 console.log("Parity OK · WS9 CUST10 NOC3x3 GUIDED"+D.GUIDED.length+" DEEP6 FINAL20 INTPT6 · ES/PT/EN");
+
+// Exercise the same transition handler used by the DOM, including a reload.
+for (let l=0;l<3;l++){
+ Object.assign(ctx,{s:{xp:0},save(){},render(){},icon:()=>"",title:()=>"",tr:(...a)=>a[l],lang:()=>l,pair:a=>a[l],bar:()=>"",button:(t,a)=>a+t,shuffled:a=>a});
+ const act=(a,v="")=>ctx.parityAction("ws-"+a,String(v));
+ const state=()=>ctx.s.parity.shift;
+ const cases=vm.runInContext("wsCases",ctx);
+ assert(!ctx.workshiftView().includes("ws-pick"));
+ act("pick",0);assert.equal(state().phase,0);
+ for(const j of [0,2]){act("see",j);act("pin",j)}
+ act("check");assert.equal(state().phase,0);
+ act("reset");
+ for(const critical of [true,false,false]){
+  for(let k=0;k<9;k++){
+   const c=cases[k];assert.equal(state().step,k);
+   for(const j of [0,1,2].filter(i=>i!==c[2])){
+    act("see",j);assert(ctx.workshiftView().includes(c[1][j]));act("pin",j);
+   }
+   ctx.s=JSON.parse(JSON.stringify(ctx.s));
+   act("check");assert(ctx.workshiftView().includes("ws-pick"));
+   if(critical&&k===0){act("pick",2);assert(state().critical);assert.equal(state().phase,1)}
+   act("pick",0);assert(ctx.workshiftView().includes(c[4]));
+   if(critical){act("status",Number(!c[5]));assert.equal(state().phase,2)}
+   act("status",Number(c[5]));assert(ctx.workshiftView().includes("ws-next"));
+   act("next");
+  }
+  assert.equal(ctx.s.xp,critical?0:60);
+  assert(ctx.workshiftView().includes("ws-reset"));act("reset");
+ }
+}
+console.log("WorkShift: evidence, recovery, verification and XP passed in ES/PT/EN");

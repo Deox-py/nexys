@@ -1,6 +1,6 @@
 [package]
 name = "nexys"
-version = "0.2.2"
+version = "0.2.3"
 description = "NExys - plataforma interactiva de aprendizaje tecnologico"
 authors = ["Maick"]
 edition = "2021"

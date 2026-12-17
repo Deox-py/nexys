@@ -15,7 +15,7 @@ const rubricBars=rows=>rows.map(([label,pct])=>`<div class="between"><span>${lab
 function parityHome(){
   const p=parityState();
   const items=[
-    ["workshift","WorkShift",tr("Turno P1–P3 con SLA, rúbrica y handover PT","Turno P1–P3 com SLA, rubrica e handover PT","P1–P3 shift with SLA, rubric and PT handover")],
+    ["workshift","WorkShift",tr("Turno P1–P3 con evidencias y relevo en PT","Plantão P1–P3 com evidências e passagem em PT","P1–P3 shift with evidence and PT handover")],
     ["customer","Customer Interaction LAB",tr("10 clientes ES/PT/EN por niveles, errores críticos","10 clientes ES/PT/EN por níveis, erros críticos","10 ES/PT/EN customers by level, critical errors")],
     ["noclive","NOC Live Incident",tr("Variantes WAN, DNS y energía con evidencia","Variantes WAN, DNS e energia com evidência","WAN, DNS and power variants with evidence")],
     ["guided",tr("Sesiones guiadas","Sessões guiadas","Guided sessions"),tr("Predicción, «No entendí» y autoexplicación","Predição, «Não entendi» e autoexplicação","Prediction, “I don't get it” and self-explanation")],
@@ -34,7 +34,7 @@ function parityHome(){
 
 /* ---------- WorkShift: 9 tickets, rubric, critical errors ---------- */
 const WS=[
- {pri:"P1",cat:"diag",title:["Sucursal Curitiba sin internet, todos afectados","Filial Curitiba sem internet, todos afetados","Curitiba branch offline, everyone affected"],opts:[["Correlacionar alcance/enlace y escalar a redes con evidencia","Correlacionar alcance/enlace e escalonar para redes com evidência","Correlate scope/link and escalate to network team with evidence",1],["Reiniciar todos los equipos","Reiniciar todos os equipamentos","Restart every device",0,1],["Cerrar como resuelto","Fechar como resolvido","Close as resolved",0,1]]},
+ {pri:"P1",cat:"diag",title:["Sucursal Curitiba sin internet, todos afectados","Filial Curitiba sem internet, todos afetados","Curitiba branch offline, everyone affected"],opts:[["Escalar a Redes","Escalonar para Redes","Escalate to Networks",1],["Reiniciar todos los equipos","Reiniciar todos os equipamentos","Restart every device",0,1],["Cerrar como resuelto","Fechar como resolvido","Close as resolved",0,1]]},
  {pri:"P1",cat:"safety",title:["Alerta SIEM: logins imposibles en cuenta admin","Alerta SIEM: logins impossíveis em conta admin","SIEM alert: impossible logins on admin account"],opts:[["Contener según procedimiento y escalar a SOC con logs","Conter conforme procedimento e escalonar ao SOC com logs","Contain per procedure and escalate to SOC with logs",1],["Borrar los logs","Apagar os logs","Delete the logs",0,1],["Ignorar, es de noche","Ignorar, é de noite","Ignore it, it is night",0]]},
  {pri:"P2",cat:"safety",title:["Usuario bloqueado en AD tras viajar","Usuário bloqueado no AD após viajar","User locked out of AD after traveling"],opts:[["Verificar identidad, evento 4740 y desbloquear según política","Verificar identidade, evento 4740 e desbloquear conforme política","Verify identity, event 4740, unlock per policy",1],["Pedir su contraseña por chat","Pedir a senha pelo chat","Ask for their password in chat",0,1],["Darle administrador permanente","Dar administrador permanente","Grant permanent admin",0,1]]},
  {pri:"P2",cat:"diag",title:["Outlook no envía, recibe bien","Outlook não envia, recebe bem","Outlook cannot send, receives fine"],opts:[["Probar webmail, revisar SMTP/autenticación y error exacto","Testar webmail, revisar SMTP/autenticação e erro exato","Test webmail, check SMTP/auth and exact error",1],["Borrar el buzón","Apagar a caixa postal","Delete the mailbox",0,1],["Cambiar la IP del servidor","Trocar o IP do servidor","Change the server IP",0]]},
@@ -43,23 +43,106 @@ const WS=[
  {pri:"P3",cat:"doc",title:["Resolviste un DNS caído, falta cerrar","Você resolveu um DNS caído, falta fechar","You fixed a DNS outage, closure pending"],opts:[["Documentar causa, evidencia, verificación y comunicar al usuario","Documentar causa, evidência, verificação e comunicar ao usuário","Document cause, evidence, verification and inform the user",1],["Cerrar sin notas","Fechar sem notas","Close without notes",0],["Escribir «ok»","Escrever «ok»","Write “ok”",0]]},
  {pri:"P2",cat:"diag",title:["VPN cae cada 10 minutos tras actualización","VPN cai a cada 10 minutos após atualização","VPN drops every 10 minutes after update"],opts:[["Registrar hora/red/logs y comparar antes de escalar","Registrar hora/rede/logs e comparar antes de escalonar","Record time/network/logs and compare before escalating",1],["Desactivar el firewall","Desativar o firewall","Disable the firewall",0,1],["Formatear el equipo","Formatar o computador","Format the computer",0,1]]},
  {pri:"P3",cat:"comm",title:["Handover de fin de turno con P1 abierto","Handover de fim de turno com P1 aberto","End-of-shift handover with open P1"],opts:[["Entregar estado, evidencia, responsable y próximo paso en PT","Entregar estado, evidência, responsável e próximo passo em PT","Hand over status, evidence, owner and next step in PT",1],["Irte sin avisar","Sair sem avisar","Leave without telling anyone",0,1],["Ocultar el P1","Ocultar o P1","Hide the P1",0,1]]}];
-let wsStep=0,wsCats={},wsCrit=false,wsMsg="";
+// Each source opens an observation. The third field marks the unrelated one.
+// The final observation determines whether the incident remains open.
+const wsCases=[
+ [["LAN","WAN","DNS"],["ping 10.0.0.1 → 4/4 · 2 ms","Zabbix · CWB-01 / WAN1 ↓ 09:12 · 24/24 offline","DNS · 08:00 · OK"],2,
+ "LAN local operativa. El enlace cayó a las 09:12. El dato de DNS es anterior.|LAN local ativa. O link caiu às 09:12. O dado DNS é anterior.|LAN works. The link dropped at 09:12. DNS data predates the incident.",
+ "N2 · INC-401 · WAN1 ↓ · 24/24 offline",false],
+ [["SIEM","CPU","MFA"],["09:14 Curitiba → 09:16 Lisboa · admin","CPU 18%","MFA · DENY × 4 · usuário não reconhece"],1,
+ "El viaje aparente solo es una alerta. Añade los rechazos de MFA y conserva los registros.|A viagem aparente é um alerta. Inclua as recusas de MFA e preserve os registros.|Travel is only an alert. Include MFA rejections and preserve logs.",
+ "SOC · INC-402 · investigação em andamento",false],
+ [["VPN","ID","AD"],["VPN · latency 25 ms","ID · callback ✓ · Ana","4740 · ANA · PHONE-02 · senha antiga removida"],0,
+ "Confirma la identidad y corrige la credencial guardada antes de desbloquear.|Confirme a identidade e corrija a credencial salva antes de desbloquear.|Verify identity and fix stored credentials before unlocking.",
+ "AD · 4624 · Ana: «Entrei e testei o acesso.»",true],
+ [["Outlook","Webmail","SSD"],["SMTP 535 · authentication failed","Test → inbox ✓","SSD 42%"],2,
+ "El envío web funciona. Revisa la autenticación del cliente local.|O envio web funciona. Confira a autenticação local.|Web delivery works. Check local authentication.",
+ "Outlook · SMTP 535 · envio pendente",false],
+ [["Chat","Ping","Agenda"],["Caixa 04: «Estou sem vender!»","ping 1 ms","N2 · retorno às 10:15"],1,
+ "Reconoce el impacto y acuerda una actualización sin prometer una solución.|Reconheça o impacto e combine uma atualização sem prometer solução.|Acknowledge impact and commit to an update, not a fix.",
+ "Cliente: «Aguardo até 10:15. A caixa continua parada.»",false],
+ [["Wi-Fi","Fila","Spooler"],["Wi-Fi 98%","PRN-02 · 14 jobs · USB","Spooler · STOPPED"],0,
+ "La cola USB depende del servicio local. Verifica una impresión física.|A fila USB depende do serviço local. Verifique uma impressão física.|The USB queue depends on the local service. Verify a physical print.",
+ "PRN-02 · 0 jobs · «Recebi a página de teste.»",true],
+ [["DNS","Portal","RAM"],["nslookup portal.intra → 10.1.0.8","HTTP 200 · «Portal abriu de novo.»","RAM 53%"],2,
+ "Prueba la resolución y el acceso del usuario. La IP sola no demuestra recuperación.|Teste resolução e acesso do usuário. O IP sozinho não prova recuperação.|Check resolution and user access. An IP alone does not prove recovery.",
+ "INC-407 · DNS OK · portal validado · cliente informado",true],
+ [["VPN","DNS","Wi-Fi"],["10:00 / 10:10 / 10:20 · VPN timeout","DNS cache · 32","Wi-Fi · uptime 6 h · loss 0%"],1,
+ "La red sigue estable mientras cae el túnel. Adjunta los horarios sin asumir la causa.|A rede segue estável durante as quedas. Anexe os horários sem presumir a causa.|The network stays stable during tunnel drops. Attach timestamps without assuming the cause.",
+ "N2 · 10:30 · VPN timeout",false],
+ [["P3","P1","N2"],["PRN-02 · OK","INC-401 · WAN1 ↓ · Curitiba","Redes · Rafael · próximo retorno 18:30"],0,
+ "Entrega el P1 con responsable, impacto y hora de seguimiento.|Passe o P1 com responsável, impacto e horário de retorno.|Hand off the P1 with owner, impact and next update.",
+ "Rafael: «Assumi o INC-401. Aguardando operadora.»",false]
+];
+const wsFresh=()=>({step:0,cats:{},critical:false,seen:0,pins:0,active:-1,phase:0,err:"",miss:false});
+function wsCurrent(){
+ const p=parityState();
+ if(!Number.isInteger(p.shift?.step)||p.shift.step<0||p.shift.step>WS.length)p.shift=wsFresh();
+ return p.shift;
+}
+function wsDesk(w){
+ const t=WS[w.step], [labels,data,skip,why,reply]=wsCases[w.step];
+ const n=[1,2,4].filter(bit=>bit&w.pins).length;
+ const i=w.active;
+ const msg=w.err?'<p role="alert" class="ws-alert">'+(w.critical?tr("Error crítico. Practica el resto sin XP. ","Erro crítico. Continue sem XP. ","Critical mistake. Continue without XP. "):tr("Revisa tu elección. ","Revise a escolha. ","Review your choice. "))+pair(why.split("|"))+'</p>':"";
+ const sources=labels.map((label,j)=>{
+   const bit=1<<j;
+   const glyph=["net ops linux","soc fund lock","net desk lock","mail win fund","desk ops review","net printer settings","linux win fund","soc linux net","printer corp desk"][w.step].split(" ")[j];
+   const state=w.pins&bit?"✓":w.seen&bit?"●":"?";
+   return '<button type="button" class="soft" data-a="ws-see" data-v="'+j+'" aria-pressed="'+(j===i)+'">'+icon(glyph,26)+'<b>'+label+'</b><span>'+state+'</span></button>';
+ }).join("");
+ const pin=i>=0&&i<3?n===2&&!(w.pins&(1<<i))?tr("Toca una fuente marcada ✓ y quita su prueba para sustituirla.","Toque numa fonte com ✓ e remova a prova para substituí-la.","Select a ✓ source and detach its evidence first."):pBtn(w.pins&(1<<i)?tr("Quitar prueba","Remover prova","Detach"):tr("Adjuntar prueba","Anexar prova","Attach evidence"),"ws-pin",String(i)):"";
+ const records=data.filter((_,j)=>w.pins&(1<<j)).map(line=>'<li>'+line+'</li>').join("");
+ const inspect=(w.step===0?'<div class="ws-chat"><b>09:13 · Júlia · Curitiba</b><p>“O sistema de vendas parou em todos os caixas. A impressora local ainda funciona.”</p></div>':"")+'<div class="ws-map">' +sources+'</div><div class="ws-log" role="status">'+
+ (pin?'<code>› '+data[i]+'</code>'+pin:tr("Toca una fuente para ver su registro. Adjunta dos pruebas relevantes.","Toque em uma fonte e anexe duas evidências relevantes.","Inspect a source and attach two relevant observations."))+'</div>';
+ const dossier='<div class="ws-file"><b>INC-'+(401+w.step)+' · '+tr("Evidencias","Evidências","Evidence")+' '+n+'/2</b><ul>'+records+'</ul></div>';
+ const action=w.phase===0?inspect+dossier+msg+(n===2?pBtn(tr("Evaluar pruebas","Avaliar provas","Check evidence"),"ws-check","","primary"):""):
+ w.phase===1?dossier+msg+'<h3>'+tr("¿Qué haces ahora?","Como agir agora?","What next?")+'</h3>'+shuffled(t.opts.map((o,j)=>[o,j])).map(([o,j])=>pBtn(optText(o),"ws-pick",String(j))).join(""):
+ '<p>'+pair(why.split("|"))+'</p><div class="ws-log"><b>'+tr("Seguimiento","Retorno","Follow-up")+'</b>'+reply+'</div>'+
+ (w.phase===2?(w.err?'<p role="alert" class="ws-alert">'+tr("Busca una confirmación de uso, no solo una respuesta del equipo.","Procure confirmação de uso, não apenas uma resposta da equipe.","Look for confirmation of actual use, beyond a team reply.")+'</p>':"")+'<h3>'+tr("¿Se recuperó el servicio?","O serviço voltou?","Is service restored?")+'</h3>'+pBtn(tr("Mantener abierto","Manter aberto","Keep open"),"ws-status","0")+pBtn(tr("Cerrar con verificación","Fechar com verificação","Close as verified"),"ws-status","1"):
+ '<p role="status">'+(wsCases[w.step][5]?tr("Recuperación confirmada por el usuario.","Recuperação confirmada pelo usuário.","User confirmed recovery."):tr("Sigue abierto. Escalar o recibir el ticket no confirma la recuperación.","Segue aberto. Escalonar ou aceitar o chamado não confirma a recuperação.","Still open. Escalation or acknowledgement does not confirm recovery."))+'</p>'+pBtn(tr("Continuar","Continuar","Continue"),"ws-next","","primary"));
+ return title("WorkShift",tr("Turno","Plantão","Shift")+" · "+(w.step+1)+"/9")+
+ '<section class="ws-desk"><div class="ws-head"><b>'+t.pri+' · '+tr("Simulación","Simulação","Simulation")+'</b><span>'+[tr("Investigar","Investigar","Investigate"),tr("Actuar","Agir","Act"),tr("Verificar","Verificar","Verify"),tr("Resultado","Resultado","Outcome")][w.phase]+' · '+(w.phase+1)+'/4</span></div>'+bar((w.phase+1)*25)+'<h2>'+pair(t.title)+'</h2>'+action+'</section>';
+}
+function wsAct(a,v){
+ const w=wsCurrent(),j=Number(v),bit=1<<j,t=WS[w.step],c=wsCases[w.step];
+ if(a==="ws-reset")parityState().shift=wsFresh();
+ else if(!t)return true;
+ else if(a==="ws-see"&&w.phase===0&&[0,1,2].includes(j)){
+   w.active=j;w.seen|=bit;
+ }else if(a==="ws-pin"&&w.phase===0&&j===w.active&&w.seen&bit){
+   if(!(w.pins&bit)&&[3,5,6].includes(w.pins))return true;
+   w.pins^=bit;w.err="";
+ }else if(a==="ws-check"&&w.phase===0){
+   if(w.pins===(7^(1<<c[2]))&&(w.seen&w.pins)===w.pins){w.phase=1;w.err=""}
+   else {w.miss=true;w.err="proof"}
+ }else if(a==="ws-pick"&&w.phase===1&&t.opts[j]){
+   const o=t.opts[j];
+   if(o[3]){w.phase=2;w.err=""}
+   else {w.err="action";w.miss=true;if(o[4])w.critical=true}
+ }else if(a==="ws-status"&&w.phase===2&&[0,1].includes(j)){
+   if(Boolean(j)!==c[5]){w.miss=true;w.err="status"}
+   else {w.phase=3;w.err="";if(!w.miss)w.cats[t.cat]=(w.cats[t.cat]||0)+1}
+ }else if(a==="ws-next"&&w.phase===3){
+   const next={...wsFresh(),step:w.step+1,cats:w.cats,critical:w.critical};
+   parityState().shift=next;
+   if(next.step===WS.length&&!next.critical&&Object.values(next.cats).reduce((x,y)=>x+y,0)/WS.length>=0.8)parityAward("workshift",60);
+ }else return true;
+ save();render(!["ws-see","ws-pin"].includes(a));return true;
+}
 function workshiftView(){
+  const w=wsCurrent(),{step:wsStep,cats:wsCats,critical:wsCrit}=w;
   if(wsStep>=WS.length){
     const total=WS.length,good=Object.values(wsCats).reduce((a,b)=>a+b,0),pct=Math.round(good/total*100);
     const catPct=c=>{const n=WS.filter(t=>t.cat===c).length;return n?Math.round((wsCats[c]||0)/n*100):100};
     const ok=pct>=80&&!wsCrit;
-    return title("WorkShift",tr("Turno completado","Turno concluído","Shift complete"))+pCard(tr("Rúbrica del turno","Rubrica do turno","Shift rubric"),
+    return title("WorkShift",tr("Turno completado","Turno concluído","Shift complete"))+pCard(tr("Aciertos al primer intento","Acertos na primeira tentativa","First attempt accuracy"),
       rubricBars([[tr("Diagnóstico","Diagnóstico","Diagnosis"),catPct("diag")],[tr("Comunicación PT","Comunicação PT","PT communication"),catPct("comm")],[tr("Seguridad/procedimiento","Segurança/procedimento","Safety/procedure"),catPct("safety")],[tr("Documentación","Documentação","Documentation"),catPct("doc")]])+
       `<p><b>${pct}%</b> · ${wsCrit?tr("Error crítico: turno reprobado aunque el porcentaje alcance.","Erro crítico: turno reprovado mesmo com percentual suficiente.","Critical error: shift failed even if the score is enough."):ok?tr("Handover listo para entregar.","Handover pronto para entregar.","Handover ready."):tr("Repite reforzando prioridades P1–P3.","Repita reforçando prioridades P1–P3.","Retry, reinforcing P1–P3 priorities.")}</p>
        ${ok?`<p><i>${tr("Ejemplo de relevo","Exemplo de passagem de turno","Example handover")} · P1 escalado com evidências. Acesso e impressão validados pelo usuário.</i></p>`:""}
        <div class="actions">${pBtn(tr("Repetir turno","Repetir turno","Repeat shift"),"ws-reset")}</div>`);
   }
-  const t=WS[wsStep];
-  return title("WorkShift",`SLA · ${wsStep+1}/${WS.length}`)+pCard(`${t.pri} · ${pair(t.title)}`,
-    `<p>${tr("Prioriza, investiga y comunica. Lo destructivo o inseguro reprueba el turno.","Priorize, investigue e comunique. O destrutivo ou inseguro reprova o turno.","Prioritize, investigate, communicate. Destructive or unsafe actions fail the shift.")}</p>
-     ${wsMsg?`<p role="status">${wsMsg}</p>`:""}
-     <div class="actions">${shuffled(t.opts.map((o,i)=>[o,i])).map(([o,i])=>pBtn(optText(o),"ws-pick",String(i))).join("")}</div>`);
+  return wsDesk(w);
 }
 
 /* ---------- Customer LAB: 10 scenarios, levels, personalities ---------- */
@@ -345,7 +428,6 @@ function auditView(){
 
 // A restore must never carry decisions from a different profile into this one.
 function resetAcademy(){
-  wsStep=0;wsCats={};wsCrit=false;wsMsg="";
   custStep=0;custScore=0;custCrit=false;custMsg="";
   nocVar=null;nocStep=0;nocScore=0;nocCrit=false;
   gStep=0;gScore=0;gMsg="";gHelp=false;
@@ -356,8 +438,7 @@ function resetAcademy(){
 /* ---------- Actions ---------- */
 function parityAction(a,v){
   const done=(id,pts)=>{parityAward(id,pts);save()};
-  if(a==="ws-reset"){wsStep=0;wsCats={};wsCrit=false;wsMsg="";render(false);return true}
-  if(a==="ws-pick"){const t=WS[wsStep],o=t.opts[Number(v)];if(o[3])wsCats[t.cat]=(wsCats[t.cat]||0)+1;if(o[4])wsCrit=true;wsStep++;if(wsStep>=WS.length&&!wsCrit&&Object.values(wsCats).reduce((x,y)=>x+y,0)/WS.length>=0.8)done("workshift",60);else save();render(false);return true}
+  if(a.startsWith("ws-"))return wsAct(a,v);
   if(a==="cust-reset"){custStep=0;custScore=0;custCrit=false;custMsg="";render(false);return true}
   if(a==="cust-pick"){const o=CUST[custStep].opts[Number(v)];if(o[3])custScore++;if(o[4])custCrit=true;custStep++;if(custStep>=CUST.length&&!custCrit&&custScore/CUST.length>=0.8)done("customer",60);else save();render(false);return true}
   if(a==="noc-var"){nocVar=v;nocStep=0;nocScore=0;nocCrit=false;render(false);return true}

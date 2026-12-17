@@ -208,3 +208,18 @@ summary{cursor:pointer;font-weight:600;padding:15px 0}
 :root[data-theme="light"] .tile.teal{background:#d8efea;color:#17685f}
 :root:not([data-theme="light"]){--primary-text:#141421}
 :root[data-theme="light"] .comparison-grid article,:root[data-theme="light"] .theme-option.active,:root[data-theme="light"] .theme-option:hover{background:var(--side)}
+
+/* WorkShift · incident desk */
+.ws-desk{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:760px;margin:auto}
+.ws-head,.ws-log{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.ws-head b,.ws-map span{color:var(--violet)}
+.ws-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:linear-gradient(var(--line),var(--line)) center/90% 3px no-repeat}
+.ws-desk button{min-width:0;min-height:46px;white-space:normal;overflow-wrap:anywhere}
+.ws-map button{display:grid;gap:5px;justify-items:center;padding:12px 3px;font-size:.9rem;background:var(--card)}
+.ws-map button[aria-pressed=true]{outline:2px solid var(--violet)}
+.ws-log,.ws-file{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.ws-log{border-left:4px solid var(--teal);min-height:88px}
+.ws-log code{color:var(--teal);font:600 .94rem/1.6 monospace;white-space:normal}
+.ws-file ul{padding-left:18px;color:var(--muted)}
+.ws-alert{border-left:3px solid var(--warn);padding-left:12px}
+.ws-chat{padding:12px 16px;background:var(--card);border-radius:4px 16px 16px 16px}.ws-chat b{color:var(--blue);font-size:.88rem}.ws-map svg{margin:auto;color:var(--teal)}

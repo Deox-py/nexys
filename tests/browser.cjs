@@ -152,6 +152,15 @@ async function exercise(browser, [width, height], language) {
     for (const item of academy) {
       await click("go",item);
       await audit("academy/" + item);
+      if(item==="workshift"){
+        assert.equal(await ui("ws-pick").count(),0);
+        for(const j of ["0","1"]){await click("ws-see",j);await click("ws-pin",j)}
+        await audit("shift-evidence");
+        await click("ws-check"); await click("ws-pick","0");
+        await click("ws-status","1");assert.equal(await ui("ws-next").count(),0);
+        await click("ws-status","0");await click("ws-next");
+        await audit("shift-next");
+      }
       await nav("academy");
     }
     await nav("labs");
