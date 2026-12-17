@@ -1,0 +1,2 @@
+# Diseño Violet
+Referencia: ../design/violet-learning-kit/README.md y demo.html. Tema oscuro neutro, jerarquía clara, superficies discretas, espaciado 4/8/12/16/24/32, radios 8/12/16. Verde éxito, ámbar atención, rojo error, azul información; acompañar con texto. Controles táctiles 44px, teclado y foco visible. Escritorio y Android. Sin WebView adicional ni reescritura por estética. El HTML es una referencia, no arquitectura.
