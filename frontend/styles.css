@@ -171,7 +171,7 @@ summary{cursor:pointer;font-weight:600;padding:15px 0}
 :root[data-theme="midnight"]{--bg:#07111f;--side:#0a1626;--card:#102139;--line:#1d3552;--text:#edf7ff;--muted:#a7bdd1;--violet:#80aaff;--blue:#68c2ff;--teal:#55dbc2;--warn:#f7c86f;--hero1:#102139;--hero2:#0b1a2d;--hero3:#0c2438}
 :root[data-theme="ocean"]{--bg:#071416;--side:#0a1d20;--card:#10272a;--line:#1c4649;--text:#effffc;--muted:#abd0ce;--violet:#8fe6dc;--blue:#79bfff;--teal:#5de6c4;--warn:#f2c46e;--hero1:#12383b;--hero2:#10272a;--hero3:#0b202d}
 :root[data-theme="amber"]{--bg:#11100d;--side:#17150f;--card:#211e17;--line:#3d3727;--text:#fbf7ed;--muted:#bdb5a2;--violet:#ffc857;--blue:#78aef7;--teal:#75d8bd;--warn:#ff9f43;--primary-text:#17150f;--hero1:#3a311d;--hero2:#211e17;--hero3:#17251f}
-:root[data-theme="light"]{color-scheme:light;--primary-text:#ffffff;--bg:#f3f1f8;--side:#ebe8f4;--card:#ffffff;--line:#d8d2e5;--text:#201a32;--muted:#69627a;--violet:#6d4ad2;--blue:#356fd1;--teal:#087f75;--warn:#9a5a12;--hero1:#dfd4f7;--hero2:#eeeafd;--hero3:#dceafa}
+:root[data-theme="light"]{color-scheme:light;--primary-text:#ffffff;--bg:#f3f1f8;--side:#ebe8f4;--card:#ffffff;--line:#d8d2e5;--text:#201a32;--muted:#69627a;--violet:#6d4ad2;--blue:#2b5cab;--teal:#06685e;--warn:#8a4f0e;--hero1:#dfd4f7;--hero2:#eeeafd;--hero3:#dceafa}
 .theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
 .theme-option{display:grid;grid-template-columns:82px 1fr;align-items:center;text-align:left;gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:88px}
 .theme-option:hover,.theme-option.active{border-color:var(--violet);background:var(--soft,#25243a)}
@@ -202,7 +202,7 @@ summary{cursor:pointer;font-weight:600;padding:15px 0}
 :root[data-theme="light"] .navlink:hover,:root[data-theme="light"] .row:hover:not(div),:root[data-theme="light"] .lang button:hover,:root[data-theme="light"] .soft:hover,:root[data-theme="light"] .choice:hover{background:#ece8f4;color:var(--text)}
 :root[data-theme="light"] input,:root[data-theme="light"] textarea,:root[data-theme="light"] .lang,:root[data-theme="light"] .terminal{background:#f8f7fb;border-color:#cbc4d8;color:#302a40}
 :root[data-theme="light"] .hero{background:linear-gradient(120deg,#dfd4f7,#eeeafd 75%,#dceafa);border-color:#cbc1df}
-:root[data-theme="light"] .hero p,:root[data-theme="light"] p,:root[data-theme="light"] blockquote{color:#625c72}
+:root[data-theme="light"] .hero p,:root[data-theme="light"] p,:root[data-theme="light"] blockquote{color:#514b63}
 :root[data-theme="light"] .xp,:root[data-theme="light"] .milestone,:root[data-theme="light"] .callout,:root[data-theme="light"] .tile,:root[data-theme="light"] .avatar{background:#e8e1f6;color:#51368f}
 :root[data-theme="light"] .tile.blue{background:#ddeafa;color:#315e9a}
 :root[data-theme="light"] .tile.teal{background:#d8efea;color:#17685f}
@@ -318,3 +318,60 @@ summary{cursor:pointer;font-weight:600;padding:15px 0}
 .network-card .bit-net{color:#c4b5fd;font-weight:700}
 .network-card .bit-host{opacity:.65}
 .network-card input[type=range]{width:100%;min-height:44px}
+
+/* V15.6 · Design, accessibility and canonical navigation.
+   One filled .primary action per view; .soft is secondary, .link tertiary.
+   States always pair colour with text, an icon or a shape (bar/outline). */
+.primary{min-height:48px;font-weight:700;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--primary-text) 35%,transparent)}
+.soft.selected{border-color:var(--violet);box-shadow:inset 3px 0 0 var(--violet);font-weight:700}
+.link{min-height:44px;padding-block:8px}
+.lang button{min-height:44px}
+button,summary,input,textarea,select{min-height:44px}
+input[type=range]{min-height:44px;width:100%}
+input[type=radio],input[type=checkbox]{min-width:20px;min-height:20px;width:20px;height:20px;flex:none}
+label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;cursor:pointer}
+label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;padding-block:6px}
+.walk label{display:flex}
+summary{padding-block:10px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#main:focus,#result:focus{outline:none}
+.navlink{min-height:44px;padding:10px 14px}
+.brand{margin-bottom:20px}
+.nav-secondary{margin-top:18px}
+.nav-group-label{color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:0 14px 4px}
+.navlink.active{font-weight:700;box-shadow:inset 3px 0 0 var(--violet)}
+.choice:has(input:checked)::after,.walk label:has(:checked)::after{content:"✓";margin-left:auto;font-weight:700;color:var(--teal)}
+.specimen [aria-pressed="true"]::after{content:"✓";margin-left:auto;font-weight:700}
+.theme-option.active{box-shadow:inset 3px 0 0 var(--violet),0 0 0 2px var(--line)}
+.callout{border-left:4px solid var(--violet)}
+.callout.success{border-left-color:var(--teal)}
+.callout.warn,.warning-note{border-left:4px solid var(--warn)}
+.callout.warn::before,.warning-note::before{content:"⚠ ";font-weight:700}
+.success{border-left:4px solid var(--teal)}
+#toast{color:#eafffa}
+#notice{color:#fff3e0}
+:root[data-theme="light"] .eyebrow{color:#5b439e}
+:root[data-theme="light"] .hero p,:root[data-theme="light"] p,:root[data-theme="light"] blockquote{color:#514b63}
+:root[data-theme="light"] .link:hover{color:#4d367e}
+:root[data-theme="light"] input::placeholder,:root[data-theme="light"] textarea::placeholder{color:#6a6478;opacity:1}
+:root[data-theme="light"] .row>svg{color:var(--muted)}
+:root[data-theme="light"] .network-card .bit-net{color:#5b439e}
+.network-card .bit-host{opacity:.8}
+#main :is(input,textarea,select,button,summary){scroll-margin-top:16px}
+@media(max-width:920px){
+  /* Bottom bar + mobile keyboard must never cover the focused field or
+     the last action: reserve bar height + safe area everywhere. */
+  html{scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+  #main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+  #main :is(input,textarea,select,button,summary,[tabindex]){scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  input,textarea,select{font-size:16px}
+  nav.mobile .navlink{box-shadow:none}
+  nav.mobile .navlink.active{box-shadow:inset 0 3px 0 var(--violet)}
+  nav.mobile .navlink span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.7rem;letter-spacing:-.02em}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  button:active:not(:disabled){transform:none}
+}

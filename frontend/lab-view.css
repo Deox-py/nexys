@@ -169,3 +169,10 @@
 :root[data-theme=light] .lv{--lv-edge:var(--line);background:var(--bg);color:var(--text)}
 :root[data-theme=light] .lv :is(.lv-head,.lv-queue b,.lv-processes thead,.lv-processes button:hover,.lv-bar){background:var(--side)}
 :root[data-theme=light] .lv .lv-processes th[aria-sort=descending]{background:#e7def8;color:#4d367e}
+
+/* V15.6 · Simulator states pair colour with an icon; targets stay ≥44px. */
+.lv-status.lv-ok::before{content:"✓ ";font-weight:700}
+.lv-status.lv-alert::before,.lv-note.lv-alert::before{content:"⚠ ";font-weight:700}
+.lv-processes button{min-height:44px}
+.lv button:focus-visible,.lv summary:focus-visible,.lv [tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){.lv *, .lv *::before,.lv *::after{transition:none!important;animation:none!important}}

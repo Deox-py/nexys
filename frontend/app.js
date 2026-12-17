@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ES/PT/EN: pair data may be [es,pt] or [es,pt,en]; EN falls back to ES
    for legacy pairs, and tr() accepts a third English string or dictionary. */
-const EN_UI={"Inicio":"Home","Mi ruta":"My path","Laboratorios":"Labs","Repaso":"Review","Biblioteca":"Library","Carrera":"Career","Ajustes":"Settings","Más":"More","Academia completa":"Full academy","Sesiones guiadas":"Guided sessions","Módulos 9–11":"Modules 9–11","Examen final":"Final exam","Auditoría":"Audit","Diagramas vivos":"Live diagrams","Comparativas":"Comparisons","¿Listo para trabajar?":"Ready to work?","Plan de postulación":"Application plan","Entrevista PT":"PT interview","Perfil e idioma":"Profile and language","Nombre":"Name","Guardar":"Save","Tema":"Theme","Copias de progreso":"Progress backups","Exportar JSON":"Export JSON","Mostrar copia":"Show backup","Importar copia":"Import backup","Abrir archivo":"Open file","Historial conservado":"Preserved history","Nivel":"Level","Ver todos":"See all","Ver mapa":"See map","Ruta de aprendizaje":"Learning path","Dominio general":"Overall mastery","de la ruta":"of the path","Siguiente paso":"Next step","Continuar":"Continue","Abrir lección":"Open lesson","Ir a carrera":"Go to career","Repaso espaciado":"Spaced review","Sin repasos pendientes":"No reviews due","Evaluación":"Assessment","temas":"topics","Verificado":"Verified","En práctica":"In practice","Simulación":"Simulation","Fichas":"Cards","Procedimientos":"Procedures","Glosario":"Glossary","Buscar":"Search","Término":"Term","Prueba de redes":"Networking test","Cómo funciona":"How it works","Práctica":"Practice","Abrir laboratorio":"Open lab","Para practicar ahora":"Practice now","Programados":"Scheduled","Rendimiento":"Performance","respuestas correctas":"correct answers","Recomendaciones por errores":"Recommendations by errors","Todavía no hay errores registrados.":"No errors recorded yet.","Redes":"Networking","Entornos simulados por tipo. Usa solo datos ficticios.":"Simulated environments by type. Use fictional data only.","Redes y monitoreo":"Networking and monitoring","Windows y Active Directory":"Windows and Active Directory","Objetivo":"Goal","Enviar":"Send","Reiniciar caso":"Reset case","Otra variante":"Another variant","Resultado":"Result","Repetir":"Repeat","Cliente":"Customer","Cierre":"Close","Nueva variante":"New variant","Veredicto":"Verdict","Sin pistas":"No hints","Repetir examen":"Retake exam","Handover listo para entregar":"Handover ready to deliver"};
+const EN_UI={"Inicio":"Home","Ruta":"Path","Mi ruta":"My path","Labs":"Labs","Laboratorios":"Labs","Estadísticas":"Statistics","Más prácticas":"More practice","Repaso":"Review","Biblioteca":"Library","Carrera":"Career","Ajustes":"Settings","Más":"More","Academia completa":"Full academy","Sesiones guiadas":"Guided sessions","Módulos 9–11":"Modules 9–11","Examen final":"Final exam","Auditoría":"Audit","Diagramas vivos":"Live diagrams","Comparativas":"Comparisons","¿Listo para trabajar?":"Ready to work?","Plan de postulación":"Application plan","Entrevista PT":"PT interview","Perfil e idioma":"Profile and language","Nombre":"Name","Guardar":"Save","Tema":"Theme","Copias de progreso":"Progress backups","Exportar JSON":"Export JSON","Mostrar copia":"Show backup","Importar copia":"Import backup","Abrir archivo":"Open file","Historial conservado":"Preserved history","Nivel":"Level","Ver todos":"See all","Ver mapa":"See map","Ruta de aprendizaje":"Learning path","Dominio general":"Overall mastery","de la ruta":"of the path","Siguiente paso":"Next step","Continuar":"Continue","Abrir lección":"Open lesson","Ir a carrera":"Go to career","Repaso espaciado":"Spaced review","Sin repasos pendientes":"No reviews due","Evaluación":"Assessment","temas":"topics","Verificado":"Verified","En práctica":"In practice","Simulación":"Simulation","Fichas":"Cards","Procedimientos":"Procedures","Glosario":"Glossary","Buscar":"Search","Término":"Term","Prueba de redes":"Networking test","Cómo funciona":"How it works","Práctica":"Practice","Abrir laboratorio":"Open lab","Para practicar ahora":"Practice now","Programados":"Scheduled","Rendimiento":"Performance","respuestas correctas":"correct answers","Recomendaciones por errores":"Recommendations by errors","Todavía no hay errores registrados.":"No errors recorded yet.","Redes":"Networking","Entornos simulados por tipo. Usa solo datos ficticios.":"Simulated environments by type. Use fictional data only.","Redes y monitoreo":"Networking and monitoring","Windows y Active Directory":"Windows and Active Directory","Objetivo":"Goal","Enviar":"Send","Reiniciar caso":"Reset case","Otra variante":"Another variant","Resultado":"Result","Repetir":"Repeat","Cliente":"Customer","Cierre":"Close","Nueva variante":"New variant","Veredicto":"Verdict","Sin pistas":"No hints","Repetir examen":"Retake exam","Handover listo para entregar":"Handover ready to deliver"};
 const tr=(es,pt,en)=>s.lang==="pt"?pt:s.lang==="en"?(en??EN_UI[es]??es):es;
 const lang=()=>s.lang==="pt"?1:s.lang==="en"?2:0;
 const contentLang=()=>lang();
@@ -18,10 +18,22 @@ const lesson=id=>lessons.find(l=>l.id===id);
 const moduleOf=l=>Course.find(m=>m.lessons.includes(l));
 const num=i=>String(i+1).padStart(2,"0");
 const links=()=>({
-  home:tr("Inicio","Início"),route:tr("Mi ruta","Minha trilha"),labs:tr("Laboratorios","Laboratórios"),
-  review:tr("Repaso","Revisão"),learn:tr("Biblioteca","Biblioteca"),career:tr("Carrera","Carreira"),
-  settings:tr("Ajustes","Ajustes"),menu:tr("Más","Mais"),academy:tr("Academia completa","Academia completa"),workshift:"WorkShift",customer:"Customer LAB",noclive:"NOC Live",guided:tr("Sesiones guiadas","Sessões guiadas"),deep911:tr("Módulos 9–11","Módulos 9–11"),finalexam:tr("Examen final","Exame final"),audit:tr("Auditoría","Auditoria"),diagrams:tr("Diagramas vivos","Diagramas vivos"),compare:tr("Comparativas","Comparativos"),ready:tr("¿Listo para trabajar?","Pronto para trabalhar?"),applyplan:tr("Plan de postulación","Plano de candidatura"),interviewpt:tr("Entrevista PT","Entrevista PT")
+  home:tr("Inicio","Início","Home"),route:tr("Ruta","Trilha","Path"),learn:tr("Biblioteca","Biblioteca","Library"),
+  labs:"Labs",workshift:"WorkShift",review:tr("Repaso","Revisão","Review"),career:tr("Carrera","Carreira","Career"),
+  stats:tr("Estadísticas","Estatísticas","Statistics"),settings:tr("Ajustes","Ajustes","Settings"),
+  menu:tr("Más","Mais","More"),academy:tr("Academia completa","Academia completa","Full academy"),
+  customer:"Customer LAB",noclive:"NOC Live",guided:tr("Sesiones guiadas","Sessões guiadas","Guided sessions"),
+  deep911:tr("Módulos 9–11","Módulos 9–11","Modules 9–11"),finalexam:tr("Examen final","Exame final","Final exam"),
+  audit:tr("Auditoría","Auditoria","Audit"),diagrams:tr("Diagramas vivos","Diagramas vivos","Live diagrams"),
+  compare:tr("Comparativas","Comparativos","Comparisons"),ready:tr("¿Listo para trabajar?","Pronto para trabalhar?","Ready to work?"),
+  applyplan:tr("Plan de postulación","Plano de candidatura","Application plan"),interviewpt:tr("Entrevista PT","Entrevista PT","PT interview"),
+  automation:tr("Automatización","Automação","Automation")
 });
+/* V15.6 · Canonical navigation. Legacy destinations stay reachable from the
+   secondary group (desktop), the Más menu (mobile) and the Labs/Academy hubs. */
+const CANONICAL_NAV=["home","route","learn","labs","workshift","review","career","stats","settings"];
+const LEGACY_NAV=["academy","customer","noclive","guided","diagrams","compare","deep911","finalexam","ready","applyplan","interviewpt","automation","audit"];
+const NAV_ICON={home:"home",route:"route",learn:"learn",labs:"labs",workshift:"desk",review:"review",career:"career",stats:"ops",settings:"settings",menu:"menu",academy:"learn",customer:"desk",noclive:"ops",guided:"learn",diagrams:"route",compare:"net",deep911:"corp",finalexam:"soc",ready:"check",applyplan:"career",interviewpt:"desk",automation:"auto",audit:"ops"};
 const native=window.__TAURI__?.core?.invoke;
 const themes={
   graphite:{name:"Graphite Lavender",label:"Graphite Lavanda",en:"Graphite Lavender"},
@@ -61,16 +73,21 @@ function save(){
 }
 let hubView="";
 function sidebar(){
-  const names=links(),current=hubView?"labs":({workshop:"route",lesson:"route",module:"route",lab:"labs",exam:"career",interview:"career",card:"learn",networkQuiz:"learn",workshift:"academy",customer:"academy",noclive:"academy",guided:"academy",deep911:"academy",finalexam:"academy",audit:"academy",diagrams:"academy",compare:"academy",ready:"academy",applyplan:"academy",interviewpt:"academy"})[page]||page;
-  const nav=(id,mobile=false)=>button(icon(id)+`<span>${mobile&&id==="labs"?"Labs":names[id]}</span>`,"go",id,"navlink"+(current===id?" active":""));
+  const names=links(),current=({workshop:"route",lesson:"route",module:"route",lab:"labs",exam:"career",interview:"career",card:"learn",networkQuiz:"learn",guided:"labs",diagrams:"labs",compare:"labs",deep911:"labs",automation:"labs",finalexam:"career",ready:"career",applyplan:"career",interviewpt:"career",audit:"stats",menu:"menu"})[page]||page;
+  const mobileIds=["home","route","labs","workshift","menu"];
+  const nav=(id,mobile=false)=>{
+    const active=current===id||(mobile&&id==="menu"&&!mobileIds.includes(current));
+    return `<button type="button" class="navlink${active?" active":""}" data-a="go" data-v="${id}"${current===id?' aria-current="page"':""}>${icon(NAV_ICON[id]||id)}<span>${names[id]}</span></button>`;
+  };
   $("#sidebar").innerHTML=`<div class="brand">${brand}NExys</div>
-    <nav aria-label="${tr("Principal","Principal")}">${["home","route","labs","review","learn","academy","career"].map(id=>nav(id)).join("")}</nav>
+    <nav aria-label="${tr("Principal","Principal","Main")}">${CANONICAL_NAV.map(id=>nav(id)).join("")}</nav>
+    <nav class="nav-secondary" aria-label="${tr("Más prácticas","Mais práticas","More practice")}">
+      <div class="nav-group-label" aria-hidden="true">${tr("Más prácticas","Mais práticas","More practice")}</div>
+      ${["academy","customer","noclive"].map(id=>nav(id)).join("")}</nav>
     <div class="foot"><div class="profile"><div class="flex"><span class="avatar">${esc(s.name.slice(0,1).toUpperCase())}</span>
-      <div><b>${esc(s.name)}</b><small>${tr("Nivel","Nível")} ${Progress.level(s.xp)}</small></div></div>
-      ${bar(s.xp%100)}<small>${s.xp%100} / 100 XP</small></div>
-      ${nav("settings")}</div>
-    <nav class="mobile" aria-label="${tr("Principal","Principal")}">${["home","route","labs","review","menu"].map(x=>nav(x,true)).join("")}</nav>`;
-  document.querySelectorAll(".navlink.active").forEach(b=>b.setAttribute("aria-current","page"));
+      <div><b>${esc(s.name)}</b><small>${tr("Nivel","Nível","Level")} ${Progress.level(s.xp)}</small></div></div>
+      ${bar(s.xp%100)}<small>${s.xp%100} / 100 XP</small></div></div>
+    <nav class="mobile" aria-label="${tr("Principal","Principal","Main")}">${mobileIds.map(x=>nav(x,true)).join("")}</nav>`;
 }
 function suggested(){
   const group=Progress.unlocked(s)?lessons:Course.slice(0,5).flatMap(m=>m.lessons);
@@ -105,14 +122,14 @@ function home(){
       ${button((Progress.unlocked(s)?tr("Preparación profesional","Preparação profissional"):tr("Evaluación al 50%","Avaliação aos 50%"))+icon("right",15),"go","career","link")}</section>
     <section class="card list"><div class="between"><h2>${tr("Ruta de aprendizaje","Trilha de aprendizado")}</h2>${button(tr("Ver mapa","Ver mapa"),"go","route","link")}</div>
       ${Course.slice(selected,selected+3).map((m,i)=>routeRow(m,selected+i)).join("")}</section>
-    <section class="card list"><div class="between"><h2>${tr("Laboratorios","Laboratórios")}</h2>${button(tr("Ver todos","Ver todos"),"go","labs","link")}</div>${labIds.map(labRow).join("")}</section>
+    <section class="card list"><div class="between"><h2>${links().labs}</h2>${button(tr("Ver todos","Ver todos"),"go","labs","link")}</div>${labIds.map(labRow).join("")}</section>
     </div>
     ${button(tile("review","teal")+`<span class="grow"><b>${tr("Repaso espaciado","Revisão espaçada")}</b><small>${due?due+tr(" temas para practicar"," temas para praticar"):tr("Sin repasos pendientes","Nenhuma revisão pendente")}</small></span>`+icon("right"),"go","review","card row reminder")}`;
 }
 function route(){
-  const n=Progress.percent(s);
-  return title(links().route,tr("Dominio demostrado","Domínio demonstrado")+" · "+n+"%")+
-    `<section class="card list">${bar(n)}<p>${tr("Cada tema exige acertar su evaluación y verificar el laboratorio asociado. Los temas que comparten laboratorio usan la misma evidencia.","Cada tema exige acertar a avaliação e verificar o laboratório associado. Temas com o mesmo laboratório compartilham a evidência.")}</p>
+  const n=Progress.percent(s),next=suggested();
+  return title(links().route,tr("Dominio demostrado","Domínio demonstrado","Demonstrated mastery")+" · "+n+"%")+
+    `<section class="card list">${bar(n)}<div class="actions">${button((next?tr("Continuar","Continuar","Continue"):tr("Ir a carrera","Ver carreira","Go to career"))+icon("next",17),next?"lesson":"go",next?.id||"career")}</div><p>${tr("Cada tema exige acertar su evaluación y verificar el laboratorio asociado. Los temas que comparten laboratorio usan la misma evidencia.","Cada tema exige acertar a avaliação e verificar o laboratório associado. Temas com o mesmo laboratório compartilham a evidência.")}</p>
     ${Course.map((m,i)=> (i===5?button(tile("career","teal")+`<b>50% · ${tr("Evaluación de empleabilidad","Avaliação de empregabilidade")}</b>`+icon(Progress.unlocked(s)?"check":"right"),"go","career","row milestone"):"")+routeRow(m,i)).join("")}</section>`;
 }
 function moduleView(){
@@ -122,7 +139,28 @@ function moduleView(){
       <small>${Progress.learned(s,l)?"✓ ":""}${tr("Evaluación","Avaliação")} · ${Progress.practiced(s,l)?"✓ ":""}Lab</small></span>${icon(Progress.passed(s,l)?"check":"right")}`,"lesson",l.id,"row")).join("")}</section>`;
 }
 function menu(){
-  return title(links().menu)+`<div class="card list">${["learn","academy","career","settings"].map(k=>button(tile(k)+links()[k],"go",k,"row")).join("")}</div>`;
+  const row=k=>button(tile(NAV_ICON[k]||k)+`<span class="grow"><b>${links()[k]}</b></span>`+icon("right",17),"go",k,"row");
+  return title(links().menu,tr("Todas las secciones","Todas as seções","All sections"))+
+   `<section class="card list"><h2>${tr("Principal","Principal","Main")}</h2>${CANONICAL_NAV.map(row).join("")}</section>
+    <section class="card list"><h2>${tr("Más prácticas","Mais práticas","More practice")}</h2>${LEGACY_NAV.map(row).join("")}</section>`;
+}
+function statsView(){
+  const due=Progress.due(s).length,labsDone=Object.keys(s.portfolio||{}).length;
+  const academyDone=Object.keys(s.parity?.done||{}).length;
+  const accuracy=s.attempts?Math.round(100*s.correct/s.attempts)+"%":"–";
+  const cell=(label,value)=>`<div><span>${label}</span><b>${value}</b></div>`;
+  return title(links().stats,tr("Evidencia de tu progreso, sin maquillaje","Evidência do seu progresso, sem maquiagem","Evidence of your progress, no makeup"))+
+   `<section class="card"><h2>${tr("Dominio general","Domínio geral","Overall mastery")} · ${Progress.percent(s)}%</h2>${bar(Progress.percent(s))}
+    <div class="summary-grid">
+     ${cell(tr("Nivel","Nível","Level"),Progress.level(s.xp)+" · "+s.xp+" XP")}
+     ${cell(tr("Respuestas correctas","Respostas corretas","Correct answers"),s.correct+"/"+s.attempts+" · "+accuracy)}
+     ${cell(tr("Repasos pendientes","Revisões pendentes","Reviews due"),due)}
+     ${cell(tr("Labs verificados","Labs verificados","Verified labs"),labsDone+"/"+Labs.ids.length)}
+     ${cell(tr("Academia completa","Academia completa","Full academy"),academyDone+"/"+LEGACY_NAV.length)}
+     ${cell(tr("Tiempo de estudio","Tempo de estudo","Study time"),s.studyMinutes+" min")}
+    </div>
+    <div class="actions">${due?button(icon("review")+tr("Repasar ahora","Revisar agora","Review now"),"go","review"):button(icon("route")+tr("Continuar la ruta","Continuar a trilha","Continue the path"),"go","route")}
+    ${button(tr("Auditoría y cobertura","Auditoria e cobertura","Audit and coverage"),"go","audit","soft")}</div></section>`;
 }
 const back=(key,t=links()[key],v=key,a="go")=>button(icon("back",16)+esc(t),a,v,"link back");
 function workshopView(){
@@ -133,7 +171,7 @@ function workshopView(){
     "<nexys-network></nexys-network>"+button(label,"lesson",param,"soft");
 }
 const views={workshop:workshopView,home,route,module:moduleView,menu,lesson:lessonView,labs:labIndex,lab:labView,review:reviewView,learn:library,card:cardView,
-  networkQuiz:networkQuiz,career:careerView,exam:examView,interview:interviewView,settings:settingsView,academy:parityHome,workshift:workshiftView,customer:customerView,noclive:nocliveView,guided:guidedView,deep911:deep911View,finalexam:finalexamView,audit:auditView,diagrams:diagramsView,compare:compareView,ready:readyView,applyplan:applyPlanView,interviewpt:interviewPtView,automation:automationView};
+  networkQuiz:networkQuiz,career:careerView,exam:examView,interview:interviewView,stats:statsView,settings:settingsView,academy:parityHome,workshift:workshiftView,customer:customerView,noclive:nocliveView,guided:guidedView,deep911:deep911View,finalexam:finalexamView,audit:auditView,diagrams:diagramsView,compare:compareView,ready:readyView,applyplan:applyPlanView,interviewpt:interviewPtView,automation:automationView};
 function render(top=true) {
   applyTheme();
   document.documentElement.lang=tr("es","pt-BR","en");
@@ -159,7 +197,7 @@ function settingsView(){
    `<section class="card"><h2>${tr("Perfil e idioma","Perfil e idioma")}</h2><form id="profile" class="actions">
     <label>${tr("Nombre","Nome")} <input required maxlength="30" name="name" value="${esc(s.name)}"></label>
     <button class="soft">${tr("Guardar","Salvar")}</button></form>
-    <div class="actions">${button("Español","language","es",s.lang==="es"?"primary":"soft")}${button("Português (BR)","language","pt",s.lang==="pt"?"primary":"soft")}${button("English","language","en",s.lang==="en"?"primary":"soft")}</div>
+    <div class="actions">${[["es","Español"],["pt","Português (BR)"],["en","English"]].map(([id,name])=>button((s.lang===id?"✓ ":"")+name,"language",id,"soft"+(s.lang===id?" selected":""))).join("")}</div>
     </section><section class="card"><h2>${tr("Tema visual","Tema visual","Appearance")}</h2>
     <p>${tr("Selecciona una paleta para escritorio y móvil.","Selecione uma paleta para desktop e celular.")}</p>
     <div class="theme-grid">${Object.keys(themes).map(id=>{

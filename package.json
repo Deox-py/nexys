@@ -1,1 +1,19 @@
-{"description": "NExys - plataforma interactiva de aprendizaje tecnologico (Rust/Tauri)", "devDependencies": {"@tauri-apps/cli": "^2"}, "name": "nexys", "private": true, "scripts": {"test": "node tests/course.cjs && node tests/labs.cjs && node tests/n1.cjs && node tests/competencies.cjs && node tests/p05-p06-v15.cjs && node tests/i18n.cjs && node tests/parity.cjs && node tests/v151-lesson.cjs && node tests/v152-cards.cjs && node tests/v153-diagrams.cjs && node tests/smoke.cjs && node recovery/muse/etapa1/tests/test_etapa1_2.js && node tests/workshop.cjs", "test:browser": "node tests/browser.cjs && node tests/exam-browser.cjs", "android:debug": "tauri android build --apk --debug", "android:build": "tauri android build --apk", "android:init": "tauri android init", "build": "tauri build", "dev": "tauri dev", "tauri": "tauri"}, "version": "0.2.5"}
+{
+  "description": "NExys - plataforma interactiva de aprendizaje tecnologico (Rust/Tauri)",
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  },
+  "name": "nexys",
+  "private": true,
+  "scripts": {
+    "test": "node tests/course.cjs && node tests/labs.cjs && node tests/n1.cjs && node tests/competencies.cjs && node tests/p05-p06-v15.cjs && node tests/i18n.cjs && node tests/parity.cjs && node tests/v151-lesson.cjs && node tests/v152-cards.cjs && node tests/v153-diagrams.cjs && node tests/v154-content.cjs && node tests/v156-design.cjs && node tests/smoke.cjs && node recovery/muse/etapa1/tests/test_etapa1_2.js && node tests/workshop.cjs",
+    "test:browser": "node tests/browser.cjs && node tests/exam-browser.cjs",
+    "android:debug": "tauri android build --apk --debug",
+    "android:build": "tauri android build --apk",
+    "android:init": "tauri android init",
+    "build": "tauri build",
+    "dev": "tauri dev",
+    "tauri": "tauri"
+  },
+  "version": "0.2.5"
+}

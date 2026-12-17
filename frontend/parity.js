@@ -107,19 +107,24 @@ const customerNotes=[
  ["Pedro","Phishing","Mensagem externa · anexo não aberto","Não abri o arquivo. Encaminhei pelo canal de denúncia."],
  ["Marina","Plantão","Filial parada · 1 conta bloqueada · 1 impressora","Redes recebeu o P1. Os outros chamados continuam na fila."]
 ];
+/* V15.5 · NOC: [evidencia, explicación [es,pt,en], frase PT [es,pt,en]];
+   la evidencia es salida/registro y no se traduce. */
 const incidentTrail={
  wan:[
- ["WAN1 · 40% loss · 24 hosts ↓","Una alarma por equipo puede tener una única causa compartida. Compara el enlace y los cambios recientes antes de intervenir."],
- ["WAN1 · ISP #722 · degraded","El proveedor necesita horas, alcance y pérdida medida. Avisa cuándo darás novedades sin inventar una reparación."],
- ["WAN1 · 0% loss · 24 hosts ↑","Una muestra sana puede ser transitoria. Comprueba estabilidad y valida una operación con la sucursal."]],
+  ["WAN1 · 40% loss · 24 hosts ↓",["Una alarma por equipo puede tener una única causa compartida. Compara el enlace y los cambios recientes antes de intervenir.", "Um alarme por equipamento pode ter uma única causa compartilhada. Compare o enlace e as mudanças recentes antes de intervir.", "One alarm per device can share a single cause. Compare the link and recent changes before intervening."],["Parece una causa compartida en el enlace; voy a correlacionar alcance y cambios recientes.", "Parece uma causa compartilhada no enlace; vou correlacionar alcance e mudanças recentes.", "It looks like a shared cause on the link; I will correlate scope and recent changes."]],
+  ["WAN1 · ISP #722 · degraded",["El proveedor necesita horas, alcance y pérdida medida. Avisa cuándo darás novedades sin inventar una reparación.", "A operadora precisa de horários, alcance e perda medida. Avise quando dará retorno sem inventar um reparo.", "The carrier needs times, scope and measured loss. Say when you will update, without inventing a repair."],["Abrí el caso con la operadora con horarios, alcance y pérdida medida; actualizo en el horario combinado.", "Abri o caso com a operadora com horários, alcance e perda medida; retorno no horário combinado.", "I opened the carrier case with times, scope and measured loss; I will update at the agreed time."]],
+  ["WAN1 · 0% loss · 24 hosts ↑",["Una muestra sana puede ser transitoria. Comprueba estabilidad y valida una operación con la sucursal.", "Uma amostra saudável pode ser transitória. Verifique a estabilidade e valide uma operação com a filial.", "One healthy sample can be transient. Check stability and validate an operation with the branch."],["El enlace volvió, pero voy a validar estabilidad y una operación con la sucursal antes de cerrar.", "O enlace voltou, mas vou validar a estabilidade e uma operação com a filial antes de fechar.", "The link is back, but I will validate stability and an operation with the branch before closing."]]
+ ],
  dns:[
- ["Gateway ✓ · DNS interno ?","Una IP accesible no demuestra que el resolvedor responda. Separa conectividad de resolución."],
- ["DNS interno · timeout · DNS externo ✓","La comparación acota el fallo al servicio interno o su ruta. No justifica cambiar el DNS de toda la sede."],
- ["DNS interno · A 192.0.2.10","La respuesta DNS solo verifica la traducción. Prueba el portal por nombre desde el puesto afectado."]],
+  ["Gateway ✓ · DNS interno ?",["Una IP accesible no demuestra que el resolvedor responda. Separa conectividad de resolución.", "Um IP acessível não prova que o resolvedor responde. Separe conectividade de resolução.", "A reachable IP does not prove the resolver answers. Separate connectivity from resolution."],["La conectividad responde; ahora voy a probar la resolución de nombres por separado.", "A conectividade responde; agora vou testar a resolução de nomes separadamente.", "Connectivity replies; now I will test name resolution separately."]],
+  ["DNS interno · timeout · DNS externo ✓",["La comparación acota el fallo al servicio interno o su ruta. No justifica cambiar el DNS de toda la sede.", "A comparação limita a falha ao serviço interno ou à rota até ele. Não justifica trocar o DNS de toda a filial.", "The comparison narrows the fault to the internal service or its route. It does not justify changing DNS for the whole site."],["El DNS externo responde y el interno no; voy a escalar el servicio interno sin cambiar toda la sede.", "O DNS externo responde e o interno não; vou escalonar o serviço interno sem trocar toda a filial.", "External DNS replies and internal does not; I will escalate the internal service without changing the whole site."]],
+  ["DNS interno · A 192.0.2.10",["La respuesta DNS solo verifica la traducción. Prueba el portal por nombre desde el puesto afectado.", "A resposta DNS só verifica a tradução. Teste o portal pelo nome a partir do posto afetado.", "The DNS answer only verifies translation. Test the portal by name from the affected workstation."],["El nombre ya resuelve; voy a confirmar el acceso al portal con el usuario.", "O nome já resolve; vou confirmar o acesso ao portal com o usuário.", "The name resolves now; I will confirm portal access with the user."]]
+ ],
  power:[
- ["SW1 ↓ · RTR ↓ · UPS ?","Las caídas simultáneas hacen sospechar una dependencia compartida. Confirma alimentación y enlace con la sede."],
- ["UPS · 0% · rack OFF","La intervención eléctrica corresponde a personal autorizado. Registra el alcance y coordina el seguimiento."],
- ["UPS OK · rack ON","La energía restablecida no garantiza acceso. Verifica red, servicios y operación del usuario en ese orden."]]
+  ["SW1 ↓ · RTR ↓ · UPS ?",["Las caídas simultáneas hacen sospechar una dependencia compartida. Confirma alimentación y enlace con la sede.", "Quedas simultâneas fazem suspeitar de uma dependência compartilhada. Confirme alimentação e enlace com a filial.", "Simultaneous drops suggest a shared dependency. Confirm power and link with the site."],["Las caídas fueron simultáneas; voy a confirmar energía y enlace con la sucursal.", "As quedas foram simultâneas; vou confirmar energia e enlace com a filial.", "The drops were simultaneous; I will confirm power and link with the branch."]],
+  ["UPS · 0% · rack OFF",["La intervención eléctrica corresponde a personal autorizado. Registra el alcance y coordina el seguimiento.", "A intervenção elétrica cabe a pessoal autorizado. Registre o alcance e coordene o acompanhamento.", "Electrical work belongs to authorized staff. Record the scope and coordinate follow-up."],["El rack está sin energía; escalé a facilities y mantengo el seguimiento del impacto.", "O rack está sem energia; escalonei para facilities e mantenho o acompanhamento do impacto.", "The rack has no power; I escalated to facilities and keep tracking the impact."]],
+  ["UPS OK · rack ON",["La energía restablecida no garantiza acceso. Verifica red, servicios y operación del usuario en ese orden.", "Energia restabelecida não garante acesso. Verifique rede, serviços e operação do usuário nessa ordem.", "Restored power does not guarantee access. Verify network, services and user operation in that order."],["La energía volvió; voy a verificar red, servicios críticos y la operación del usuario.", "A energia voltou; vou verificar rede, serviços críticos e a operação do usuário.", "Power is back; I will verify network, critical services and user operation."]]
+ ]
 };
 
 function wsDesk(w){
@@ -629,12 +634,14 @@ function explainChoice(a,v){
  const item=({"cust-pick":CUST[custStep],"noc-pick":NOCV[nocVar]?.steps[nocStep],"g-pick":GUIDED[gStep],"deep-pick":DEEP[deepStep],"i-pick":INTPT[iStep]})[a];
  if(!item)return false;
  const choice=item.opts[Number(v)],good=item.opts.find(o=>o[3]);
- const reason=a==="noc-pick"&&lang()===0?[incidentTrail[nocVar][nocStep][1]]:a==="cust-pick"?coaching[custStep].split("|"):item.why||item.b||null;
+ const nocTrail=a==="noc-pick"?incidentTrail[nocVar][nocStep]:null;
+ const reason=nocTrail?nocTrail[1]:a==="cust-pick"?coaching[custStep].split("|"):item.why||item.b||null;
+ const nocExtra=nocTrail?'<p><b>'+tr("Frase profesional en portugués","Frase profissional em português","Professional phrase in Portuguese")+'</b><br><i>“'+esc(nocTrail[2][1])+'”</i></p><details><summary>'+tr("Ver traducción","Ver tradução","Show translation")+'</summary><p>'+esc(lang()===1?nocTrail[2][0]:pair(nocTrail[2]))+'</p></details>'+(lang()===0?"":'<details><summary>'+tr("Apoyo en español","Apoio em espanhol","Spanish support")+'</summary><p>'+esc(nocTrail[1][0])+'</p></details>'):"";
 
  const host=$("#main .card .actions");
  host.innerHTML='<div class="review-answer" role="status"><b>'+tr("Tu elección","Sua escolha","Your choice")+' · '+esc(optText(choice))+'</b><p>'+
  (choice[3]?tr("Correcto","Correto","Correct"):tr("Respuesta recomendada","Resposta recomendada","Recommended response")+" · "+esc(optText(good)))+'</p>'+
- (reason?'<p>'+esc(pair(reason))+'</p>':"")+'</div>'+pBtn(tr("Continuar","Continuar","Continue"),"continue-case","","primary");
+ (reason?'<p>'+esc(pair(reason))+'</p>':"")+nocExtra+'</div>'+pBtn(tr("Continuar","Continuar","Continue"),"continue-case","","primary");
  if(a==="cust-pick"&&choice[3]){
    host.querySelector(".review-answer").insertAdjacentHTML("beforeend",'<div class="ws-chat"><b>'+customerNotes[custStep][0]+'</b><p>'+esc(customerNotes[custStep][3])+'</p></div>');
  }
@@ -673,4 +680,4 @@ function parityAction(a,v){
   if(a==="i-pick"){const o=INTPT[iStep].opts[Number(v)];if(o[3])iScore++;if(o[4])iCrit=true;iStep++;if(iStep>=INTPT.length&&!iCrit&&iScore/INTPT.length>=0.8)done("interviewpt",50);else save();return true}
   return false;
 }
-globalThis.ParityData={WS,CUST,NOCV,GUIDED,DIAGRAMS,DEEP,FINAL,FBLOCKS,APPLY,INTPT};
+globalThis.ParityData={WS,CUST,NOCV,GUIDED,DIAGRAMS,DEEP,FINAL,FBLOCKS,APPLY,INTPT,incidentTrail};

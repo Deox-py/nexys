@@ -1,5 +1,11 @@
 # NExys — Changelog
 
+## V15.4–V15.6 — Contenido, idiomas y diseño (2026-12-17)
+- V15.4: 74 preguntas auditadas (correcta más larga 52/74 → 33/74, mediana 1,50× → 1,06×), explicación por elección en 94 preguntas, prácticas barajadas, 4 variantes de transferencia, 10 procedimientos con permiso/impacto/reversión/comprobación, glosario 34 precisado; ping≠disponibilidad de app y escalamiento≠cierre reforzados. Test `tests/v154-content.cjs`.
+- V15.5: 37 razonamientos y 9 explicaciones NOC en PT-BR/EN con frase profesional PT y apoyo ES; cobertura EN con `course.ops.js` 77,4% → 100% (921/921); fuentes en `context/FUENTES-TERMINOLOGIA.md`.
+- V15.6: navegación canónica Inicio/Ruta/Biblioteca/Labs/WorkShift/Repaso/Carrera/Estadísticas/Ajustes conservando legacy, vista Estadísticas, acción principal, estados texto+icono, táctiles 44px, foco visible, movimiento reducido, contraste ≥4,5:1 verificado en 6 temas, barra inferior sin tapar campo activo. Test `tests/v156-design.cjs`.
+- Pendiente: verificación visual en navegador real por Maick/Violet.
+
 ## 2026-12-17 — V15.1/V15.2/V15.3: lecciones, tarjetas y diagramas (Milo)
 - V15.1: estructura de lección en las 37 (objetivo, prerrequisitos, analogía con límites donde hay contenido específico, funcionamiento, ejemplo laboral, error típico, práctica guiada, caso autónomo, comprobación y resumen) y botones No entendí/Más fácil/Otro ejemplo/Muéstrame cómo funciona solo en 8 lecciones con datos propios, ES/PT/EN, sin XP por explorar.
 - V15.2: tarjetas restantes IP privada con rangos límite 172.15–172.32, máscara/prefijo con bloques coloreados y gateway dentro/fuera, MAC/ARP con trama y tabla de vecinos, ping/tracert con pérdidas e ICMP filtrado; predicción, efecto, explicación y enlace a práctica.
