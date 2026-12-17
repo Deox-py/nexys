@@ -29,7 +29,7 @@ for (const m of globalThis.Course) for (const l of m.lessons)
   assert.ok(globalThis.LessonDepth.LESSON_GLOSSARY[l.id]?.length >= 3, l.id + " glossary");
 // Automation lab solvable in EN path
 let s = globalThis.Labs.create("auto", 1);
-for (const cmd of ["cat app.log","grep -c ERROR app.log","bash analyze.sh","cat summary.txt"])
+for (const cmd of ["cat app.log",'grep -c "^10:.*ERROR" app.log',"bash analyze.sh --hour 10","cat summary.txt"])
   s = globalThis.Labs.act(s, "submit", cmd);
 assert.equal(globalThis.Labs.view(s, 2).done, true, "auto lab EN");
 assert.equal(globalThis.Labs.act(globalThis.Labs.create("auto"), "submit", "rm app.log").error, true, "auto destructive fails");

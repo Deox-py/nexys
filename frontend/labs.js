@@ -271,6 +271,7 @@
       return lines.join(" | ") || ["Sin coincidencias.", "Nenhuma correspondência."];
     };
     function command(input) {
+      let guarded = false;
       let cmd = input.toLowerCase().replace(/\s*\|\s*/g, "|");
       if (cmd === "help") return `Get-Service [-Name ${service}] · Get-Service | Where-Object Status -eq Stopped · Start-Service -Name ${service} [-WhatIf] · Get-Service ${service} | Start-Service -PassThru · $name = "${service}" · Get-Service $name · if ((Get-Service $name).Status -eq "Stopped") { Start-Service $name } · cls`;
       // Only interpret this small grammar. No evaluation or shell interpolation.
@@ -283,6 +284,7 @@
         if (!["spooler", "wsearch"].includes(s.variable)) return fail("Define $name antes de usarla.", "Defina $name antes de usá-la.");
         if (/^if\s*\(\s*\(\s*get-service \$name\s*\)\.status -eq (["'])stopped\1\s*\)\s*\{\s*start-service \$name\s*\}$/.test(cmd)) {
           if (s.running || s.variable !== service.toLowerCase()) return ["Running · La condición es falsa. Sin cambios.", "Running · Condição falsa. Nenhuma alteração."];
+          guarded = true;
           cmd = "start-service " + s.variable;
         } else if (/^(?:get-service|start-service) (?:-name )?\$name(?: -whatif)?$/.test(cmd)) {
           cmd = cmd.replace("$name", s.variable);
@@ -302,8 +304,14 @@
       }
       if (pipe && !readOnly) return unknown();
       if (name !== service.toLowerCase()) return fail("Fuera del alcance aprobado.", "Fora do escopo aprovado.");
-      if (flag === " -whatif") return ["Vista previa. El servicio no cambió.", "Simulação da ação. O serviço não mudou."];
+      if (flag === " -whatif") {
+        if (s.inspected) s.preview=pipe?"start-service":verb;
+        return ["Vista previa. El servicio no cambió.", "Simulação da ação. O serviço não mudou.", "Preview only. Service unchanged."];
+      }
       if (!s.inspected) return fail("El procedimiento exige consultar el estado antes del cambio.", "O procedimento exige consultar o estado antes da mudança.");
+      if (service==="WSearch" && !guarded && s.preview!==(pipe?"start-service":verb))
+        return fail("Falta la vista previa con -WhatIf o la condición de estado.", "Falta a simulação com -WhatIf ou a condição de estado.", "Preview with -WhatIf or use a status guard.");
+      s.preview=null;
       s.running = true;
       s.checked = false;
       if (flag === " -passthru") return ["Running · " + service + " · Confirma con otra lectura.", "Running · " + service + " · Confirme com outra consulta."];
@@ -312,7 +320,11 @@
     return {
       title: "PowerShell · Windows",
       goal: [`Consulta ${service}, restaura el servicio y confirma el estado final.`, `Consulte ${service}, restaure o serviço e confirme o estado final.`],
-      context: [`Falla de ${s.seed % 2 ? "búsqueda" : "impresión"} local. Consola elevada simulada. TI autoriza intervenir solo en ${service}. Prueba un filtro por estado.`,
+      context: service==="WSearch" ? [
+        "La búsqueda local falla. Tras consultar WSearch, prueba el cambio con -WhatIf antes de aplicarlo o usa una condición que compruebe Stopped. Solo WSearch está autorizado. Escribe help.",
+        "A pesquisa local falha. Após consultar WSearch, simule a mudança com -WhatIf antes de aplicá-la ou use uma condição que confira Stopped. Apenas WSearch está autorizado. Digite help.",
+        "Local search is failing. After inspecting WSearch, preview the change with -WhatIf or guard it with a Stopped check. Only WSearch is authorized. Type help."
+      ] : [`Falla de ${s.seed % 2 ? "búsqueda" : "impresión"} local. Consola elevada simulada. TI autoriza intervenir solo en ${service}. Prueba un filtro por estado.`,
                 `Falha de ${s.seed % 2 ? "pesquisa" : "impressão"} local. Console elevado simulado. A TI autoriza intervir apenas em ${service}. Experimente um filtro por estado.`],
       command, done: s.inspected && s.running && s.checked,
       evidence: `PowerShell · ${service} · Stopped → Running ✓`

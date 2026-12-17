@@ -123,7 +123,7 @@
       },
       "estado_inicial": "Servicio objetivo Stopped y servicio alternativo Running. Variable sin inicializar. Consola elevada simulada.",
       "acciones_disponibles": ["submit"],
-      "reglas_de_negocio": ["El intérprete reconoce una gramática limitada sin ejecutar PowerShell. Solo admite los dos servicios del caso.","Se exige observar el servicio afectado antes de modificarlo. -WhatIf conserva el estado. -PassThru no sustituye una nueva lectura."],
+      "reglas_de_negocio": ["El intérprete reconoce una gramática limitada sin ejecutar PowerShell. Solo admite los dos servicios del caso.","Se exige observar el servicio afectado antes de modificarlo. -WhatIf conserva el estado de ejecución. WSearch exige además previsualizar el mismo verbo tras la consulta o proteger el inicio con el condicional sobre Stopped. -PassThru no sustituye una nueva lectura."],
       "transiciones_de_estado": [
         "Get-Service con el servicio detenido visible → inspected",
         "Asignación permitida → variable",
@@ -141,7 +141,7 @@
         "archivo": "tests/labs.cjs",
         "cobertura": "Ambas variantes, filtros por estado, -WhatIf, canalización, lectura posterior y condicional con comillas simples y dobles.",
         "semilla_0": ["Get-Service Spooler","Start-Service -Name Spooler","Get-Service Spooler"],
-        "semilla_1": ["Get-Service WSearch","Start-Service -Name WSearch","Get-Service WSearch"]
+        "semilla_1": ["Get-Service WSearch","Start-Service WSearch -WhatIf","Start-Service -Name WSearch","Get-Service WSearch"]
       },
       "migracion_a_rust_o_dart": "Alta. Tokenizar la lista permitida y validar comillas emparejadas de forma explícita al portar a Rust. El motor no necesita acceso a una consola ni interpretación arbitraria."
     },
@@ -246,7 +246,7 @@
       "dependencias_de_tauri": "Ninguna en el motor. Progress.storage persiste el estado mediante el adaptador nativo opcional.",
       "pruebas_existentes": {
         "archivo": "tests/labs.cjs",
-        "cobertura": "Prioridad y cantidad incorrectas, texto ajeno al formato, rechazo del cierre y transferencia válida a cada grupo.",
+        "cobertura": "Relleno en cada campo, texto sin estructura, muestra cruzada de otro caso, omisión de la recogida de evidencia y de comunicación, rechazo del cierre y equipo de escalamiento incorrecto.",
         "semilla_0": ["a","check","09:05, Curitiba, ERP, 12, HTTP 503, P1","notify","erp"],
         "semilla_1": ["b","check","14:10, Curitiba, VPN, 13, VPN 809, P1","notify","vpn"]
       },
@@ -391,21 +391,21 @@
       "responsabilidad": "Practicar un flujo de automatización de guardia para examinar app.log, contar errores, generar un resumen y verificar la salida sin tocar el registro original.",
       "entradas": {
         "origen": "frontend/labs-auto.js",
-        "seed": "par → erp-api y 23 errores. Impar → vpn-gateway y 17 errores.",
-        "comandos": ["help","cat app.log","grep -c ERROR app.log","Select-String -Path app.log -Pattern ERROR","python3 <nombre>.py","bash <nombre>.sh","powershell <nombre>.ps1","cat <salida>.txt","clear","cls"],
-        "nombres": "Nombre permitido del script → analizar, analisar o analyze. Nombre del resumen → resumen, resumo o summary."
+        "seed": "par → erp-api y 23 errores. Impar → 6 errores anteriores de erp-api y 17 de vpn-gateway en la guardia entre 10:00 y 10:59.",
+        "comandos": ["help","cat app.log","grep -c ERROR app.log","grep -c '^10:.*ERROR' app.log","Select-String -Path app.log -Pattern ERROR","Select-String -Path app.log -Pattern '^10:.*ERROR'","python3 <nombre>.py","bash <nombre>.sh","powershell <nombre>.ps1","cat <salida>.txt","clear","cls"],
+        "nombres": "Nombre permitido del script → analizar, analisar o analyze. En la guardia impar el parámetro --hour 10 es obligatorio. Nombre del resumen → resumen, resumo o summary."
       },
       "estado_inicial": "El archivo simulado está disponible. No se ha inspeccionado ni contabilizado. No hay resumen verificado.",
       "acciones_disponibles": ["submit"],
       "reglas_de_negocio": ["Los resultados proceden de la variante. No se ejecutan scripts externos ni se lee un archivo real.","La simulación del conteo de PowerShell se limita al resultado del escenario. El script debe ejecutarse después del conteo."],
       "transiciones_de_estado": [
         "cat app.log → inspected",
-        "Contar tras inspeccionar → counted",
+        "El recuento de todo el registro devuelve 23. En la guardia impar solo el recuento filtrado de 17 errores concede counted y hour=10.",
         "Comando de script autorizado → scripted con python, bash o powershell. Un script nuevo invalida verified hasta leer su resumen.",
         "Lectura del resumen tras ejecutar el script → verified"
       ],
       "condiciones_de_exito_y_fracaso": {
-        "exito": "inspected && counted && scripted && verified",
+        "exito": "inspected && counted && scripted && verified && (semilla par o hour=10)",
         "fracaso": "Acciones destructivas, intentar contar antes de inspeccionar, generar sin recuento o leer un resumen inexistente producen error."
       },
       "evidencias_generadas": "Nombre del registro, cifra de errores, servicio más afectado y comprobación del resumen.",
@@ -415,7 +415,7 @@
         "archivo": "tests/labs.cjs",
         "cobertura": "tests/labs.cjs usa Python y Bash. tests/i18n.cjs valida la variante inglesa de Bash y el rechazo de rm. tests/smoke.cjs abre la interfaz de auto.",
         "semilla_0": ["cat app.log","grep -c ERROR app.log","python3 analizar.py","cat resumen.txt"],
-        "semilla_1": ["cat app.log","grep -c ERROR app.log","bash analizar.sh","cat resumen.txt"]
+        "semilla_1": ["cat app.log","grep -c \"^10:.*ERROR\" app.log","bash analizar.sh --hour 10","cat resumen.txt"]
       },
       "migracion_a_rust_o_dart": "Alta. Usar una transición con tres clases de script permitidas, mantener alias de idiomas y conservar el archivo ficticio como dato inmutable."
     }
@@ -476,22 +476,22 @@
       "responsabilidad": "Evaluar el hito profesional con seis laboratorios independientes y cuatro decisiones.",
       "entradas": {
         "origen": "frontend/career.js",
-        "funciones": ["Assessment.start","Assessment.question","Assessment.submit","Assessment.score"],
+        "funciones": ["Assessment.start","Assessment.act","Assessment.question","Assessment.submit","Assessment.score","Assessment.verified"],
         "semillas": "Primeros dos casos usan 2 × seed. Los demás laboratorios usan seed + posición, con índice desde 0."
       },
-      "estado_inicial": "Solo se inicia si Progress.ready y sin sesión en curso. Crea exam con protocol=1, seed, attempt, answers=[], evidence=[] y un caso windows nuevo vinculado al intento.",
+      "estado_inicial": "Solo se inicia si Progress.ready y sin sesión en curso. Crea exam con protocol=2, seed, attempt, answers=[], evidence=[], decisions=[], events=[] y un caso windows nuevo vinculado al intento.",
       "acciones_disponibles": ["start","act","submit","submitExam","skip","decision"],
       "reglas_de_negocio": [
         "Orden de laboratorios → windows, network, ad, mail, printer, tickets. Después prioridad, atención en portugués, escalamiento y entrevista.",
-        "Solo se entrega un caso con id, seed y attempt coincidentes, al menos una acción y done verdadero. Omitir marca fallo. La sesión de examen se mantiene separada del portafolio.",
+        "Cada caso exige id, seed y attempt coincidentes, al menos una acción y done verdadero tras reproducir los eventos. Las respuestas se vinculan a intento, posición y opción. Omitir marca fallo. La sesión de examen se mantiene separada del portafolio.",
         "Cada acierto vale diez puntos. Las competencias críticas son los índices 0, 1, 2, 5, 6, 7 y 8."
       ],
       "transiciones_de_estado": ["Entrega → validar done y policyViolation o comparar la decisión con answer","Añadir resultado booleano → siguiente laboratorio o pregunta","Décima respuesta → guardar intento, cerrar sesión y acreditar la aprobación si procede"],
       "condiciones_de_exito_y_fracaso": {
         "exito": "Diez respuestas, al menos ocho correctas y todas las críticas aprobadas. Se exige además la ruta inicial verificada para desbloquear el panel.",
-        "fracaso": "Menos del 80 % o una competencia crítica fallida. Un bloqueo de política de AD invalida el caso aunque luego se resuelva."
+        "fracaso": "Menos del 80 % o una competencia crítica fallida. Una decisión prohibida en AD, Outlook, impresora o tickets invalida ese caso aunque luego se resuelva."
       },
-      "evidencias_generadas": "results almacena time, answers, seed y evidence. Por cada caso práctico aprobado se conservan id, seed, steps, es, pt y en. Un fallo deja null en esa posición. El primer aprobado concede 100 XP por assessment.n1 y permite acceder al panel tras los primeros cinco módulos.",
+      "evidencias_generadas": "results almacena protocol, attempt, time, answers, seed, evidence y decisions. Por cada caso práctico aprobado se conservan id, seed, attempt, events, steps, es, pt y en. Un fallo deja null en esa posición. El primer aprobado concede 100 XP por assessment.n1 y permite acceder al panel tras los primeros cinco módulos.",
       "dependencias_del_dom": "El núcleo de frontend/career.js no usa el DOM. frontend/assessment-ui.js gestiona la elección y la vista.",
       "dependencias_de_tauri": "Indirecta y opcional mediante Progress.storage.",
       "pruebas_existentes": {
@@ -510,7 +510,7 @@
       },
       "estado_inicial": "wsStep=0, wsCats={}, wsCrit=false.",
       "acciones_disponibles": ["ws-pick","ws-reset"],
-      "reglas_de_negocio": ["Las categorías son diagnóstico, comunicación, seguridad y documentación.","Las decisiones avanzan en el orden del banco. El SLA es contextual. Una decisión crítica invalida el turno."],
+      "reglas_de_negocio": ["Las categorías son diagnóstico, comunicación, seguridad y documentación.","Los incidentes avanzan en el orden del banco. La vista baraja la posición de las opciones. El SLA es contextual. Una decisión crítica invalida el turno."],
       "transiciones_de_estado": ["ws-pick suma un acierto a la categoría cuando la opción es válida, acumula el indicador crítico y avanza.","ws-reset reinicia el intento."],
       "condiciones_de_exito_y_fracaso": {
         "exito": "Al menos 8 de 9 decisiones correctas y ningún error crítico.",

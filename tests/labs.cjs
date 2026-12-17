@@ -19,7 +19,7 @@ function solution(id, seed = 0) {
     task: [odd ? "ram" : "cpu", "save", odd ? "sheet" : "video", "check"],
     windows: [type("ipconfig /all"), ...(odd ? [type("nslookup " + host), "dns"] : [type("ipconfig /renew")]),
       type("ping " + gw), type("nslookup " + host), type("ping " + host)],
-    powershell: [type("Get-Service " + service), type("Start-Service -Name " + service), type("Get-Service " + service)],
+    powershell: [type("Get-Service " + service), ...(odd ? [type("Start-Service WSearch -WhatIf")] : []), type("Start-Service -Name " + service), type("Get-Service " + service)],
     network: ["inspect", odd ? "outside" : "lookup", odd ? "route" : "dns", "gateway", "lookup", "test"],
     ad: [odd ? "portal" : "phone", "inspect", "source", "stop", "unlock", "test"],
     tickets: [odd ? "b" : "a", "check", type(fields), "notify", odd ? "vpn" : "erp"],
@@ -28,7 +28,7 @@ function solution(id, seed = 0) {
     linux: [type("systemctl status " + unit), type("journalctl -u " + unit), type("sudo systemctl start " + unit),
       type(odd ? "curl -I http://localhost" : "lpstat -r")],
     monitor: ["impact", "events", "base", odd ? "soc" : "n2", "sample", "validate"],
-    auto: [type("cat app.log"), type("grep -c ERROR app.log"), type(odd ? "bash analizar.sh" : "python3 analizar.py"), type("cat resumen.txt")]
+    auto: [type("cat app.log"), type(odd ? 'grep -c "^10:.*ERROR" app.log' : "grep -c ERROR app.log"), type(odd ? "bash analizar.sh --hour 10" : "python3 analizar.py"), type("cat resumen.txt")]
   };
   return routes[id].map(row => typeof row === "string" ? [row, ""] : row);
 }
@@ -130,6 +130,42 @@ if (require.main === module) {
     const result = type(s, note);
     assert.equal(result.error, true);
     assert.ok(!result.registered && !JSON.stringify(result).includes(note));
+  }
+  // The correct action sequence of another fault must not pass by substitution.
+  // A route can deliberately be a superset (e.g. a safe preview is always useful).
+  for (const id of ids) {
+    const passes = seed => isDone(replay(create(id, seed), ...solution(id, 1 - seed)));
+    assert.ok(!(passes(0) && passes(1)), id + " indistinguishable variants");
+  }
+  assert.equal(isDone(replay(create("powershell", 1), "Get-Service WSearch",
+    "Start-Service WSearch", "Get-Service WSearch")),false,"WSearch requires a preview or guard");
+  const logs = replay(create("auto", 1), "cat app.log", "grep -c ERROR app.log");
+  assert.equal(view(logs).lines.at(-1),"23");
+  assert.equal(isDone(replay(logs, "bash analyze.sh", "cat summary.txt")), false, "Old errors outside shift");
+  const filtered=type(logs,'grep -c "^10:.*ERROR" app.log');
+  assert.equal(view(filtered).lines.at(-1),"17");
+  assert.equal(isDone(replay(filtered,"bash analyze.sh", "cat summary.txt")),false,"Script must preserve selection");
+  assert.equal(isDone(replay(filtered,"powershell analisar.ps1 --hour 10","cat resumo.txt")),true);
+  for (const seed of seeds) {
+    const [choose, gather, register, notify, assign] = solution("tickets",seed);
+    const selected = replay(create("tickets",seed),choose);
+    assert.equal(isDone(replay(selected,register,notify,assign)),false,"No evidence gathering");
+    const scoped = replay(selected,gather);
+    const fields = register[1].split(", ");
+    const invalid = ["x,x,x,x,x,x", "P1 HTTP 503 ERP VPN Curitiba Redes P1",
+      fields.join(" "), fields.join(",") + ",extra", fields.slice().reverse().join(","),
+      solution("tickets",seed+1)[2][1], solution("tickets",seed+2)[2][1],
+      ...fields.map((_,i)=>fields.map((v,j)=>i===j?v+" xyz":v).join(","))];
+    for (const note of invalid) {
+      const rejected = type(scoped,note);
+      assert.ok(rejected.error && !rejected.registered && !JSON.stringify(rejected).includes(note));
+      const forged = replay(rejected,notify,assign);
+      assert.ok(!view(forged).done && !view(forged).evidence);
+    }
+    const registered = replay(scoped,register);
+    assert.equal(isDone(replay(registered,assign)),false, "Communication required");
+    assert.equal(isDone(replay(registered,notify,["close"])),false,"Escalation required");
+    assert.equal(isDone(replay(registered,notify,solution("tickets",seed+1)[4])),false,"Wrong team");
   }
   assert.throws(() => view({...s, log:[{}]}));
   console.log("Labs OK · 11 simulators × 10 seeds × 2 locales, alternate paths and invalidation");
