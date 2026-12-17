@@ -36,14 +36,24 @@
     ],
     "longDescription": "NExys ensena ciberseguridad, redes, Service Desk y Linux mediante diagramas interactivos, terminales simuladas, escenarios de diagnostico y evaluaciones con retroalimentacion inmediata.",
     "shortDescription": "Plataforma interactiva de aprendizaje tecnologico",
-    "targets": "all",
+    "targets": [
+      "msi"
+    ],
     "windows": {
       "webviewInstallMode": {
         "type": "downloadBootstrapper"
+      },
+      "wix": {
+        "fragmentPaths": [
+          "wix/clean-uninstall.wxs"
+        ],
+        "componentRefs": [
+          "CleanUninstallData"
+        ]
       }
     }
   },
   "identifier": "com.maick.nexys",
   "productName": "NExys",
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <DirectoryRef Id="AppDataFolder">
+      <Component Id="CleanUninstallData" Guid="C7951BFE-CDD7-4244-A35C-179C57ECD48A">
+        <RemoveFolder Id="RemoveNexysRoaming" Directory="NexysRoamingData" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\NExys" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+    <DirectoryRef Id="AppDataFolder">
+      <Directory Id="NexysRoamingData" Name="com.maick.nexys" />
+    </DirectoryRef>
+  </Fragment>
+</Wix>
