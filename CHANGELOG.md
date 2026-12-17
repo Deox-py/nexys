@@ -1,7 +1,7 @@
 # NExys — Changelog
 
 ## 2026-12-16 — Instalador único MSI (Milo)
-- Solo instalador MSI en Windows (sin NSIS) y desinstalación limpia de datos de la app vía fragmento WiX. Versión 0.2.0.
+- Solo instalador MSI en Windows (sin NSIS) y desinstalación estándar MSI (fragmento WiX retirado tras fallos de empaquetado). Versión 0.2.0.
 
 ## 2026-12-16 — Fusión academia web → app nativa (Milo)
 - Porteo total de la academia web a la nativa Rust/Tauri; la web queda congelada como referencia.

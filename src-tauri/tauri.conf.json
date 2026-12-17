@@ -42,14 +42,6 @@
     "windows": {
       "webviewInstallMode": {
         "type": "downloadBootstrapper"
-      },
-      "wix": {
-        "fragmentPaths": [
-          "wix/clean-uninstall.wxs"
-        ],
-        "componentRefs": [
-          "CleanUninstallData"
-        ]
       }
     }
   },
