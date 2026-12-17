@@ -5,7 +5,7 @@ globalThis.Progress = (() => {
   const fresh = () => ({
     schema:3, revision:0, name:"Maick", lang:"es", xp:0, done:{}, cards:{},
     quizBest:null, labSolved:false, studyMinutes:0, errors:{}, attempts:0,
-    correct:0, portfolio:{}, variants:{}, labs:{}, exam:null, results:[], passes:0, last:"", competencies:{}, awardHistory:[]
+    correct:0, portfolio:{}, variants:{}, labs:{}, exam:null, results:[], passes:0, last:"", competencies:{}, awardHistory:[], adaptive:{attempts:[],reviews:{},session:null,sessions:[]}, employment:{interview:{index:0,answers:[],done:false},cv:{role:"",summary:"",skills:"",links:""},applications:[],checklist:{}}
   });
   const object = v => v && typeof v === "object" && !Array.isArray(v);
   const natural = v => Number.isSafeInteger(v) && v >= 0 && v < Number.MAX_SAFE_INTEGER;
@@ -77,6 +77,8 @@ globalThis.Progress = (() => {
           || !["passed","failed","historical-ambiguous"].includes(e.result) || !natural(e.at))
           throw Error("competency evidence");
     }
+    if (s.adaptive!==undefined && (!object(s.adaptive)||!Array.isArray(s.adaptive.attempts)||!object(s.adaptive.reviews)||!Array.isArray(s.adaptive.sessions))) throw Error("adaptive");
+    if (s.employment!==undefined && (!object(s.employment)||!object(s.employment.interview)||!Array.isArray(s.employment.applications))) throw Error("employment");
     migrateCompetencies(s);
     // Preserve old achievements, including n1v1-* and the old quiz record, separately.
     // An old pass is not equivalent to a fresh, independent practical exam.
@@ -142,6 +144,9 @@ globalThis.Progress = (() => {
       s.cards[l.id]={interval,due:now+(success?interval*day:600000)};
     }
     const xp=success?award(s,"learn."+l.id,25):0;
+    globalThis.Adaptive?.record(s,{skill:l.id,mode:"theory",ok:success,hints:0,
+      evidence:good.filter(Boolean).length+"/"+good.length,autonomy:success?0.6:0.3,
+      version:1,caseId:"quiz."+l.id,error:success?"":"quiz",at:now});
     return {good,success,xp};
   }
   function recordLab(s,lab,now=Date.now(),lessonId="") {
@@ -153,9 +158,11 @@ globalThis.Progress = (() => {
     if(lab.id==="windows"&&lab.seed%500===0) s.labSolved=true;
     // P0.2: el crédito es de la competencia en contexto, nunca de la variante compartida.
     const target=lessons().find(l=>l.id===lessonId && l.lab===lab.id && variant(l)===lab.seed%2);
-    if(target) return recordEvidence(s,{competency:target.id,rubric:1,caseId:lab.id,
+    if(target){ globalThis.Adaptive?.record(s,{skill:target.id,mode:"guided",ok:true,hints:0,
+      evidence:v.evidence,autonomy:0.5,version:1,caseId:lab.id+"."+lab.seed,at:now});
+      return recordEvidence(s,{competency:target.id,rubric:1,caseId:lab.id,
       seed:lab.seed,mode:"guided",actions:(lab.log||[]).slice(-20),
-      verification:v.evidence,result:"passed",at:now});
+      verification:v.evidence,result:"passed",at:now});}
     return award(s,"practice."+key,40);
   }
   const learned=(s,l)=>s.done["learn."+l.id]===true;

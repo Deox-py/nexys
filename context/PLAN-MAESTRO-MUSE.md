@@ -130,18 +130,18 @@ En móvil conservar Inicio, Mi ruta, Labs, Repaso y Más. En escritorio usar la 
 
 ## 7. V17 · Aprendizaje adaptativo
 
-- [ ] Registrar por habilidad los intentos, errores, pistas, evidencia, autonomía, fecha y versión del caso. Exponer por qué se recomienda cada actividad.
-- [ ] Distinguir teoría, práctica guiada, resolución autónoma y retención. Repetir un ejemplo conocido no certifica transferencia. Variar los datos y el orden de las respuestas.
-- [ ] Conservar el repaso temprano tras un fallo. Incorporar controles a 7, 14 y 30 días con reloj de prueba, cambio de zona horaria y sesiones sin conexión. No duplicar premios al restaurar.
-- [ ] Generar sesiones de 15, 30, 60 o 120 minutos según tiempo disponible. Para dos horas, sugerir 60 de teoría, 45 de práctica y 15 de portugués. Permitir pausar y reanudar.
-- [ ] Reemplazar el promedio de indicadores binarios de preparación por una explicación por competencia. Un fallo crítico vigente debe aparecer explícitamente. Mostrar el siguiente ejercicio y la prueba que falta.
+- [x] Registrar por habilidad los intentos, errores, pistas, evidencia, autonomía, fecha y versión del caso. Exponer por qué se recomienda cada actividad.
+- [x] Distinguir teoría, práctica guiada, resolución autónoma y retención. Repetir un ejemplo conocido no certifica transferencia. Variar los datos y el orden de las respuestas.
+- [x] Conservar el repaso temprano tras un fallo. Incorporar controles a 7, 14 y 30 días con reloj de prueba, cambio de zona horaria y sesiones sin conexión. No duplicar premios al restaurar.
+- [x] Generar sesiones de 15, 30, 60 o 120 minutos según tiempo disponible. Para dos horas, sugerir 60 de teoría, 45 de práctica y 15 de portugués. Permitir pausar y reanudar.
+- [x] Reemplazar el promedio de indicadores binarios de preparación por una explicación por competencia. Un fallo crítico vigente debe aparecer explícitamente. Mostrar el siguiente ejercicio y la prueba que falta.
 
 ## 8. V18 · De estudio a empleo
 
-- [ ] Mantener el hito del 50 % para comenzar postulaciones. Verificar el examen de 10 casos, mínimo 8 aciertos y cumplimiento de competencias críticas. Separar este hito del examen final y de la entrevista.
-- [ ] Crear entrevista en PT-BR con exposición libre y repreguntas. Puntuar diagnóstico, comunicación, evidencia y capacidad de reconocer límites. Mostrar ejemplo profesional después del intento.
-- [ ] Generar un portafolio exportable con tickets simulados anonimizados, comandos, resultados, errores corregidos y conclusiones. Identificar las prácticas como simulaciones. No atribuir experiencia laboral real.
-- [ ] Ofrecer CV, guía de entrevista y registro de postulaciones. No enviar candidaturas ni datos a terceros automáticamente.
+- [x] Mantener el hito del 50 % para comenzar postulaciones. Verificar el examen de 10 casos, mínimo 8 aciertos y cumplimiento de competencias críticas. Separar este hito del examen final y de la entrevista.
+- [x] Crear entrevista en PT-BR con exposición libre y repreguntas. Puntuar diagnóstico, comunicación, evidencia y capacidad de reconocer límites. Mostrar ejemplo profesional después del intento.
+- [x] Generar un portafolio exportable con tickets simulados anonimizados, comandos, resultados, errores corregidos y conclusiones. Identificar las prácticas como simulaciones. No atribuir experiencia laboral real.
+- [x] Ofrecer CV, guía de entrevista y registro de postulaciones. No enviar candidaturas ni datos a terceros automáticamente.
 
 ## 9. Verificación y entrega por incremento
 
@@ -175,6 +175,7 @@ La ejecución [50115157102](https://github.com/Deox-py/nexys/actions/runs/501151
 |---|---|---|---|---|---|
 | 17/12/2026 | Base 0.2.5 · 4c977c0 | Ruta, casos, Labs y turnos | Actions 5/5 | Evidencia compartida | P0.1 |
 | 17/12/2026 | P0.1–P0.4 · sin SHA (cambios locales) | Prácticas separadas de ITIL, SLA, documentación y restauración en cada lección; revalidación explicada | npm test completo verde incl. tests/competencies.cjs; antes tickets.0 acreditaba las 4, después ninguna sin evidencia propia | P0.5 revisar 37 asociaciones; prácticas guiadas, falta autónoma/retención por competencia | P0.5 |
-| 17/12/2026 | V16 · sin SHA (cambios locales) | Turno profesional: expediente común, WorkShift con cola/reloj/herramientas, tickets por hechos, Customer LAB diálogo escrito, NOC Live causas distintas | npm test completo verde incl. tests/v16-operations.cjs con caso aceptación ERP 09:05/SLA 09:20/HTTP 503 y variante VPN | Verificación visual real; banco de incidentes amplio | V17 |
+| 17/12/2026 | V16 · sin SHA (cambios locales) | Turno profesional: expediente común, WorkShift con cola/reloj/herramientas, tickets por hechos, Customer LAB diálogo escrito, NOC Live causas distintas | npm test completo verde incl. tests/v16-operations.cjs con caso aceptación ERP 09:05/SLA 09:20/HTTP 503 y variante VPN | Verificación visual real; banco de incidentes amplio | V17–V18 |
+| 17/12/2026 | V17–V18 · sin SHA (cambios locales) | Repaso/Estadísticas: recomendación explicada, sesiones 15/30/60/120 con pausa, revisiones 1/3/7/14/30 y preparación por competencia con crítico visible. Carrera: hito 50% separado de final/entrevista, entrevista PT-BR abierta con repreguntas, portafolio anonimizado exportable, CV y registro local de postulaciones | npm test completo verde incl. tests/v17-adaptive.cjs y tests/v18-employment.cjs | Verificación visual real; rúbrica de entrevista por palabras clave, no semántica | Verificación y entrega (sección 9) |
 
 **Formato breve para informar a Maick**. Indicar qué puede probar hoy y la ruta exacta dentro de la app, cambios visibles, pruebas ejecutadas, límites observados, rama, SHA, enlaces de descarga verificados y primera tarea pendiente.

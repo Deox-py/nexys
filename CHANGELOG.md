@@ -1,5 +1,13 @@
 # NExys — Changelog
 
+## 2026-12-17 — V17 adaptativo y V18 empleo (Milo)
+- V17: registro por habilidad de intentos, errores, pistas, evidencia, autonomía, fecha y versión (`frontend/adaptive.js`, enganchado en quiz, labs y ayudas); teoría/guiada/autónoma/retención separadas, transferencia solo con caso o versión nuevos y orden barajado determinista.
+- Revisiones 1/3/7/14/30 días con repaso temprano tras fallo, sin duplicar premios al restaurar; sesiones 15/30/60/120 (120 = 60 teoría + 45 práctica + 15 portugués) con pausa/reanudar y XP único.
+- Recomendación explicada por prioridad (crítico, vencido, fallo, teoría, guiada, siguiente) y preparación por competencia con fallo crítico visible y siguiente ejercicio, en Repaso y Estadísticas.
+- V18: hito 50% verificado (10 casos, mínimo 8 y críticas) separado de examen final y entrevista; entrevista PT-BR abierta con repreguntas por dimensión débil, rúbrica diagnóstico/comunicación/evidencia/límites, crítico por pedir senha/MFA y ejemplo solo tras el intento.
+- Portafolio Markdown exportable anonimizado y etiquetado como simulaciones, CV PT-BR sin inventar competencias, guía de entrevista y registro local de postulaciones sin enviar datos (`frontend/employment.js`, en Carrera).
+- Pruebas nuevas `tests/v17-adaptive.cjs` y `tests/v18-employment.cjs` en `npm test`, suite completa verde.
+
 ## V16 — Turno profesional simulado (2026-12-17)
 - V16.1 expediente común (`frontend/operations.js`, estado en `s.ops`): 12 estados con transiciones válidas, prioridad razonada impacto×urgencia/alternativa, SLA primera respuesta, evidencias, responsable, próxima revisión; persistencia y recuperación probadas por serialización.
 - V16.2 gestión de tickets ERP/VPN guiado (6 campos, datos preservados) y autónomo (registro redactado evaluado por hechos, no literal ni longitud), con evidencia faltante explicada; cerrar exige verificación + confirmación.

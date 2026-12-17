@@ -29,7 +29,7 @@ function careerView(){
     (passed?professional():"")+
     (last?.evidence?`<section class="card"><h2>${tr("Resolución autónoma","Resolução autônoma","Independent work")}</h2>
       ${last.evidence.map((item,i)=>item?`<details><summary>${pair(Assessment.labels[i])} · ${item.steps} ${tr("acciones","ações","actions")}</summary><p>${esc(item[s.lang]||item.es)}</p></details>`:"").join("")}</section>`:"")+
-    (last?`<h2>${tr("Último intento","Última tentativa")} · ${new Date(last.time).toLocaleDateString(document.documentElement.lang)}</h2>`:"")+rubric(last);
+    (globalThis.Employment?Employment.view():"")+(last?`<h2>${tr("Último intento","Última tentativa")} · ${new Date(last.time).toLocaleDateString(document.documentElement.lang)}</h2>`:"")+rubric(last);
 }
 function professional(){
   return `<div class="split"><section class="card"><h2>${tr("Puestos y búsquedas","Cargos e buscas")}</h2>

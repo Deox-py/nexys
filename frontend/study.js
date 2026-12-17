@@ -337,7 +337,7 @@ function reviewView(){
        return button(`<span class="grow">${esc(name)}</span> × ${n}`,l?"lesson":lab?"lab":"go",l?id:lab|| (exam?"career":"networkQuiz"),"row");
      }).join("")||`<p>${tr("Todavía no hay errores registrados.","Ainda não há erros registrados.")}</p>`}
      ${button(links().route,"go","route","soft")}
-    </section></div>`;
+    </section></div>`+(globalThis.Adaptive?Adaptive.view():"");
 }
 function library(){
   const tabs={cards:tr("Fichas","Fichas"),network:tr("Redes V15","Redes V15","Networking V15"),procedures:tr("Procedimientos","Procedimentos"),glossary:tr("Glosario","Glossário")};
@@ -389,7 +389,7 @@ document.addEventListener("input",e=>{const r=e.target.closest("[data-ncard-rang
   const card=r.closest(".network-card");if(card)card.outerHTML=ncardView("subnet");
   const nr=document.querySelector("[data-ncard-range]");if(nr)nr.focus({preventScroll:true});});
 function studyAction(a,v){
-  if(a==="lesson-help"){lessonHelpMode=lessonHelpMode===v?"":v;render(false);return true}
+  if(a==="lesson-help"){lessonHelpMode=lessonHelpMode===v?"":v;if(lessonHelpMode)globalThis.Adaptive?.record(s,{skill:param,mode:"theory",ok:false,hints:1,evidence:"help."+v,autonomy:0.2,version:1,caseId:"help."+param,error:"hint"});save();render(false);return true}
   if(a==="ncard"){const [id,...rest]=v.split(":");ncardState[id]=NetworkCards.act(id,ncardState[id],rest.join(":"));
     document.querySelectorAll('[data-ncard="'+id+'"]').forEach(c=>c.outerHTML=ncardView(id));
     return true}

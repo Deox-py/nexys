@@ -160,7 +160,7 @@ function statsView(){
      ${cell(tr("Tiempo de estudio","Tempo de estudo","Study time"),s.studyMinutes+" min")}
     </div>
     <div class="actions">${due?button(icon("review")+tr("Repasar ahora","Revisar agora","Review now"),"go","review"):button(icon("route")+tr("Continuar la ruta","Continuar a trilha","Continue the path"),"go","route")}
-    ${button(tr("Auditoría y cobertura","Auditoria e cobertura","Audit and coverage"),"go","audit","soft")}</div></section>`;
+    ${button(tr("Auditoría y cobertura","Auditoria e cobertura","Audit and coverage"),"go","audit","soft")}</div></section>`+(globalThis.Adaptive?Adaptive.view():"");
 }
 const back=(key,t=links()[key],v=key,a="go")=>button(icon("back",16)+esc(t),a,v,"link back");
 function workshopView(){
@@ -256,7 +256,7 @@ document.addEventListener("click",event=>{
   if(["module","lesson","card","interview"].includes(a))return go(a,v);
   if(["show","export","import","undo"].includes(a))return backup(a);
   if(a==="diagram"){stage=Number(v);return refreshDiagram()}
-  if(!opsAction(a,v)&&!parityAction(a,v)&&!studyAction(a,v))careerAction(a,v);
+  if(!(globalThis.Adaptive&&Adaptive.action(a,v))&&!(globalThis.Employment&&Employment.action(a,v))&&!opsAction(a,v)&&!parityAction(a,v)&&!studyAction(a,v))careerAction(a,v);
 });
 document.addEventListener("change",async e=>{
   if(e.target.id==="server"){offline=!e.target.checked;stage=0;refreshDiagram()}
@@ -283,7 +283,8 @@ document.addEventListener("submit",e=>{
   }
   if(form.id==="profile"){
     s.name=String(data.get("name")).trim().slice(0,30)||s.name;save();render(false);toast(tr("Perfil guardado","Perfil salvo"));
-  }else if(opsSubmit(form,data))return;
+  }else if(globalThis.Employment&&Employment.submit(form,data))return;
+  else if(opsSubmit(form,data))return;
   else if(form.id==="command")labAction("submit",data.get("text"));
   else if(form.id==="quiz")gradeQuiz(data);
   else if(form.id==="practice-form")gradePractice(data);
