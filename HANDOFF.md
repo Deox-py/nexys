@@ -1,11 +1,19 @@
-# NExys V13.1 · En curso
+# NExys V13.1 · Estado de estabilización
 
-Rama exclusiva `codex/nexys-v13-1`. Base oficial `7f25d27`, respaldo de V13 `backup/v13-6584fab`. Los cambios interrumpidos de la línea `2434c1d` ya se encuentran en gran parte en la base oficial. Conservamos el laboratorio extra de automatización, inglés y Academia. Sin fusiones. La recuperación de Muse `f709ce6` queda fuera de esta entrega.
+Única rama de entrega `codex/nexys-v13-1`. La versión instalada conserva Tauri. El trabajo de V14 y la recuperación de Muse están fuera de esta rama. No hay autorización de publicación estable.
 
-## Punto de control inicial
+| Referencia | Evidencia |
+| --- | --- |
+| `6584fab` | V13 recuperable desde `backup/v13-6584fab`. |
+| `2434c1d` | Línea inicial N1. Su prueba original pasa en esa versión. |
+| `7f25d27` | Base oficial revisada. Incluye Academia y automatización. No se fusionaron ramas. |
+| `c26107c` | WIP con lecciones, regresiones y matriz de 15 vacantes. |
+| `340645ad03ef9e447a813793f86ad70bef1d6150` | Segundo commit confirmado en GitHub y en el repositorio local. 9 módulos, 37 temas, 74 preguntas, 11 motores y vistas adaptables. |
 
-- Repositorio local de GitHub Desktop. Ejecutadas las pruebas originales de V13 y la rama N1 contra sus propios archivos. El arnés N1 antiguo no reconoce la interfaz modular y se conserva en el historial de `2434c1d`.
-- En la base oficial pasan labs, i18n, parity y smoke. Las diez semillas no representan diez incidentes distintos.
-- Se rescatan la matriz de empleo, las regresiones de V13 y los diez temas que faltaban de automatización, operaciones y SOC.
-- Pendiente de integrar y verificar el examen, importación, persistencia, práctica de red, pantalla móvil, documentación y artefactos experimentales. No publicar una versión estable.
-- Último SHA con `git log -1 --oneline`. Primer WIP confirmado en GitHub y localmente en `c26107cf11a60299527a2a7b6ff5fe37c9fbb3a6`. El script de automatización de la base añade un undécimo motor a los diez solicitados.
+## Controles del segundo commit
+
+Se ejecutaron en Windows las pruebas de contenido, motores, N1, traducciones heredadas, Academia, navegación inicial y Playwright sin conexión. Los seis recorridos ES/PT de 1440, 390 y 320 píxeles cubren también la apertura de automatización. Los 10 valores de semilla por motor no equivalen a diez diagnósticos. Se leyó en memoria el progreso instalado y ambas copias de respaldo. El ciclo de lectura y serialización conservó los campos históricos. No se cambiaron ni publicaron datos del usuario.
+
+## Pendientes del siguiente bloque
+
+El workflow de `340645a` solo responde a push en main o inicio manual. No hay compilación de ese SHA. Se está preparando una ejecución experimental en esta rama, con pruebas antes del empaquetado. La revisión adicional detectó que era posible importar una matriz de aciertos sin prueba del intento. Cerrar esa brecha antes de certificar el hito del 50 %, comprobar tickets y variantes, actualizar los informes y verificar los artefactos. La fuente del último SHA es `git log -1 --format=%H` y debe coincidir con el SHA del run en GitHub.
