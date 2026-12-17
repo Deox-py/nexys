@@ -25,6 +25,7 @@ globalThis.Progress = (() => {
       || !Array.isArray(s.results) || !s.results.every(r=>object(r)&&natural(r.seed)&&Array.isArray(r.answers)&&r.answers.length===10&&r.answers.every(v=>typeof v==="boolean")&&natural(r.time))
       || !Object.values(s.cards).every(v=>object(v)&&Number.isFinite(v.due))
       || typeof s.labSolved!=="boolean") throw Error("shape");
+    if (s.ops && !object(s.ops)) throw Error("operations");
     if (s.parity && (!object(s.parity)||!object(s.parity.done)||!object(s.parity.checks)||!object(s.parity.scores))) throw Error("academy");
     if(!s.name.trim()) s.name="Maick";
     for (const [key,p] of [...Object.entries(s.portfolio),...Object.entries(s.variants)]) {

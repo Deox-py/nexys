@@ -171,7 +171,7 @@ function workshopView(){
     "<nexys-network></nexys-network>"+button(label,"lesson",param,"soft");
 }
 const views={workshop:workshopView,home,route,module:moduleView,menu,lesson:lessonView,labs:labIndex,lab:labView,review:reviewView,learn:library,card:cardView,
-  networkQuiz:networkQuiz,career:careerView,exam:examView,interview:interviewView,stats:statsView,settings:settingsView,academy:parityHome,workshift:workshiftView,customer:customerView,noclive:nocliveView,guided:guidedView,deep911:deep911View,finalexam:finalexamView,audit:auditView,diagrams:diagramsView,compare:compareView,ready:readyView,applyplan:applyPlanView,interviewpt:interviewPtView,automation:automationView};
+  networkQuiz:networkQuiz,career:careerView,exam:examView,interview:interviewView,stats:statsView,settings:settingsView,academy:parityHome,workshift:opsWorkshiftView,customer:opsCustomerView,noclive:opsNocLiveView,guided:guidedView,deep911:deep911View,finalexam:finalexamView,audit:auditView,diagrams:diagramsView,compare:compareView,ready:readyView,applyplan:applyPlanView,interviewpt:interviewPtView,automation:automationView};
 function render(top=true) {
   applyTheme();
   document.documentElement.lang=tr("es","pt-BR","en");
@@ -256,7 +256,7 @@ document.addEventListener("click",event=>{
   if(["module","lesson","card","interview"].includes(a))return go(a,v);
   if(["show","export","import","undo"].includes(a))return backup(a);
   if(a==="diagram"){stage=Number(v);return refreshDiagram()}
-  if(!parityAction(a,v)&&!studyAction(a,v))careerAction(a,v);
+  if(!opsAction(a,v)&&!parityAction(a,v)&&!studyAction(a,v))careerAction(a,v);
 });
 document.addEventListener("change",async e=>{
   if(e.target.id==="server"){offline=!e.target.checked;stage=0;refreshDiagram()}
@@ -283,7 +283,8 @@ document.addEventListener("submit",e=>{
   }
   if(form.id==="profile"){
     s.name=String(data.get("name")).trim().slice(0,30)||s.name;save();render(false);toast(tr("Perfil guardado","Perfil salvo"));
-  }else if(form.id==="command")labAction("submit",data.get("text"));
+  }else if(opsSubmit(form,data))return;
+  else if(form.id==="command")labAction("submit",data.get("text"));
   else if(form.id==="quiz")gradeQuiz(data);
   else if(form.id==="practice-form")gradePractice(data);
 });

@@ -1,5 +1,15 @@
 # NExys — Changelog
 
+## V16 — Turno profesional simulado (2026-12-17)
+- V16.1 expediente común (`frontend/operations.js`, estado en `s.ops`): 12 estados con transiciones válidas, prioridad razonada impacto×urgencia/alternativa, SLA primera respuesta, evidencias, responsable, próxima revisión; persistencia y recuperación probadas por serialización.
+- V16.2 gestión de tickets ERP/VPN guiado (6 campos, datos preservados) y autónomo (registro redactado evaluado por hechos, no literal ni longitud), con evidencia faltante explicada; cerrar exige verificación + confirmación.
+- V16.3 WorkShift cola con prioridades evolutivas (SLA vencido recalcula), reloj simulado con pausa, herramientas terminal/monitor/AD/chat sobre el mismo caso, primera respuesta vs resolución separados, entrega PT-BR y rúbrica.
+- V16.4 Customer LAB diálogo escrito ES/PT/EN con motor local de intenciones, memoria de hechos, aclaración ante ambigüedad y puntuación empatía/preguntas/precisión/actualización/cierre.
+- V16.5 NOC Live WAN/DNS/energía con mismo síntoma y causas distintas, cronología, métricas, cambio reciente, hipótesis, escalamiento y qué prueba/no prueba cada comando (guiado/autónomo).
+- V16.6 consecuencias observables: cerrar sin validar bloqueado con error crítico, reiniciar todo/pedir contraseña/borrar logs con consecuencia registrada, recuperación parcial no verificable, reapertura.
+- Caso de aceptación probado: 09:05 12 puestos Curitiba, SLA vence 09:20, HTTP 503 reproducible, N2 ERP acepta y sigue abierto, escalamiento erróneo, confirmación y reapertura; repetido con VPN 14:40. Test `tests/v16-operations.cjs` en npm test.
+- Pendiente: verificación visual en app real y banco amplio de incidentes.
+
 ## V15.4–V15.6 — Contenido, idiomas y diseño (2026-12-17)
 - V15.4: 74 preguntas auditadas (correcta más larga 52/74 → 33/74, mediana 1,50× → 1,06×), explicación por elección en 94 preguntas, prácticas barajadas, 4 variantes de transferencia, 10 procedimientos con permiso/impacto/reversión/comprobación, glosario 34 precisado; ping≠disponibilidad de app y escalamiento≠cierre reforzados. Test `tests/v154-content.cjs`.
 - V15.5: 37 razonamientos y 9 explicaciones NOC en PT-BR/EN con frase profesional PT y apoyo ES; cobertura EN con `course.ops.js` 77,4% → 100% (921/921); fuentes en `context/FUENTES-TERMINOLOGIA.md`.

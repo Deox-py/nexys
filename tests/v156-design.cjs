@@ -5,7 +5,7 @@
 const fs = require("fs"), vm = require("vm"), assert = require("assert");
 const root = __dirname + "/../frontend/";
 const read = f => fs.readFileSync(root + f, "utf8");
-const scripts = ["course.js","course.network.js","course.desk.js","course.ops.js","lab-view.js","reference.js","labs.js","labs-office.js","labs-auto.js","career.js","progress.js","visuals.js","lesson-depth.js","practices.js","network-cards.js","lesson-structure.js","study.js","assessment-ui.js","parity.js","i18n-en-course.js","i18n-en-labs.js","i18n-en-ref.js","app.js"];
+const scripts = ["course.js","course.network.js","course.desk.js","course.ops.js","lab-view.js","reference.js","labs.js","labs-office.js","labs-auto.js","career.js","progress.js","visuals.js","lesson-depth.js","practices.js","network-cards.js","lesson-structure.js","study.js","assessment-ui.js","parity.js","operations.js","i18n-en-course.js","i18n-en-labs.js","i18n-en-ref.js","app.js"];
 
 const CANONICAL = ["home","route","learn","labs","workshift","review","career","stats","settings"];
 const LABELS = {

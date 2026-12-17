@@ -1,6 +1,6 @@
 "use strict";
 const fs = require("fs"), vm = require("vm"), assert = require("assert");
-const scripts = ["course.js","course.network.js","course.desk.js","course.ops.js","lab-view.js","reference.js","labs.js","labs-office.js","labs-auto.js","career.js","progress.js","visuals.js","lesson-depth.js","practices.js","network-cards.js","lesson-structure.js","study.js","assessment-ui.js","parity.js","i18n-en-course.js","i18n-en-labs.js","i18n-en-ref.js","app.js"];
+const scripts = ["course.js","course.network.js","course.desk.js","course.ops.js","lab-view.js","reference.js","labs.js","labs-office.js","labs-auto.js","career.js","progress.js","visuals.js","lesson-depth.js","practices.js","network-cards.js","lesson-structure.js","study.js","assessment-ui.js","parity.js","operations.js","i18n-en-course.js","i18n-en-labs.js","i18n-en-ref.js","app.js"];
 async function smoke(lang) {
   const els = {};
   const mk = () => ({ innerHTML:"", textContent:"", dataset:{}, style:{}, focus(){}, setAttribute(){}, querySelector(){return null} });
@@ -71,11 +71,12 @@ async function smoke(lang) {
     }
     assert(ctx.Labs.view(t,0).done);
   }
-  for(let i=0;i<10;i++){
-    run('custStep='+i+';go("customer")');
-    assert(els["#main"].innerHTML.includes("SD-"+(701+i)));
-  }
-  run("custStep=0");
+  run('go("customer")');
+  assert(els["#main"].innerHTML.includes("Customer LAB"));
+  run('go("workshift")');
+  assert(els["#main"].innerHTML.includes("INC-501"));
+  run('go("noclive")');
+  assert(els["#main"].innerHTML.includes("NOC Live"));
   return html.length;
 }
 (async () => {
