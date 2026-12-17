@@ -1,4 +1,4 @@
-# NExys V14 — Etapa 1.1: lección modelo redes/IP/DNS/DHCP (corrección pedagógica)
+# NExys V14 — Etapa 1.2: lección modelo redes/IP/DNS/DHCP (corrección pedagógica)
 
 Etapa 0 aprobada con observaciones por Violet; Etapa 1 autorizada (una sola lección modelo, sin migrar las otras 40).
 
@@ -20,6 +20,8 @@ python3 validador/validar_exportacion.py <nexys-contenido-academico-2026-12-17.j
 python3 tests/regresiones_validador.py
 node tests/test_etapa1.js
 node tests/test_etapa1_1.js
+node tests/test_etapa1_2.js
+python3 tests/test_layout_repo.py
 node tests/verificar_paridad.js
 node tests/smoke_demo.js
 ```

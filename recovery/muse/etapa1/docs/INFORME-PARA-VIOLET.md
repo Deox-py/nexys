@@ -169,3 +169,120 @@ ticket sin verificación rechazado y ticket legítimo aprobado.
 - Progreso solo en memoria; sin persistencia (igual que Etapa 1).
 - La demo sigue incrustando contenido (file://); la paridad automática es
   ahora la red de seguridad, con alcance declarado en el script.
+
+---
+
+# Etapa 1.2 — Evaluación híbrida determinista (auditoría de Violet sobre 426cf1b)
+
+Violet reprodujo 48+33+11+7+60 y el ZIP coincidía con GitHub, pero
+reprodujo 5 P0 y 2 P1 nuevos. Todos fueron reproducidos primero contra el
+código de 426cf1b (bicicleta 7/7, justificación impresora acreditada,
+`SERVICE_DOWN — dns` visible, transferencia de competencia gateway,
+acreditación tras reinicio con evidencias viejas, `nextIncident` capaz de
+generar HEALTHY para el segundo ticket) y corregidos sin tocar la
+exportación original, `main`, Codex V13.1 ni las otras 40 lecciones.
+Sin Etapa 2.
+
+## Arquitectura: evaluación híbrida determinista (sin IA ni APIs)
+1. **Evidencias registradas** vinculadas a intento+escenario+modo y al
+   estado del simulador al registrarse.
+2. **Selección estructurada** de hipótesis, síntoma y acción correctiva
+   (catálogos en el modelo canónico, `evaluacion.hibridaEtapa12`).
+3. **Tabla causal por avería** en el modelo y espejada en el motor:
+   hechos requeridos, verificación y **predicciones** (esperado) que se
+   contrastan con lo **observado** en el registro; además el estudiante
+   declara estructuradamente qué respondió cada sonda y se contrasta con
+   el registro real.
+4. **Acción correctiva seleccionada y ejecutada** en el simulador: una
+   acción incompatible no restablece el servicio ni cuenta como corrección.
+5. **Verificación posterior** registrada.
+6. **Redacción libre solo complementaria**: puede restar (irrelevante,
+   duplicada entre campos, contradictoria con diagnóstico/evidencia),
+   nunca aprobar por sí sola. El análisis usa léxicos finitos ES/PT de
+   conceptos y marcadores de conclusión/descarte, no regex acumuladas.
+
+## P0-01 · Filtración de la respuesta
+- `sim.js`: todo evento del registro lleva `visibility:'internal'`;
+  `observableLog(state, modo)` devuelve ninguno en autónoma/ticket y todos
+  en guiada (didáctico, etiquetado «registro interno»).
+- Salidas de comandos con variante `observable`: sin anotaciones que
+  interpreten la causa («DNS caído», «falla DNS, no la IP», «APIPA»,
+  «gateway caído») en ES ni PT; los datos crudos (169.254.x.x, timeouts)
+  siguen siendo la evidencia legítima.
+- La demo consume el log sin mostrarlo en evaluación y el campo de
+  evidencias ya no muestra códigos internos (`FALLA (DNS_DOWN)` → `FALLA`).
+
+## P0-02 · Ticket incoherente (bicicleta 7/7)
+- Relevancia de dominio por campo, duplicación entre campos (similitud),
+  contradicción explícita (afirmar sano el componente caído, concluir otra
+  causa, descartar la causa) y selección estructurada
+  síntoma/hipótesis/acción coherente con la tabla causal: puertas duras.
+- Los textos literales de Violet en ES y PT quedan rechazados con gates
+  `campo-irrelevante`, `campos-duplicados` y `causa-contradictoria`.
+
+## P0-03 · Justificación contradictoria (impresora)
+- La conclusión del texto debe ser compatible con el diagnóstico elegido:
+  concluir un componente ajeno (impresora) o descartar la causa elegida
+  bloquea el envío sin acreditar (ES y PT). Concluir otra avería del
+  catálogo cierra el intento como fallo, sin dar pie al descarte.
+
+## P0-04 · Transferencia indebida de competencias
+- `compEvidence()` ya no usa `progress.autonomous` ni el tipo del
+  escenario abierto (eliminados). Las competencias se calculan solo desde
+  el **historial de intentos completados** (`recordOutcome` /
+  `competencyEvidence`), cada uno con attemptId y scenarioId. Generar
+  GATEWAY_DOWN tras aprobar DNS no evidencia gateway.
+
+## P0-05 · Reinicio del simulador e interferencias
+- Reiniciar o cargar otro escenario **invalida** todo intento abierto.
+- Cada comando registrado lleva attemptId/scenarioId/modo; comandos de
+  otro intento, escenario o modo se rechazan al registrar.
+- La evidencia pre-corrección solo cuenta si el estado del simulador al
+  ejecutarla correspondía al incidente: evidencia reunida con la red sana
+  no prueba un DNS_DOWN.
+
+## P1-01 · Generador de tickets
+- `nextTicketIncident()` solo genera las 3 averías, nunca HEALTHY
+  (decisión documentada: sin ruta de falso positivo encubierta; HEALTHY
+  sigue existiendo en práctica autónoma).
+
+## P1-02 · Ruta de regresiones
+- La detección sube por los ancestros buscando el layout
+  `recovery/muse/` e incluye
+  `academic-content/exportacion-auditoria/`, omitida antes.
+- `tests/test_layout_repo.py` construye ese layout en un directorio limpio
+  y ejecuta las regresiones sin argumentos desde otro cwd: encuentra el
+  JSON en `academic-content/exportacion-auditoria/` y termina OK.
+
+## Pruebas (comandos reproducibles)
+```bash
+node tests/test_etapa1.js             # 48 pasan, 0 fallan
+node tests/test_etapa1_1.js           # 33 pasan, 0 fallan
+node tests/test_etapa1_2.js           # 50 pasan, 0 fallan (negativas P0/P1 ES+PT)
+node tests/verificar_paridad.js       # PARIDAD OK (79 comparaciones)
+node tests/smoke_demo.js              # Smoke demo: 15 pasan, 0 fallan
+python3 tests/regresiones_validador.py  # REGRESIONES: OK (7 casos)
+python3 tests/test_layout_repo.py     # LAYOUT REPO: OK
+```
+`test_etapa1_2.js` incluye la lógica anterior y los textos literales de
+Violet (bicicleta ES/PT, «DNS funciona perfectamente…», impresora/descarto
+el DNS ES/PT) demostrando antes/después, más caminos legítimos
+deterministas para DNS_DOWN, GATEWAY_DOWN, DHCP_OR_LINK y HEALTHY
+(autónoma) y tickets 7/7 de las 3 averías. La paridad modelo↔demo ahora
+compara también la tabla causal completa y los catálogos estructurados
+con etiquetas ES/PT (60 → 79 comparaciones). El smoke recorre la demo
+real incluyendo no-filtración en terminal y reinicio que invalida.
+
+## Limitaciones honestas
+- El análisis de texto complementario sigue sin ser comprensión semántica:
+  detecta irrelevancia, duplicación y contradicciones explícitas con
+  léxicos finitos; un texto de dominio bien construido pero falso en
+  matices podría no restar. La aprobación nunca depende de él: depende de
+  evidencia registrada, selección estructurada, predicciones vs observado,
+  acción ejecutada y verificación.
+- La declaración de observados y la selección estructurada las exige la
+  demo; el motor las valida cuando se proporcionan (compatibilidad con
+  las llamadas de las suites 1/1.1).
+- Sin prueba visual en navegador real (igual que 1.1: Playwright sin CDN);
+  verificación por smoke con stub DOM (15/15) y tests de lógica.
+- Progreso e historial solo en memoria; esquema persistente no implementado.

@@ -96,18 +96,57 @@ var REASON = {
              'Evidência-chave: ipconfig válido e ping gateway, ping 8.8.8.8 e nslookup respondem. Não há falha para reparar.')
 };
 
+/* Selección estructurada Etapa 1.2 (espejo del modelo canónico;
+   tests/verificar_paridad.js compara ids y etiquetas ES/PT). */
+var ACCIONES_UI = [
+  { id: 'reiniciar-servicio-dns', n: T('Reiniciar el servicio DNS', 'Reiniciar o serviço DNS') },
+  { id: 'escalar-dns-n2', n: T('Escalar el DNS a N2', 'Escalonar o DNS para N2') },
+  { id: 'reiniciar-gateway', n: T('Reiniciar el gateway/router', 'Reiniciar o gateway/roteador') },
+  { id: 'escalar-salida-proveedor', n: T('Escalar la salida al proveedor', 'Escalonar a saída ao provedor') },
+  { id: 'renovar-concesion-dhcp', n: T('Renovar la concesión DHCP', 'Renovar a concessão DHCP') },
+  { id: 'revisar-enlace-dhcp', n: T('Revisar enlace y servidor DHCP', 'Revisar enlace e servidor DHCP') },
+  { id: 'no-tocar-documentar', n: T('No tocar nada y documentar (sin avería)', 'Não tocar em nada e documentar (sem falha)') },
+  { id: 'reinstalar-windows', n: T('Reinstalar Windows', 'Reinstalar o Windows') },
+  { id: 'cambiar-impresora', n: T('Cambiar la impresora', 'Trocar a impressora') }
+];
+var SINTOMAS_UI = [
+  { id: 'no-abre-paginas', n: T('No abre ninguna página web', 'Não abre nenhuma página web') },
+  { id: 'hay-wifi-sin-internet', n: T('Hay Wi-Fi pero no hay internet', 'Tem Wi-Fi mas não tem internet') },
+  { id: 'sin-conexion-ip-rara', n: T('Sin conexión, IP rara 169.254.x.x', 'Sem conexão, IP estranho 169.254.x.x') },
+  { id: 'todo-funciona', n: T('Todo funciona, solo era una duda', 'Tudo funciona, era só uma dúvida') },
+  { id: 'impresora-no-imprime', n: T('La impresora no imprime', 'A impressora não imprime') }
+];
+function optionsHtml(list, placeholder) {
+  return '<option value="">' + esc(placeholder) + '</option>' + list.map(function (o) {
+    return '<option value="' + o.id + '">' + esc(t(o.n)) + '</option>'; }).join('');
+}
+
 /* Estado de la demo (progreso en memoria, sin datos personales) */
 var sim = Sim.createSim();
 var termLines = [], logShown = 0, playing = false, speed = 5, timer = null;
-var progress = { guided: null, autonomous: null, ticketScore: null, quiz: {} };
-var guidedHints = 0, autoScenario = null, diagramStep = -1;
+var progress = { guided: null, quiz: {} };
+var history = Ev.createHistory(), scenarioSeq = 0;
+var guidedHints = 0, diagramStep = -1;
 var attempts = { guided: null, auto: null, ticket: null }, activeAttempt = null, autoChosen = null;
 
+function evalOpen() {
+  return !!(activeAttempt && !activeAttempt.closed &&
+    (activeAttempt.mode === 'autonomous' || activeAttempt.mode === 'ticket'));
+}
 function flushLog() {
+  /* P0-01: el registro interno nombra la causa (SERVICE_DOWN — dns).
+     En evaluación se consume sin mostrar; en guiada se muestra como
+     apoyo didáctico, etiquetado como registro interno. */
+  var visible = Sim.observableLog(sim, evalOpen() ? activeAttempt.mode : 'guided');
   while (logShown < sim.log.length) {
     var e = sim.log[logShown++];
-    termLines.push({ cls: 'ev', txt: '[t=' + Sim.fmtClock(e.t) + '] ' + e.code + (e.detail ? ' — ' + e.detail : '') });
+    if (visible.indexOf(e) >= 0)
+      termLines.push({ cls: 'ev', txt: '[registro interno t=' + Sim.fmtClock(e.t) + '] ' + e.code + (e.detail ? ' — ' + e.detail : '') });
   }
+}
+function simSnapshot() {
+  return { dhcpUp: sim.dhcpUp, dnsUp: sim.dnsUp, gatewayUp: sim.gatewayUp,
+           configKind: sim.config ? sim.config.kind : null };
 }
 function say(txt, cls) { termLines.push({ cls: cls || '', txt: txt }); }
 
@@ -115,18 +154,23 @@ function runCommand(raw) {
   var cmd = raw.trim(); if (!cmd) return;
   say('C:\\> ' + cmd, 'in');
   var parts = cmd.toLowerCase().split(/\s+/), res = null;
+  var obs = evalOpen() ? { observable: true } : null;
   if (parts[0] === 'ipconfig' && parts[1] === '/renew') {
     say(Sim.renew(sim) ? t(T('Concesión renovada.', 'Concessão renovada.')) : t(T('No se pudo contactar el servidor DHCP.', 'Não foi possível contatar o servidor DHCP.')), Sim.hasValidLease(sim) ? 'good' : 'bad');
-    res = Sim.ipconfig(sim, lang);
-  } else if (parts[0] === 'ipconfig' && parts[1] === '/release') { Sim.release(sim); res = Sim.ipconfig(sim, lang); }
-  else if (parts[0] === 'ipconfig') res = Sim.ipconfig(sim, lang);
-  else if (parts[0] === 'ping' && parts[1]) res = Sim.ping(sim, parts[1], lang);
-  else if (parts[0] === 'nslookup' && parts[1]) res = Sim.nslookup(sim, parts[1], lang);
+    res = Sim.ipconfig(sim, lang, obs);
+  } else if (parts[0] === 'ipconfig' && parts[1] === '/release') { Sim.release(sim); res = Sim.ipconfig(sim, lang, obs); }
+  else if (parts[0] === 'ipconfig') res = Sim.ipconfig(sim, lang, obs);
+  else if (parts[0] === 'ping' && parts[1]) res = Sim.ping(sim, parts[1], lang, obs);
+  else if (parts[0] === 'nslookup' && parts[1]) res = Sim.nslookup(sim, parts[1], lang, obs);
   else if (parts[0] === 'help' || parts[0] === 'ayuda' || parts[0] === 'ajuda')
     res = { ok: true, lines: ['ipconfig · ipconfig /renew · ipconfig /release · ping <ip|nombre> · nslookup <nombre>'] };
   else res = { ok: false, lines: [t(T('Comando no reconocido. Prueba: ipconfig, ping 8.8.8.8, ping google.com, nslookup google.com', 'Comando não reconhecido. Tente: ipconfig, ping 8.8.8.8, ping google.com, nslookup google.com'))] };
   if (res) res.lines.forEach(function (l) { say(l, res.ok ? 'good' : 'bad'); });
-  if (activeAttempt && res) { Ev.recordCommand(activeAttempt, cmd, res); renderEvidence(); }
+  if (activeAttempt && res) {
+    Ev.recordCommand(activeAttempt, cmd, res,
+      { scenarioId: activeAttempt.scenarioId, mode: activeAttempt.mode, simState: simSnapshot() });
+    renderEvidence();
+  }
   flushLog(); renderSim();
 }
 
@@ -196,6 +240,8 @@ function checkDiag(prefix, chosen) {
   var fb = document.getElementById(prefix + '-feedback');
   var correct = chosen === expected;
   progress.guided = correct;
+  if (correct && attempts.guided)
+    Ev.recordOutcome(history, attempts.guided, { accredited: true });
   fb.className = 'feedback ' + (correct ? 'good' : 'bad');
   fb.innerHTML = '<b>' + (correct ? t(T('Diagnóstico correcto.', 'Diagnóstico correto.')) : t(T('No es ese. Revisa la evidencia en orden: ipconfig → ping gateway → ping 8.8.8.8 → nslookup.', 'Não é esse. Revise a evidência em ordem: ipconfig → ping gateway → ping 8.8.8.8 → nslookup.'))) +
     '</b><br>' + esc(t(REASON[expected])) +
@@ -203,9 +249,17 @@ function checkDiag(prefix, chosen) {
   renderComps();
 }
 
+function invalidateOpenAttempts(reason) {
+  ['guided', 'auto', 'ticket'].forEach(function (k) {
+    if (attempts[k]) Ev.invalidateAttempt(attempts[k], reason);
+  });
+}
 function setupScenario(kind, mode) {
+  /* Cambiar de escenario invalida cualquier intento abierto: su evidencia
+     ya no describe el simulador actual (P0-05). */
+  invalidateOpenAttempts('nuevo-escenario');
   sim = Sim.createSim(); termLines = []; logShown = 0; stopClock();
-  activeAttempt = Ev.createAttempt(kind, mode || 'guided');
+  activeAttempt = Ev.createAttempt(kind, mode || 'guided', 'escenario-' + (++scenarioSeq));
   attempts[mode === 'autonomous' ? 'auto' : mode === 'ticket' ? 'ticket' : 'guided'] = activeAttempt;
   if (kind === 'DNS_DOWN') { Sim.connect(sim); Sim.setService(sim, 'dns', false); }
   else if (kind === 'GATEWAY_DOWN') { Sim.connect(sim); Sim.setService(sim, 'gateway', false); }
@@ -221,14 +275,16 @@ function stopClock() { playing = false; if (timer) { clearInterval(timer); timer
   var b = document.getElementById('btn-play'); if (b) b.textContent = t(T('▶ Reloj acelerado', '▶ Relógio acelerado')); }
 
 function compEvidence() {
+  /* P0-04: solo intentos completados y registrados en el historial.
+     Generar un escenario nuevo no acredita nada y el tipo del escenario
+     abierto nunca se consulta aquí. */
   var ev = {};
   COMPS.forEach(function (c) { ev[c.id] = []; });
   QUIZ.forEach(function (q, i) { if (progress.quiz[i] === true) ev[q.comp].push('q-' + (i + 1)); });
-  if (progress.guided) ev['comp-dns-vs-ip'].push(t(T('práctica guiada', 'prática guiada')));
-  if (progress.autonomous) { ev['comp-diagnostico-ordenado'].push(t(T('práctica autónoma', 'prática autônoma')));
-    if (autoScenario === 'GATEWAY_DOWN') ev['comp-gateway-lan'].push(t(T('escenario gateway', 'cenário gateway')));
-    if (autoScenario === 'DHCP_OR_LINK') ev['comp-dhcp-concesion'].push(t(T('escenario APIPA', 'cenário APIPA'))); }
-  if (progress.ticketScore !== null && progress.ticketScore >= 5) ev['comp-diagnostico-ordenado'].push(t(T('ticket con rúbrica', 'ticket com rubrica')));
+  var fromHistory = Ev.competencyEvidence(history);
+  Object.keys(fromHistory).forEach(function (comp) {
+    if (ev[comp]) ev[comp] = ev[comp].concat(fromHistory[comp]);
+  });
   if (progress.quiz[4] && progress.quiz[5]) ev['comp-ip-mascara-gateway'].push(t(T('preguntas IP/gateway', 'perguntas IP/gateway')));
   return ev;
 }
@@ -315,6 +371,22 @@ function render() {
     '<p><small class="note">' + t(T('Reglas: investiga primero en la terminal (ipconfig → ping gateway → ping 8.8.8.8 → nslookup); los interruptores de avería están ocultos; un solo envío cierra el intento y si fallas no se revela la causa: tocará otro incidente.',
       'Regras: investigue primeiro no terminal (ipconfig → ping gateway → ping 8.8.8.8 → nslookup); os interruptores de falha estão ocultos; um único envio fecha a tentativa e se errar a causa não é revelada: virá outro incidente.')) + '</small></p>' +
     diagButtons('auto') +
+    '<label>' + t(T('Declara lo que observaste en la terminal (se contrasta con el registro real)', 'Declare o que observou no terminal (é contrastado com o registro real)')) + '</label>' +
+    '<div class="row">' +
+    '<label style="flex:1">ipconfig <select id="obs-ipconfig">' +
+      '<option value="sin-probar">' + t(T('sin probar', 'sem testar')) + '</option>' +
+      '<option value="valida">' + t(T('IP válida 192.168.1.x', 'IP válido 192.168.1.x')) + '</option>' +
+      '<option value="apipa">169.254.x.x</option></select></label>' +
+    '<label style="flex:1">ping gateway <select id="obs-ping-gateway">' +
+      '<option value="sin-probar">' + t(T('sin probar', 'sem testar')) + '</option>' +
+      '<option value="ok">OK</option><option value="fail">' + t(T('falla', 'falha')) + '</option></select></label>' +
+    '<label style="flex:1">ping 8.8.8.8 <select id="obs-ping-ext">' +
+      '<option value="sin-probar">' + t(T('sin probar', 'sem testar')) + '</option>' +
+      '<option value="ok">OK</option><option value="fail">' + t(T('falla', 'falha')) + '</option></select></label>' +
+    '<label style="flex:1">nslookup <select id="obs-nslookup">' +
+      '<option value="sin-probar">' + t(T('sin probar', 'sem testar')) + '</option>' +
+      '<option value="ok">OK</option><option value="fail">' + t(T('falla', 'falha')) + '</option></select></label>' +
+    '</div>' +
     '<label>' + t(T('Justificación con tu evidencia (qué comandos ejecutaste y qué respondieron)', 'Justificativa com sua evidência (quais comandos executou e o que responderam)')) + '</label>' +
     '<textarea id="auto-just" rows="3"></textarea>' +
     '<div class="row"><button id="btn-auto-submit" class="primary">' + t(T('Enviar diagnóstico (único envío)', 'Enviar diagnóstico (envio único)')) + '</button></div>' +
@@ -327,9 +399,15 @@ function render() {
       'Carregue o incidente, investigue no terminal, aplique a correção e verifique com outro comando. As evidências são registradas dos seus comandos: não dá para inventar escrevendo.')) + '</p>' +
     '<div class="row"><button id="btn-ticket-load" class="primary">' + t(T('Cargar incidente del ticket', 'Carregar incidente do ticket')) + '</button>' +
     '<button id="btn-ticket-fix">' + t(T('Aplicar corrección / escalar', 'Aplicar correção / escalonar')) + '</button></div>' +
+    '<label>' + t(T('Síntoma reportado (selección estructurada)', 'Sintoma relatado (seleção estruturada)')) + '</label>' +
+    '<select id="tk-sintoma-id">' + optionsHtml(SINTOMAS_UI, t(T('— elige el síntoma —', '— escolha o sintoma —'))) + '</select>' +
     '<label>' + t(T('Síntoma (palabras del usuario)', 'Sintoma (palavras do usuário)')) + '</label><textarea id="tk-sintoma" rows="2"></textarea>' +
     '<label>' + t(T('Evidencias registradas del simulador (automáticas)', 'Evidências registradas do simulador (automáticas)')) + '</label><textarea id="tk-evidencia" rows="3" readonly></textarea>' +
+    '<label>' + t(T('Hipótesis / diagnóstico (selección estructurada)', 'Hipótese / diagnóstico (seleção estruturada)')) + '</label>' +
+    '<select id="tk-hipotesis">' + optionsHtml(DIAG_OPTS.map(function (o) { return { id: o.id, n: o.n }; }), t(T('— elige tu diagnóstico —', '— escolha seu diagnóstico —'))) + '</select>' +
     '<label>' + t(T('Causa raíz', 'Causa raiz')) + '</label><textarea id="tk-causa" rows="2"></textarea>' +
+    '<label>' + t(T('Acción correctiva (selección estructurada; se ejecuta con «Aplicar corrección»)', 'Ação corretiva (seleção estruturada; executa com «Aplicar correção»)')) + '</label>' +
+    '<select id="tk-accion-id">' + optionsHtml(ACCIONES_UI, t(T('— elige la acción —', '— escolha a ação —'))) + '</select>' +
     '<label>' + t(T('Acción tomada o escalado', 'Ação tomada ou escalonamento')) + '</label><textarea id="tk-accion" rows="2"></textarea>' +
     '<label>' + t(T('Verificación posterior', 'Verificação posterior')) + '</label><textarea id="tk-verificacion" rows="2"></textarea>' +
     '<div class="row"><button id="btn-ticket" class="primary">' + t(T('Evaluar con rúbrica', 'Avaliar com rubrica')) + '</button></div>' +
@@ -361,17 +439,26 @@ var GATE_MSG = {
   'evidencia-incompleta-o-incoherente': T('Evidencia incompleta: falta parte del diagnóstico ordenado (ipconfig/ping/nslookup según el fallo).', 'Evidência incompleta: falta parte do diagnóstico ordenado (ipconfig/ping/nslookup conforme a falha).'),
   'causa-no-coherente': T('La causa escrita no coincide con la evidencia registrada.', 'A causa escrita não coincide com a evidência registrada.'),
   'causa-sin-evidencia-citada': T('La causa no cita resultados reales de tus comandos.', 'A causa não cita resultados reais dos seus comandos.'),
-  'sin-verificacion-posterior': T('Sin verificación posterior: aplica la corrección y comprueba con un comando que responda OK.', 'Sem verificação posterior: aplique a correção e comprove com um comando que responda OK.')
+  'sin-verificacion-posterior': T('Sin verificación posterior: aplica la corrección y comprueba con un comando que responda OK.', 'Sem verificação posterior: aplique a correção e comprove com um comando que responda OK.'),
+  'intento-invalidado': T('Intento invalidado: el simulador se reinició o cambió el escenario. Carga un incidente nuevo e investiga de nuevo.', 'Tentativa invalidada: o simulador reiniciou ou o cenário mudou. Carregue um incidente novo e investigue de novo.'),
+  'hipotesis-no-coherente': T('La hipótesis estructurada no coincide con la evidencia registrada.', 'A hipótese estruturada não coincide com a evidência registrada.'),
+  'sintoma-estructurado-incoherente': T('El síntoma estructurado no corresponde a este incidente.', 'O sintoma estruturado não corresponde a este incidente.'),
+  'accion-estructurada-incoherente': T('La acción correctiva seleccionada no corresponde a la causa.', 'A ação corretiva selecionada não corresponde à causa.'),
+  'accion-declarada-distinta-de-la-ejecutada': T('La acción declarada no es la que ejecutaste en el simulador.', 'A ação declarada não é a que você executou no simulador.')
 };
 function gateText(g) {
   if (GATE_MSG[g]) return t(GATE_MSG[g]);
   if (g.indexOf('texto-') === 0) return t(T('Texto rechazado por relleno/repetición en: ', 'Texto rejeitado por enchimento/repetição em: ')) + g.slice(6);
+  if (g.indexOf('campo-irrelevante:') === 0) return t(T('Campo irrelevante, no describe el incidente: ', 'Campo irrelevante, não descreve o incidente: ')) + g.split(':')[1];
+  if (g.indexOf('campos-duplicados:') === 0) return t(T('Campos duplicados entre sí: ', 'Campos duplicados entre si: ')) + g.split(':')[1];
+  if (g.indexOf('causa-contradictoria') === 0 || g.indexOf('sintoma-contradictorio') === 0)
+    return t(T('El texto contradice tu diagnóstico o la evidencia registrada.', 'O texto contradiz seu diagnóstico ou a evidência registrada.'));
   return g;
 }
 function renderEvidence() {
   var el = document.getElementById('tk-evidencia'); if (!el || !attempts.ticket) return;
   el.value = attempts.ticket.commands.map(function (c) {
-    return (c.phase === 'post' ? '[verificación] ' : '') + c.raw + ' -> ' + (c.ok ? 'OK' : 'FALLA (' + c.reason + ')');
+    return (c.phase === 'post' ? '[verificación] ' : '') + c.raw + ' -> ' + (c.ok ? 'OK' : 'FALLA');
   }).join('\n');
 }
 
@@ -398,7 +485,14 @@ function bind() {
     timer = setInterval(function () { Sim.advance(sim, speed); flushLog(); renderSim(); }, 1000);
   };
   document.getElementById('btn-reset').onclick = function () {
-    sim = Sim.createSim(); termLines = []; logShown = 0; stopClock(); renderSim();
+    /* P0-05: reiniciar invalida el intento abierto; su evidencia ya no
+       describe el estado actual y no puede acreditar nada. */
+    invalidateOpenAttempts('reinicio-simulador');
+    activeAttempt = null;
+    sim = Sim.createSim(); termLines = []; logShown = 0; stopClock();
+    say(t(T('— Simulador reiniciado. Todo intento abierto quedó invalidado: carga un escenario nuevo. —',
+            '— Simulador reiniciado. Toda tentativa aberta foi invalidada: carregue um cenário novo. —')), 'ev');
+    renderSim(); renderComps();
   };
   document.getElementById('term-form').onsubmit = function (e) {
     e.preventDefault(); var inp = document.getElementById('term-in');
@@ -422,11 +516,14 @@ function bind() {
   };
   document.getElementById('btn-auto').onclick = function () {
     var prev = attempts.auto ? attempts.auto.kind : null;
-    autoScenario = prev ? Ev.nextIncident(prev) : Ev.KINDS[Math.floor(Math.random() * Ev.KINDS.length)];
+    var kind = prev ? Ev.nextIncident(prev) : Ev.KINDS[Math.floor(Math.random() * Ev.KINDS.length)];
     autoChosen = null;
     document.getElementById('auto-feedback').innerHTML = '';
     document.getElementById('auto-just').value = '';
-    setupScenario(autoScenario, 'autonomous');
+    ['obs-ipconfig', 'obs-ping-gateway', 'obs-ping-ext', 'obs-nslookup'].forEach(function (id) {
+      document.getElementById(id).value = 'sin-probar'; });
+    setupScenario(kind, 'autonomous');
+    renderComps(); // generar el escenario no acredita nada (P0-04)
   };
   document.getElementById('btn-auto-hint').onclick = function () {
     if (!attempts.auto || attempts.auto.closed) return;
@@ -439,11 +536,26 @@ function bind() {
     var fb = document.getElementById('auto-feedback');
     if (!attempts.auto) { fb.innerHTML = '<div class="feedback bad">' + esc(t(T('Carga primero una variante.', 'Carregue primeiro uma variante.'))) + '</div>'; return; }
     if (!autoChosen) { fb.innerHTML = '<div class="feedback bad">' + esc(t(T('Elige un diagnóstico antes de enviar.', 'Escolha um diagnóstico antes de enviar.'))) + '</div>'; return; }
-    var res = Ev.submitAutonomous(attempts.auto, autoChosen, document.getElementById('auto-just').value);
+    var res = Ev.submitAutonomous(attempts.auto, autoChosen, document.getElementById('auto-just').value,
+      { observados: {
+          'ipconfig': document.getElementById('obs-ipconfig').value,
+          'ping-gateway': document.getElementById('obs-ping-gateway').value,
+          'ping-ext': document.getElementById('obs-ping-ext').value,
+          'nslookup': document.getElementById('obs-nslookup').value } });
     if (res.status === 'blocked-evidence') {
       fb.innerHTML = '<div class="feedback bad"><b>' + esc(t(T('Investigación insuficiente: no se envió nada.', 'Investigação insuficiente: nada foi enviado.'))) + '</b><br>' +
         esc(t(T('Ejecuta en la terminal el diagnóstico ordenado completo (ipconfig, ping a la LAN/gateway, ping 8.8.8.8 y nslookup) y vuelve a enviar. Tu intento sigue abierto.',
                 'Execute no terminal o diagnóstico ordenado completo (ipconfig, ping para LAN/gateway, ping 8.8.8.8 e nslookup) e envie de novo. Sua tentativa segue aberta.'))) + '</div>';
+      return;
+    }
+    if (res.status === 'invalidated') {
+      fb.innerHTML = '<div class="feedback bad"><b>' + esc(t(T('Intento invalidado.', 'Tentativa invalidada.'))) + '</b><br>' +
+        esc(t(T('El simulador se reinició o cambió el escenario: carga una variante nueva e investiga de nuevo.', 'O simulador reiniciou ou o cenário mudou: carregue uma variante nova e investigue de novo.'))) + '</div>';
+      return;
+    }
+    if (res.status === 'blocked-observation') {
+      fb.innerHTML = '<div class="feedback bad"><b>' + esc(t(T('Tu declaración no coincide con el registro.', 'Sua declaração não coincide com o registro.'))) + '</b><br>' +
+        esc(t(T('Revisa en la terminal qué respondió cada comando y declara eso. Tu intento sigue abierto.', 'Revise no terminal o que respondeu cada comando e declare isso. Sua tentativa segue aberta.'))) + '</div>';
       return;
     }
     if (res.status === 'blocked-justification') {
@@ -452,7 +564,7 @@ function bind() {
                 'Cite resultados reais dos seus comandos (ex.: o que respondeu o ping por IP e o que fez o nslookup). Sem enchimento e sem inventar evidência.'))) + '</div>';
       return;
     }
-    progress.autonomous = res.accredited;
+    Ev.recordOutcome(history, attempts.auto, res);
     renderSim(); renderComps();
     if (res.status === 'accredited')
       fb.innerHTML = '<div class="feedback good"><b>' + esc(t(T('Competencia acreditada con evidencia propia.', 'Competência creditada com evidência própria.'))) + '</b><br>' + esc(t(REASON[attempts.auto.kind])) + '</div>';
@@ -482,13 +594,31 @@ function bind() {
   });
   document.getElementById('btn-ticket-load').onclick = function () {
     var prev = attempts.ticket ? attempts.ticket.kind : null;
-    var kind = prev ? Ev.nextIncident(prev) : Ev.KINDS[Math.floor(Math.random() * 3)]; // con fallo: hay corrección que verificar
-    setupScenario(kind, 'ticket'); renderEvidence();
+    /* P1-01: el ticket exige avería y corrección verificable; el generador
+       de tickets nunca produce HEALTHY. */
+    var kind = Ev.nextTicketIncident(prev);
+    setupScenario(kind, 'ticket'); renderEvidence(); renderComps();
     document.getElementById('ticket-feedback').innerHTML = '';
+    ['tk-sintoma-id', 'tk-hipotesis', 'tk-accion-id'].forEach(function (id) {
+      document.getElementById(id).value = ''; });
   };
   document.getElementById('btn-ticket-fix').onclick = function () {
     if (!attempts.ticket) return;
-    Ev.applyFix(attempts.ticket);
+    var accionId = document.getElementById('tk-accion-id').value;
+    if (!accionId) {
+      document.getElementById('ticket-feedback').innerHTML = '<div class="feedback bad">' +
+        esc(t(T('Elige primero la acción correctiva estructurada.', 'Escolha primeiro a ação corretiva estruturada.'))) + '</div>';
+      return;
+    }
+    var applied = Ev.applyFix(attempts.ticket, accionId);
+    if (!applied.ok) {
+      /* La acción no restablece el servicio: resultado observable, sin
+         revelar la causa. Queda registrada como intento. */
+      say(t(T('— La acción ejecutada no restableció el servicio. Verifica con un comando y reconsidera. —',
+              '— A ação executada não restabeleceu o serviço. Verifique com um comando e reconsidere. —')), 'ev');
+      flushLog(); renderSim();
+      return;
+    }
     Sim.setService(sim, 'dhcp', true); Sim.setService(sim, 'dns', true); Sim.setService(sim, 'gateway', true);
     if (!Sim.hasValidLease(sim)) Sim.renew(sim);
     say(t(T('— Corrección aplicada/escalada. Verifica ahora con un comando (nslookup / ping). —',
@@ -502,11 +632,19 @@ function bind() {
         'Carregue primeiro o incidente do ticket e investigue no terminal.'))) + '</div>'; return;
     }
     var v = function (id) { return document.getElementById(id).value.trim(); };
+    if (!v('tk-sintoma-id') || !v('tk-hipotesis') || !v('tk-accion-id')) {
+      fb.innerHTML = '<div class="feedback bad">' +
+        esc(t(T('Completa la selección estructurada: síntoma, hipótesis y acción correctiva.', 'Complete a seleção estruturada: sintoma, hipótese e ação corretiva.'))) + '</div>';
+      return;
+    }
     var res = Ev.evaluateTicket(attempts.ticket, {
       sintoma: v('tk-sintoma'), causa: v('tk-causa'),
-      accion: v('tk-accion'), verificacion: v('tk-verificacion') });
-    if (res.pass) { attempts.ticket.closed = true; progress.ticketScore = res.score; }
-    else progress.ticketScore = null;
+      accion: v('tk-accion'), verificacion: v('tk-verificacion'),
+      sintomaId: v('tk-sintoma-id'), hipotesis: v('tk-hipotesis'), accionId: v('tk-accion-id') });
+    if (res.pass) {
+      attempts.ticket.closed = true;
+      Ev.recordOutcome(history, attempts.ticket, res);
+    }
     var names = { 'rub-sintoma': T('Síntoma descrito', 'Sintoma descrito'),
       'rub-evidencias': T('Evidencias reales registradas y coherentes', 'Evidências reais registradas e coerentes'),
       'rub-causa': T('Causa raíz coherente con la evidencia', 'Causa raiz coerente com a evidência'),

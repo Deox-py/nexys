@@ -32,10 +32,24 @@
     };
   }
 
+  /* Registro INTERNO del simulador (Etapa 1.2, P0-01): los eventos llevan
+     visibility:'internal' porque nombran la causa (SERVICE_DOWN — dns,
+     DHCP_NO_OFFER...). Solo son observables las salidas de los comandos que
+     el estudiante ejecuta. En práctica guiada la demo puede mostrar el
+     registro interno con fines didácticos; en evaluación autónoma/ticket
+     jamás: filtraría la respuesta. */
   function emit(state, code, detail) {
-    var ev = { t: state.t, code: code, detail: detail || '' };
+    var ev = { t: state.t, code: code, detail: detail || '', visibility: 'internal' };
     state.log.push(ev);
     return ev;
+  }
+
+  /* Eventos que la interfaz puede mostrar según el modo. Evaluación
+     (autonomous/ticket) -> ninguno interno; guiada/libre -> todos. */
+  function observableLog(state, mode) {
+    if (mode === 'autonomous' || mode === 'ticket')
+      return state.log.filter(function (e) { return e.visibility === 'observable'; });
+    return state.log.slice();
   }
 
   function grantLease(state, via) {
@@ -175,7 +189,11 @@
       gwTimeout:'Tiempo de espera agotado: el gateway no responde.',
       lanNote:'misma LAN: no necesita gateway ni DNS', extNote:'por número: no necesita DNS',
       extTimeout:'Tiempo de espera agotado: sin salida de la LAN (gateway caído).',
-      nameNote:'nombre resuelto por DNS' },
+      nameNote:'nombre resuelto por DNS',
+      obsTimeout:'Tiempo de espera agotado para esta solicitud.',
+      obsHostFail:'No se pudo encontrar el host ', obsHostFail2:'. Compruebe el nombre y vuelva a intentarlo.',
+      obsNoDns:'*** Sin servidor DNS configurado.',
+      obsDnsTimeout:'*** La solicitud a ', obsDnsTimeout2:' agotó el tiempo de espera.' },
     pt: { adapter:'Adaptador Ethernet (simulado):', noConfig:'   Estado: sem configuração (execute conectar / ipconfig /renew)',
       ipv4:'   Endereço IPv4 . . . . . . : ', apipa:'  (APIPA, autoconfigurado)', mask:'   Máscara de sub-rede . . . : ',
       gw:'   Gateway padrão . . . . . : ', none:'(nenhum)', dns:'   Servidor DNS . . . . . . : ', dnsNone:'(nenhum)',
@@ -191,7 +209,11 @@
       gwTimeout:'Tempo de espera esgotado: o gateway não responde.',
       lanNote:'mesma LAN: não precisa de gateway nem DNS', extNote:'por número: não precisa de DNS',
       extTimeout:'Tempo de espera esgotado: sem saída da LAN (gateway caído).',
-      nameNote:'nome resolvido pelo DNS' }
+      nameNote:'nome resolvido pelo DNS',
+      obsTimeout:'Tempo de espera esgotado para esta solicitação.',
+      obsHostFail:'Não foi possível encontrar o host ', obsHostFail2:'. Verifique o nome e tente de novo.',
+      obsNoDns:'*** Sem servidor DNS configurado.',
+      obsDnsTimeout:'*** A solicitação para ', obsDnsTimeout2:' esgotou o tempo de espera.' }
   };
   function L(lang) { return STR[lang] || STR.es; }
 
@@ -201,31 +223,36 @@
     return p(h) + ':' + p(m) + ':' + p(ss);
   }
 
-  function ipconfig(state, lang) {
-    var T = L(lang);
+  /* opts.observable=true (evaluación): salida tal como la vería un técnico,
+     sin anotaciones didácticas que interpreten la causa («APIPA»,
+     «DNS caído», «falla DNS, no la IP»...). Los datos crudos (IP 169.254,
+     timeouts) sí son observables: son la evidencia legítima. */
+  function ipconfig(state, lang, opts) {
+    var T = L(lang), obs = !!(opts && opts.observable);
     var c = state.config, lines = [];
     lines.push(T.adapter);
     if (!c) { lines.push(T.noConfig); return { ok: false, lines: lines }; }
-    lines.push(T.ipv4 + c.ip + (c.kind === 'apipa' ? T.apipa : ''));
+    lines.push(T.ipv4 + c.ip + (!obs && c.kind === 'apipa' ? T.apipa : ''));
     lines.push(T.mask + c.mask);
     lines.push(T.gw + (c.gateway || T.none));
     lines.push(T.dns + (c.dns || T.dnsNone));
     if (c.kind === 'dhcp') {
       lines.push(T.lease + fmtClock(c.obtainedAt) + T.expires + fmtClock(c.expiresAt) +
-                 '  (T1 t=' + fmtClock(c.t1At) + ', T2 t=' + fmtClock(c.t2At) + ', ' + T.phase + c.phase + ')');
+                 (obs ? '' : '  (T1 t=' + fmtClock(c.t1At) + ', T2 t=' + fmtClock(c.t2At) + ', ' + T.phase + c.phase + ')'));
     }
     return { ok: c.kind === 'dhcp', lines: lines };
   }
 
   function isIp(s) { return /^\d{1,3}(\.\d{1,3}){3}$/.test(s); }
 
-  function nslookup(state, name, lang) {
-    var T = L(lang);
+  function nslookup(state, name, lang, opts) {
+    var T = L(lang), obs = !!(opts && opts.observable);
     var c = state.config;
     if (!c || c.kind !== 'dhcp' || !c.dns)
-      return { ok: false, reason: 'NO_DNS_SERVER', lines: [T.noDns] };
+      return { ok: false, reason: 'NO_DNS_SERVER', lines: [obs ? T.obsNoDns : T.noDns] };
     if (!state.dnsUp)
-      return { ok: false, reason: 'DNS_DOWN', lines: [T.server + c.dns, T.dnsTimeout + c.dns + T.dnsTimeout2] };
+      return { ok: false, reason: 'DNS_DOWN', lines: [T.server + c.dns,
+        obs ? T.obsDnsTimeout + c.dns + T.obsDnsTimeout2 : T.dnsTimeout + c.dns + T.dnsTimeout2] };
     var ip = state.cfg.dnsRecords[name];
     if (!ip) return { ok: false, reason: 'NXDOMAIN', lines: [T.server + c.dns, T.nx + name + T.nx2] };
     return { ok: true, ip: ip, lines: [T.server + c.dns, T.name + name, T.addr + ip] };
@@ -233,31 +260,32 @@
 
   /* ping a: IP de LAN, gateway, IP de internet o nombre.
      Devuelve {ok, reason, lines}. DNS != conectividad IP. */
-  function ping(state, target, lang) {
-    var T = L(lang);
+  function ping(state, target, lang, opts) {
+    var T = L(lang), obs = !!(opts && opts.observable);
     var c = state.config;
     function fail(reason, msg) { return { ok: false, reason: reason, lines: [T.pinging + target + ':', '   ' + msg] }; }
     function ok(ip, note) {
       return { ok: true, reason: 'OK', lines: [T.pinging + target + (ip && ip !== target ? ' [' + ip + ']' : '') + ':',
-        T.reply + (ip || target) + T.reply2 + (note ? '  (' + note + ')' : '')] };
+        T.reply + (ip || target) + T.reply2 + (!obs && note ? '  (' + note + ')' : '')] };
     }
     if (!c) return fail('NO_CONFIG', T.noIp);
     if (c.kind === 'apipa')
-      return fail('APIPA', T.apipaPing + target + '.');
+      return fail('APIPA', obs ? T.obsTimeout : T.apipaPing + target + '.');
     if (!isIp(target)) { // nombre: primero DNS, después ruta
-      var r = nslookup(state, target, lang);
+      var r = nslookup(state, target, lang, opts);
       if (!r.ok) return fail(r.reason === 'DNS_DOWN' ? 'DNS_DOWN' : r.reason,
-        T.hostFail + target + T.hostFail2);
-      if (!state.gatewayUp) return fail('GATEWAY_DOWN', T.resolvedNoGw + r.ip + T.resolvedNoGw2);
+        obs ? T.obsHostFail + target + T.obsHostFail2 : T.hostFail + target + T.hostFail2);
+      if (!state.gatewayUp) return fail('GATEWAY_DOWN',
+        obs ? T.obsTimeout : T.resolvedNoGw + r.ip + T.resolvedNoGw2);
       return ok(r.ip, T.nameNote);
     }
     if (target === c.gateway)
-      return state.gatewayUp ? ok(target) : fail('GATEWAY_DOWN', T.gwTimeout);
+      return state.gatewayUp ? ok(target) : fail('GATEWAY_DOWN', obs ? T.obsTimeout : T.gwTimeout);
     if (target === state.cfg.lanPeer || target === c.dns)
       return ok(target, T.lanNote);
     // IP externa: necesita gateway, no necesita DNS
     return state.gatewayUp ? ok(target, T.extNote)
-      : fail('GATEWAY_DOWN', T.extTimeout);
+      : fail('GATEWAY_DOWN', obs ? T.obsTimeout : T.extTimeout);
   }
 
   /* Diagnóstico razonado a partir de evidencias (para retroalimentación). */
@@ -272,5 +300,6 @@
 
   return { DEFAULTS: DEFAULTS, createSim: createSim, connect: connect, release: release,
            renew: renew, setService: setService, advance: advance, hasValidLease: hasValidLease,
-           ipconfig: ipconfig, ping: ping, nslookup: nslookup, diagnose: diagnose, fmtClock: fmtClock, STR: STR };
+           ipconfig: ipconfig, ping: ping, nslookup: nslookup, diagnose: diagnose, fmtClock: fmtClock,
+           observableLog: observableLog, STR: STR };
 });

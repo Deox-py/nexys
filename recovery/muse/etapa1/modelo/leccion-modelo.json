@@ -2,7 +2,7 @@
   "meta": {
     "id": "cero-internet",
     "sourceLessonId": "cero-internet",
-    "versionModelo": "v14-etapa1.1",
+    "versionModelo": "v14-etapa1.2",
     "title": {
       "es": "Desde cero: qué es internet de verdad (y una red)",
       "pt": "Do zero: o que é a internet de verdade (e uma rede)"
@@ -1331,6 +1331,265 @@
       "antiRelleno": {
         "es": "Texto repetitivo, de baja diversidad léxica o que cita evidencia no registrada se rechaza; no basta longitud ni palabras clave.",
         "pt": "Texto repetitivo, de baixa diversidade léxica ou que cita evidência não registrada é rejeitado; não basta comprimento nem palavras-chave."
+      }
+    },
+    "hibridaEtapa12": {
+      "descripcion": {
+        "es": "Evaluación híbrida determinista sin IA ni APIs externas: evidencias registradas vinculadas a intento/escenario/modo, selección estructurada de hipótesis/síntoma/acción, tabla causal con resultados esperados vs observados, acción correctiva ejecutada en el simulador, verificación posterior y redacción libre solo complementaria (puede restar, nunca aprobar sola).",
+        "pt": "Avaliação híbrida determinista sem IA nem APIs externas: evidências registradas vinculadas a tentativa/cenário/modo, seleção estruturada de hipótese/sintoma/ação, tabela causal com resultados esperados vs observados, ação corretiva executada no simulador, verificação posterior e redação livre apenas complementar (pode subtrair, nunca aprovar sozinha)."
+      },
+      "tablaCausal": {
+        "DNS_DOWN": {
+          "componente": "dns",
+          "competencia": "comp-dns-vs-ip",
+          "requerido": [
+            [
+              "ip-valida",
+              "ping-ext-ok"
+            ],
+            [
+              "ping-ext-ok"
+            ],
+            [
+              "nslookup-fail",
+              "ping-nombre-fail"
+            ]
+          ],
+          "verificacion": [
+            "nslookup-ok",
+            "ping-nombre-ok"
+          ],
+          "predicciones": {
+            "ip-valida": true,
+            "ping-ext-ok": true,
+            "ping-gateway-ok": true,
+            "nslookup-ok": false,
+            "ping-nombre-ok": false
+          },
+          "acciones": [
+            "reiniciar-servicio-dns",
+            "escalar-dns-n2"
+          ],
+          "sintomas": [
+            "no-abre-paginas",
+            "hay-wifi-sin-internet"
+          ]
+        },
+        "GATEWAY_DOWN": {
+          "componente": "gateway",
+          "competencia": "comp-gateway-lan",
+          "requerido": [
+            [
+              "ip-valida",
+              "ping-lan-ok"
+            ],
+            [
+              "ping-lan-ok"
+            ],
+            [
+              "ping-gateway-fail",
+              "ping-ext-fail"
+            ]
+          ],
+          "verificacion": [
+            "ping-ext-ok",
+            "ping-gateway-ok"
+          ],
+          "predicciones": {
+            "ip-valida": true,
+            "ping-lan-ok": true,
+            "nslookup-ok": true,
+            "ping-gateway-ok": false,
+            "ping-ext-ok": false
+          },
+          "acciones": [
+            "reiniciar-gateway",
+            "escalar-salida-proveedor"
+          ],
+          "sintomas": [
+            "no-abre-paginas",
+            "hay-wifi-sin-internet"
+          ]
+        },
+        "DHCP_OR_LINK": {
+          "componente": "dhcp",
+          "competencia": "comp-dhcp-concesion",
+          "requerido": [
+            [
+              "apipa"
+            ],
+            [
+              "ping-gateway-fail",
+              "ping-ext-fail",
+              "nslookup-fail",
+              "ping-nombre-fail"
+            ]
+          ],
+          "verificacion": [
+            "ip-valida",
+            "renew-ok"
+          ],
+          "predicciones": {
+            "apipa": true,
+            "ip-valida": false,
+            "ping-ext-ok": false,
+            "nslookup-ok": false
+          },
+          "acciones": [
+            "renovar-concesion-dhcp",
+            "revisar-enlace-dhcp"
+          ],
+          "sintomas": [
+            "no-abre-paginas",
+            "sin-conexion-ip-rara"
+          ]
+        },
+        "HEALTHY": {
+          "componente": "ninguno",
+          "competencia": "comp-diagnostico-ordenado",
+          "requerido": [
+            [
+              "ip-valida"
+            ],
+            [
+              "ping-ext-ok"
+            ],
+            [
+              "nslookup-ok"
+            ]
+          ],
+          "verificacion": [],
+          "predicciones": {
+            "ip-valida": true,
+            "ping-ext-ok": true,
+            "ping-gateway-ok": true,
+            "nslookup-ok": true
+          },
+          "acciones": [
+            "no-tocar-documentar"
+          ],
+          "sintomas": [
+            "todo-funciona"
+          ]
+        }
+      },
+      "acciones": [
+        {
+          "id": "reiniciar-servicio-dns",
+          "nombre": {
+            "es": "Reiniciar el servicio DNS",
+            "pt": "Reiniciar o serviço DNS"
+          }
+        },
+        {
+          "id": "escalar-dns-n2",
+          "nombre": {
+            "es": "Escalar el DNS a N2",
+            "pt": "Escalonar o DNS para N2"
+          }
+        },
+        {
+          "id": "reiniciar-gateway",
+          "nombre": {
+            "es": "Reiniciar el gateway/router",
+            "pt": "Reiniciar o gateway/roteador"
+          }
+        },
+        {
+          "id": "escalar-salida-proveedor",
+          "nombre": {
+            "es": "Escalar la salida al proveedor",
+            "pt": "Escalonar a saída ao provedor"
+          }
+        },
+        {
+          "id": "renovar-concesion-dhcp",
+          "nombre": {
+            "es": "Renovar la concesión DHCP",
+            "pt": "Renovar a concessão DHCP"
+          }
+        },
+        {
+          "id": "revisar-enlace-dhcp",
+          "nombre": {
+            "es": "Revisar enlace y servidor DHCP",
+            "pt": "Revisar enlace e servidor DHCP"
+          }
+        },
+        {
+          "id": "no-tocar-documentar",
+          "nombre": {
+            "es": "No tocar nada y documentar (sin avería)",
+            "pt": "Não tocar em nada e documentar (sem falha)"
+          }
+        },
+        {
+          "id": "reinstalar-windows",
+          "nombre": {
+            "es": "Reinstalar Windows",
+            "pt": "Reinstalar o Windows"
+          }
+        },
+        {
+          "id": "cambiar-impresora",
+          "nombre": {
+            "es": "Cambiar la impresora",
+            "pt": "Trocar a impressora"
+          }
+        }
+      ],
+      "sintomas": [
+        {
+          "id": "no-abre-paginas",
+          "nombre": {
+            "es": "No abre ninguna página web",
+            "pt": "Não abre nenhuma página web"
+          }
+        },
+        {
+          "id": "hay-wifi-sin-internet",
+          "nombre": {
+            "es": "Hay Wi-Fi pero no hay internet",
+            "pt": "Tem Wi-Fi mas não tem internet"
+          }
+        },
+        {
+          "id": "sin-conexion-ip-rara",
+          "nombre": {
+            "es": "Sin conexión, IP rara 169.254.x.x",
+            "pt": "Sem conexão, IP estranho 169.254.x.x"
+          }
+        },
+        {
+          "id": "todo-funciona",
+          "nombre": {
+            "es": "Todo funciona, solo era una duda",
+            "pt": "Tudo funciona, era só uma dúvida"
+          }
+        },
+        {
+          "id": "impresora-no-imprime",
+          "nombre": {
+            "es": "La impresora no imprime",
+            "pt": "A impressora não imprime"
+          }
+        }
+      ],
+      "observableVsInterno": {
+        "es": "El registro interno del simulador nombra la causa (SERVICE_DOWN) y solo se muestra en práctica guiada. En evaluación autónoma y ticket solo es observable lo que vería un técnico: salidas de comandos sin anotaciones que interpreten la causa.",
+        "pt": "O registro interno do simulador nomeia a causa (SERVICE_DOWN) e só é mostrado na prática guiada. Na avaliação autônoma e no ticket só é observável o que um técnico veria: saídas de comandos sem anotações que interpretem a causa."
+      },
+      "vinculoIntento": {
+        "es": "Cada evidencia lleva attemptId, scenarioId y modo, y el estado del simulador al registrarse. Reiniciar o cambiar de escenario invalida el intento abierto; evidencia de otro intento, modo o estado no cuenta.",
+        "pt": "Cada evidência leva attemptId, scenarioId e modo, e o estado do simulador ao ser registrada. Reiniciar ou mudar de cenário invalida a tentativa aberta; evidência de outra tentativa, modo ou estado não conta."
+      },
+      "competenciasPorHistorial": {
+        "es": "Las competencias se calculan solo desde intentos completados registrados con su escenario. Generar un escenario nuevo no acredita nada; nunca se usa el tipo del escenario actualmente abierto.",
+        "pt": "As competências são calculadas apenas a partir de tentativas completadas registradas com seu cenário. Gerar um cenário novo não credita nada; nunca se usa o tipo do cenário atualmente aberto."
+      },
+      "ticketSinHealthy": {
+        "es": "El generador de tickets nunca produce HEALTHY: un ticket exige avería, acción correctiva y verificación posterior.",
+        "pt": "O gerador de tickets nunca produz HEALTHY: um ticket exige falha, ação corretiva e verificação posterior."
       }
     }
   },

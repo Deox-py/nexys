@@ -75,6 +75,17 @@ const at = Ev.createAttempt('HEALTHY', 'ticket');
 const weights = Ev.evaluateTicket(at, {}).checks.map(c => ({ id: c.id, peso: c.w }));
 eq(weights, modelo.evaluacion.rubricaTicket.map(r => ({ id: r.id, peso: r.peso })), 'pesos rúbrica ticket');
 
+/* Etapa 1.2: tabla causal y catálogos estructurados modelo <-> motor/demo. */
+const hib = modelo.evaluacion.hibridaEtapa12;
+eq(Ev.CAUSAL, hib.tablaCausal, 'tabla causal completa (requerido/verificación/predicciones/acciones/síntomas)');
+const ACCIONES_UI = extractArray('ACCIONES_UI'), SINTOMAS_UI = extractArray('SINTOMAS_UI');
+eq(ACCIONES_UI.map(a => a.id), hib.acciones.map(a => a.id), 'ids de acciones estructuradas');
+ACCIONES_UI.forEach((a, i) => eq(a.n, hib.acciones[i].nombre, 'acción ' + a.id + ' etiqueta ES/PT'));
+eq(SINTOMAS_UI.map(a => a.id), hib.sintomas.map(a => a.id), 'ids de síntomas estructurados');
+SINTOMAS_UI.forEach((a, i) => eq(a.n, hib.sintomas[i].nombre, 'síntoma ' + a.id + ' etiqueta ES/PT'));
+eq(Ev.ACCIONES, hib.acciones.map(a => a.id), 'catálogo de acciones del motor');
+eq(Ev.SINTOMAS, hib.sintomas.map(a => a.id), 'catálogo de síntomas del motor');
+
 /* Valores del simulador vs estado inicial del modelo. */
 const ini = modelo.simulacion.estadoInicial, d = Sim.DEFAULTS;
 eq([d.leaseDuration, d.clientIp, d.mask, d.gateway, d.dns, d.lanPeer, d.apipaIp],

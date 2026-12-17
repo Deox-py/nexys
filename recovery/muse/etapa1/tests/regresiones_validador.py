@@ -38,14 +38,38 @@ VALIDADOR_ETAPA0 = _primero_existente([
     AQUI.parent.parent.parent / "etapa0" / "validar_exportacion.py",
 ])
 _NOMBRE_JSON = "nexys-contenido-academico-2026-12-17.json"
-DEFAULT_JSON = _primero_existente([
-    AQUI.parent.parent / _NOMBRE_JSON,                 # recovery/muse/
-    AQUI.parent.parent / "etapa0" / _NOMBRE_JSON,      # recovery/muse/etapa0/
-    AQUI.parent.parent.parent / _NOMBRE_JSON,
-    AQUI.parent.parent / "nexys-v14-etapa0" / _NOMBRE_JSON,
-    Path.home() / "workspace" / "your_files" / _NOMBRE_JSON,
-    Path.home() / "workspace" / "nexys-v14-etapa0" / _NOMBRE_JSON,
-])
+
+
+def _candidatos_json():
+    """Rutas del JSON académico en el layout real del repositorio
+    (recovery/muse/etapa1/tests/ -> recovery/muse/...) y en el workspace.
+    Etapa 1.2 (P1-02): incluye academic-content/exportacion-auditoria/,
+    que la detección anterior omitía."""
+    candidatos = []
+    # Sube por los ancestros buscando el layout recovery/muse/ completo.
+    for ancestro in [AQUI, *AQUI.parents]:
+        candidatos += [
+            ancestro / "academic-content" / "exportacion-auditoria" / _NOMBRE_JSON,
+            ancestro / "recovery" / "muse" / "academic-content"
+            / "exportacion-auditoria" / _NOMBRE_JSON,
+            ancestro / "etapa0" / _NOMBRE_JSON,
+            ancestro / _NOMBRE_JSON,
+        ]
+    candidatos += [
+        AQUI.parent.parent / "nexys-v14-etapa0" / _NOMBRE_JSON,
+        Path.home() / "workspace" / "your_files" / _NOMBRE_JSON,
+        Path.home() / "workspace" / "nexys-v14-etapa0" / _NOMBRE_JSON,
+    ]
+    # Sin duplicados, conservando el orden de preferencia.
+    vistos, unicos = set(), []
+    for c in candidatos:
+        if str(c) not in vistos:
+            vistos.add(str(c))
+            unicos.append(c)
+    return unicos
+
+
+DEFAULT_JSON = _primero_existente(_candidatos_json())
 
 
 def correr(validador, data):

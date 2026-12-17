@@ -165,3 +165,45 @@ Violet reprodujo las 48 pruebas y 7 regresiones de la Etapa 1 y encontró dos P0
 | `recovery/muse/etapa1/modelo/leccion-modelo.json` | 58661 | `fd8156eaebd57066bc1562e0f78f1df90ab1438dc86e28020330ab3bc1681c46` |
 | `recovery/muse/etapa1/modelo/registro-ids.json` | 3840 | `9503868ca8b7d5a3109df6e1bcf801c7f50c2e476478f5c637cb61b47d4ec926` |
 | `recovery/muse/etapa1/validador/validar_exportacion.py` | 22926 | `a403af1262fbc8fc020b04da2621474a40bd39d181efc077b79ce629d30406ca` |
+
+## Actualización 2026-12-17 — Etapa 1.2: evaluación híbrida determinista
+
+Violet reprodujo 48+33+11+7+60 sobre 426cf1b y encontró 5 P0 y 2 P1:
+filtración SERVICE_DOWN en evaluación, ticket bicicleta 7/7, justificación
+impresora acreditada, transferencia de competencia al generar escenario,
+acreditación tras reinicio con evidencias viejas, generador de tickets capaz
+de producir HEALTHY y ruta de regresiones omitiendo
+academic-content/exportacion-auditoria/. Corrección: evaluación híbrida
+determinista sin IA (evidencias vinculadas a intento/escenario/modo/estado,
+selección estructurada, tabla causal con predicciones vs observado, acción
+correctiva ejecutada, verificación posterior, texto libre solo
+complementario), registro interno solo observable en guiada, competencias
+solo desde historial de intentos completados, reinicio invalida intentos,
+nextTicketIncident nunca HEALTHY y detección de ruta por ancestros con
+prueba de layout de repo. Pruebas: 48 + 33 + 50 negativas ES/PT + paridad
+79 + smoke 15/15 + 7 regresiones + layout repo, todas verdes.
+Exportación original intacta, `main` intacto, sin Etapa 2.
+
+| Archivo | Bytes | SHA256 |
+|---|---:|---|
+| `recovery/muse/etapa1/LEEME.md` | 1685 | `73162f725e73aedaa89067647abfb908abff680ca38eb0eba5dab765c4546f6c` |
+| `recovery/muse/etapa1/demo/app.js` | 55171 | `5dc34b31cf98b3aacb86260aedb443810ebf8893a4eac8d0512af80e231f1cc1` |
+| `recovery/muse/etapa1/demo/evaluacion.js` | 30374 | `1733b415447993b8752408794d3668bd9c7b21a65dc37979e60d3ccf6930761c` |
+| `recovery/muse/etapa1/demo/index.html` | 5010 | `71fce76ed3c8c952a76b55b87512f8acc036a1529d38233ddedcd3ff13744ee7` |
+| `recovery/muse/etapa1/demo/sim.js` | 15659 | `17045198928e35b9b9ff79ce001f0e81105d9d68cb532b564d93c9d1810c470b` |
+| `recovery/muse/etapa1/docs/CRITERIOS-ACEPTACION.md` | 2199 | `3cd7eb161241f71cf7793ca3af51e1316135400b08ee90769084ef9418d23a9a` |
+| `recovery/muse/etapa1/docs/DECISIONES-LIMITACIONES.md` | 2387 | `95d79a712aaf52d867f08990b4f99338b1926d18acde26f5453100f7cbe7e5fa` |
+| `recovery/muse/etapa1/docs/ESPECIFICACION.md` | 1910 | `5618437c688c9292393955895462fc8eb7a7dfe4d7698eec00b43c8e8dfefbaf` |
+| `recovery/muse/etapa1/docs/ESTADOS-TRANSICIONES.md` | 1963 | `b2c0b6829744a62240b6098d64eb81124331325aff061006cbfe92d6a91d16e6` |
+| `recovery/muse/etapa1/docs/INFORME-PARA-VIOLET.md` | 16863 | `14dbfc754ec55f571558a09d76bf3dc6b5af9c7dc532e355f7066a9a1adbd8fe` |
+| `recovery/muse/etapa1/docs/MODELO-DATOS.md` | 1675 | `f1577acf242328b84b136a45ad7d4aec8a7b2b257db0c43901d4e56ef91b94fb` |
+| `recovery/muse/etapa1/modelo/leccion-modelo.json` | 67391 | `df9ddd842dc21e208d87e2225981e6139636ef6324606e51f16ba0554ec22ee9` |
+| `recovery/muse/etapa1/modelo/registro-ids.json` | 3840 | `9503868ca8b7d5a3109df6e1bcf801c7f50c2e476478f5c637cb61b47d4ec926` |
+| `recovery/muse/etapa1/tests/regresiones_validador.py` | 6839 | `13630f58ebe8b32e2605605f2f9bba32c5c9e825bb412145e4a9ae8596f6f60a` |
+| `recovery/muse/etapa1/tests/smoke_demo.js` | 8991 | `2bd6a58034085733c7d2370784ec4f6200fe6a1d9506343ecd24680a552ae67f` |
+| `recovery/muse/etapa1/tests/test_etapa1.js` | 8461 | `a8415db59eadea505000acb8229609410e437ed72398d6f9b3fe185a3637c16a` |
+| `recovery/muse/etapa1/tests/test_etapa1_1.js` | 9781 | `8e278a61ac771d3f34e86e03c9694385f7744a309c2da8d235bfe49c8425a01a` |
+| `recovery/muse/etapa1/tests/test_etapa1_2.js` | 14914 | `c433e9276d9c58e4ef8521454274d5ce75d6c787e2831696d9bee6a950ba0710` |
+| `recovery/muse/etapa1/tests/test_layout_repo.py` | 2309 | `e219d05743a9d7cd8326767a87f906217dec09f04366b650640af14231c95ece` |
+| `recovery/muse/etapa1/tests/verificar_paridad.js` | 5409 | `eb0066b8de5376f43ce531e026b4aebce903a42285133ed3504f44b2e5666f47` |
+| `recovery/muse/etapa1/validador/validar_exportacion.py` | 22926 | `a403af1262fbc8fc020b04da2621474a40bd39d181efc077b79ce629d30406ca` |

@@ -17,16 +17,19 @@
 7. **Demo sin fetch**: `file://` bloquea leer el JSON; la demo incrusta el
    contenido visible y el JSON canónico queda en `modelo/`. Desde la
    Etapa 1.1 la deriva se detecta con `tests/verificar_paridad.js`
-   (60 comparaciones exactas; detectó 20 divergencias al estrenarse).
+   (79 comparaciones exactas en Etapa 1.2, incluida la tabla causal).
 8. **Progreso solo en memoria** en la demo; el esquema persistente está
    definido en el modelo pero no implementado (sin datos personales).
-9. **Evaluación Etapa 1.1** (`demo/evaluacion.js`): la evidencia es el
-   registro de comandos del intento, con puertas duras (sin evidencia
-   coherente o sin verificación posterior no se aprueba). La lectura de
-   causa/justificación es heurística ES/PT anti-relleno: orientativa,
-   no sustituye revisión humana.
+9. **Evaluación Etapa 1.2** (`demo/evaluacion.js`): híbrida determinista
+   sin IA: evidencias registradas vinculadas a intento/escenario/modo/estado,
+   selección estructurada de hipótesis/síntoma/acción, tabla causal con
+   predicciones vs observado, acción correctiva ejecutada y verificación
+   posterior. La redacción libre solo puede restar (irrelevante, duplicada
+   o contradictoria, con léxicos finitos ES/PT), nunca aprobar sola.
+   El registro interno del simulador solo se muestra en práctica guiada;
+   en evaluación solo es observable la salida de los comandos.
 10. **Verificación visual limitada**: sin navegador utilizable en el
     entorno. Etapa 1.1: Playwright instaló pero su CDN no respondió en
     300 s y el Chromium gestionado no arranca fuera de Muse. Se verificó
     sintaxis, lógica (tests Node) y flujos completos con stub DOM
-    (`tests/smoke_demo.js`, 11/11). Falta prueba en navegador real.
+    (`tests/smoke_demo.js`, 15/15). Falta prueba en navegador real.
