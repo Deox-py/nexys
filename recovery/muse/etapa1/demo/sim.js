@@ -158,66 +158,106 @@
     return state;
   }
 
+  /* Salidas de terminal ES/PT (paridad completa; default 'es'). */
+  var STR = {
+    es: { adapter:'Adaptador de Ethernet (simulado):', noConfig:'   Estado: sin configuración (ejecuta conectar / ipconfig /renew)',
+      ipv4:'   Dirección IPv4 . . . . . : ', apipa:'  (APIPA, autoconfigurada)', mask:'   Máscara de subred . . . . : ',
+      gw:'   Puerta de enlace . . . . : ', none:'(ninguna)', dns:'   Servidor DNS . . . . . . : ', dnsNone:'(ninguno)',
+      lease:'   Concesión obtenida . . . : t=', expires:'  expira t=', phase:'fase ',
+      noDns:'*** Sin servidor DNS configurado (revisa ipconfig).', server:'Servidor: ',
+      dnsTimeout:'*** La solicitud a ', dnsTimeout2:' agotó el tiempo de espera (DNS caído).',
+      nx:'*** ', nx2:': no existe (NXDOMAIN).', name:'Nombre: ', addr:'Dirección: ',
+      pinging:'Haciendo ping a ', reply:'   Respuesta desde ', reply2:': bytes=32 tiempo<1ms TTL=64',
+      noIp:'Sin configuración IP. Ejecuta ipconfig.',
+      apipaPing:'IP autoconfigurada 169.254.x.x sin gateway ni DNS: no hay ruta a ',
+      hostFail:'No se pudo encontrar el host ', hostFail2:'. Compruebe el nombre y vuelva a intentarlo. (falla DNS, no la IP)',
+      resolvedNoGw:'El nombre resolvió a ', resolvedNoGw2:' pero no hay salida: tiempo de espera agotado (gateway caído).',
+      gwTimeout:'Tiempo de espera agotado: el gateway no responde.',
+      lanNote:'misma LAN: no necesita gateway ni DNS', extNote:'por número: no necesita DNS',
+      extTimeout:'Tiempo de espera agotado: sin salida de la LAN (gateway caído).',
+      nameNote:'nombre resuelto por DNS' },
+    pt: { adapter:'Adaptador Ethernet (simulado):', noConfig:'   Estado: sem configuração (execute conectar / ipconfig /renew)',
+      ipv4:'   Endereço IPv4 . . . . . . : ', apipa:'  (APIPA, autoconfigurado)', mask:'   Máscara de sub-rede . . . : ',
+      gw:'   Gateway padrão . . . . . : ', none:'(nenhum)', dns:'   Servidor DNS . . . . . . : ', dnsNone:'(nenhum)',
+      lease:'   Concessão obtida . . . . : t=', expires:'  expira t=', phase:'fase ',
+      noDns:'*** Sem servidor DNS configurado (revise o ipconfig).', server:'Servidor: ',
+      dnsTimeout:'*** A solicitação para ', dnsTimeout2:' esgotou o tempo de espera (DNS caído).',
+      nx:'*** ', nx2:': não existe (NXDOMAIN).', name:'Nome: ', addr:'Endereço: ',
+      pinging:'Disparando contra ', reply:'   Resposta de ', reply2:': bytes=32 tempo<1ms TTL=64',
+      noIp:'Sem configuração IP. Execute ipconfig.',
+      apipaPing:'IP autoconfigurado 169.254.x.x sem gateway nem DNS: não há rota para ',
+      hostFail:'Não foi possível encontrar o host ', hostFail2:'. Verifique o nome e tente de novo. (falha DNS, não o IP)',
+      resolvedNoGw:'O nome resolveu para ', resolvedNoGw2:' mas não há saída: tempo de espera esgotado (gateway caído).',
+      gwTimeout:'Tempo de espera esgotado: o gateway não responde.',
+      lanNote:'mesma LAN: não precisa de gateway nem DNS', extNote:'por número: não precisa de DNS',
+      extTimeout:'Tempo de espera esgotado: sem saída da LAN (gateway caído).',
+      nameNote:'nome resolvido pelo DNS' }
+  };
+  function L(lang) { return STR[lang] || STR.es; }
+
   function fmtClock(t) {
     var s = Math.floor(t), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
     function p(n) { return (n < 10 ? '0' : '') + n; }
     return p(h) + ':' + p(m) + ':' + p(ss);
   }
 
-  function ipconfig(state) {
+  function ipconfig(state, lang) {
+    var T = L(lang);
     var c = state.config, lines = [];
-    lines.push('Adaptador de Ethernet (simulado):');
-    if (!c) { lines.push('   Estado: sin configuración (ejecuta conectar / ipconfig /renew)'); return { ok: false, lines: lines }; }
-    lines.push('   Dirección IPv4 . . . . . : ' + c.ip + (c.kind === 'apipa' ? '  (APIPA, autoconfigurada)' : ''));
-    lines.push('   Máscara de subred . . . . : ' + c.mask);
-    lines.push('   Puerta de enlace . . . . : ' + (c.gateway || '(ninguna)'));
-    lines.push('   Servidor DNS . . . . . . : ' + (c.dns || '(ninguno)'));
+    lines.push(T.adapter);
+    if (!c) { lines.push(T.noConfig); return { ok: false, lines: lines }; }
+    lines.push(T.ipv4 + c.ip + (c.kind === 'apipa' ? T.apipa : ''));
+    lines.push(T.mask + c.mask);
+    lines.push(T.gw + (c.gateway || T.none));
+    lines.push(T.dns + (c.dns || T.dnsNone));
     if (c.kind === 'dhcp') {
-      lines.push('   Concesión obtenida . . . : t=' + fmtClock(c.obtainedAt) + '  expira t=' + fmtClock(c.expiresAt) +
-                 '  (T1 t=' + fmtClock(c.t1At) + ', T2 t=' + fmtClock(c.t2At) + ', fase ' + c.phase + ')');
+      lines.push(T.lease + fmtClock(c.obtainedAt) + T.expires + fmtClock(c.expiresAt) +
+                 '  (T1 t=' + fmtClock(c.t1At) + ', T2 t=' + fmtClock(c.t2At) + ', ' + T.phase + c.phase + ')');
     }
     return { ok: c.kind === 'dhcp', lines: lines };
   }
 
   function isIp(s) { return /^\d{1,3}(\.\d{1,3}){3}$/.test(s); }
 
-  function nslookup(state, name) {
+  function nslookup(state, name, lang) {
+    var T = L(lang);
     var c = state.config;
     if (!c || c.kind !== 'dhcp' || !c.dns)
-      return { ok: false, reason: 'NO_DNS_SERVER', lines: ['*** Sin servidor DNS configurado (revisa ipconfig).'] };
+      return { ok: false, reason: 'NO_DNS_SERVER', lines: [T.noDns] };
     if (!state.dnsUp)
-      return { ok: false, reason: 'DNS_DOWN', lines: ['Servidor: ' + c.dns, '*** La solicitud a ' + c.dns + ' agotó el tiempo de espera (DNS caído).'] };
+      return { ok: false, reason: 'DNS_DOWN', lines: [T.server + c.dns, T.dnsTimeout + c.dns + T.dnsTimeout2] };
     var ip = state.cfg.dnsRecords[name];
-    if (!ip) return { ok: false, reason: 'NXDOMAIN', lines: ['Servidor: ' + c.dns, '*** ' + name + ': no existe (NXDOMAIN).'] };
-    return { ok: true, ip: ip, lines: ['Servidor: ' + c.dns, 'Nombre: ' + name, 'Dirección: ' + ip] };
+    if (!ip) return { ok: false, reason: 'NXDOMAIN', lines: [T.server + c.dns, T.nx + name + T.nx2] };
+    return { ok: true, ip: ip, lines: [T.server + c.dns, T.name + name, T.addr + ip] };
   }
 
   /* ping a: IP de LAN, gateway, IP de internet o nombre.
      Devuelve {ok, reason, lines}. DNS != conectividad IP. */
-  function ping(state, target) {
+  function ping(state, target, lang) {
+    var T = L(lang);
     var c = state.config;
-    function fail(reason, msg) { return { ok: false, reason: reason, lines: ['Haciendo ping a ' + target + ':', '   ' + msg] }; }
+    function fail(reason, msg) { return { ok: false, reason: reason, lines: [T.pinging + target + ':', '   ' + msg] }; }
     function ok(ip, note) {
-      return { ok: true, reason: 'OK', lines: ['Haciendo ping a ' + target + (ip && ip !== target ? ' [' + ip + ']' : '') + ':',
-        '   Respuesta desde ' + (ip || target) + ': bytes=32 tiempo<1ms TTL=64' + (note ? '  (' + note + ')' : '')] };
+      return { ok: true, reason: 'OK', lines: [T.pinging + target + (ip && ip !== target ? ' [' + ip + ']' : '') + ':',
+        T.reply + (ip || target) + T.reply2 + (note ? '  (' + note + ')' : '')] };
     }
-    if (!c) return fail('NO_CONFIG', 'Sin configuración IP. Ejecuta ipconfig.');
+    if (!c) return fail('NO_CONFIG', T.noIp);
     if (c.kind === 'apipa')
-      return fail('APIPA', 'IP autoconfigurada 169.254.x.x sin gateway ni DNS: no hay ruta a ' + target + '.');
+      return fail('APIPA', T.apipaPing + target + '.');
     if (!isIp(target)) { // nombre: primero DNS, después ruta
-      var r = nslookup(state, target);
+      var r = nslookup(state, target, lang);
       if (!r.ok) return fail(r.reason === 'DNS_DOWN' ? 'DNS_DOWN' : r.reason,
-        'No se pudo encontrar el host ' + target + '. Compruebe el nombre y vuelva a intentarlo. (falla DNS, no la IP)');
-      if (!state.gatewayUp) return fail('GATEWAY_DOWN', 'El nombre resolvió a ' + r.ip + ' pero no hay salida: tiempo de espera agotado (gateway caído).');
-      return ok(r.ip, 'nombre resuelto por DNS');
+        T.hostFail + target + T.hostFail2);
+      if (!state.gatewayUp) return fail('GATEWAY_DOWN', T.resolvedNoGw + r.ip + T.resolvedNoGw2);
+      return ok(r.ip, T.nameNote);
     }
     if (target === c.gateway)
-      return state.gatewayUp ? ok(target) : fail('GATEWAY_DOWN', 'Tiempo de espera agotado: el gateway no responde.');
+      return state.gatewayUp ? ok(target) : fail('GATEWAY_DOWN', T.gwTimeout);
     if (target === state.cfg.lanPeer || target === c.dns)
-      return ok(target, 'misma LAN: no necesita gateway ni DNS');
+      return ok(target, T.lanNote);
     // IP externa: necesita gateway, no necesita DNS
-    return state.gatewayUp ? ok(target, 'por número: no necesita DNS')
-      : fail('GATEWAY_DOWN', 'Tiempo de espera agotado: sin salida de la LAN (gateway caído).');
+    return state.gatewayUp ? ok(target, T.extNote)
+      : fail('GATEWAY_DOWN', T.extTimeout);
   }
 
   /* Diagnóstico razonado a partir de evidencias (para retroalimentación). */
@@ -232,5 +272,5 @@
 
   return { DEFAULTS: DEFAULTS, createSim: createSim, connect: connect, release: release,
            renew: renew, setService: setService, advance: advance, hasValidLease: hasValidLease,
-           ipconfig: ipconfig, ping: ping, nslookup: nslookup, diagnose: diagnose, fmtClock: fmtClock };
+           ipconfig: ipconfig, ping: ping, nslookup: nslookup, diagnose: diagnose, fmtClock: fmtClock, STR: STR };
 });

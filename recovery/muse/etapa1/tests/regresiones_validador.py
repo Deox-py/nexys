@@ -12,7 +12,7 @@ se usa el antes documentado (exit 0 en los 3 casos).
 
 Uso:
   python3 regresiones_validador.py [ruta/al/export.json]
-  (default: ~/workspace/your_files/nexys-contenido-academico-2026-12-17.json)
+  (default: busca el JSON junto al repo recovery/muse/ o en ~/workspace)
 Exit 0 solo si el original pasa y toda mutación falla.
 """
 import copy
@@ -24,9 +24,28 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 VALIDADOR = AQUI.parent / "validador" / "validar_exportacion.py"
-VALIDADOR_ETAPA0 = AQUI.parent.parent / "nexys-v14-etapa0" / "validar_exportacion.py"
-DEFAULT_JSON = (Path.home() / "workspace" / "your_files"
-                / "nexys-contenido-academico-2026-12-17.json")
+# Rutas candidatas: funciona desde el workspace local y desde el repo
+# (recovery/muse/etapa1/tests/), sin depender de ~/workspace.
+def _primero_existente(candidatos):
+    for c in candidatos:
+        if c.is_file():
+            return c
+    return candidatos[0]
+
+VALIDADOR_ETAPA0 = _primero_existente([
+    AQUI.parent.parent / "nexys-v14-etapa0" / "validar_exportacion.py",
+    AQUI.parent.parent / "etapa0" / "validar_exportacion.py",
+    AQUI.parent.parent.parent / "etapa0" / "validar_exportacion.py",
+])
+_NOMBRE_JSON = "nexys-contenido-academico-2026-12-17.json"
+DEFAULT_JSON = _primero_existente([
+    AQUI.parent.parent / _NOMBRE_JSON,                 # recovery/muse/
+    AQUI.parent.parent / "etapa0" / _NOMBRE_JSON,      # recovery/muse/etapa0/
+    AQUI.parent.parent.parent / _NOMBRE_JSON,
+    AQUI.parent.parent / "nexys-v14-etapa0" / _NOMBRE_JSON,
+    Path.home() / "workspace" / "your_files" / _NOMBRE_JSON,
+    Path.home() / "workspace" / "nexys-v14-etapa0" / _NOMBRE_JSON,
+])
 
 
 def correr(validador, data):

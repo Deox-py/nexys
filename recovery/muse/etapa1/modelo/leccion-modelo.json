@@ -2,7 +2,7 @@
   "meta": {
     "id": "cero-internet",
     "sourceLessonId": "cero-internet",
-    "versionModelo": "v14-etapa1-1",
+    "versionModelo": "v14-etapa1.1",
     "title": {
       "es": "Desde cero: qué es internet de verdad (y una red)",
       "pt": "Do zero: o que é a internet de verdade (e uma rede)"
@@ -1310,6 +1310,28 @@
     "criterioDominio": {
       "es": "Dominio = competencias evidenciadas (diagnóstico autónomo correcto, ticket según rúbrica, preguntas), nunca XP ni tiempo en pantalla.",
       "pt": "Domínio = competências evidenciadas (diagnóstico autônomo correto, ticket segundo rubrica, perguntas), nunca XP nem tempo em tela."
+    },
+    "reglasEtapa11": {
+      "evidencia": {
+        "es": "La evidencia es el registro de comandos ejecutados en el intento actual y sus resultados; el texto libre nunca cuenta como evidencia.",
+        "pt": "A evidência é o registro de comandos executados na tentativa atual e seus resultados; texto livre nunca conta como evidência."
+      },
+      "ticketPuertasDuras": {
+        "es": "Sin evidencias registradas coherentes con el incidente, o sin verificación posterior OK tras la corrección, el ticket no aprueba aunque el resto sume puntos.",
+        "pt": "Sem evidências registradas coerentes com o incidente, ou sem verificação posterior OK após a correção, o ticket não aprova mesmo que o resto some pontos."
+      },
+      "autonoma": {
+        "es": "Un solo envío por intento, con investigación previa y justificación coherente con la evidencia; fallar cierra sin revelar la causa y el siguiente incidente es distinto; con pista queda como práctica asistida sin crédito.",
+        "pt": "Um único envio por tentativa, com investigação prévia e justificativa coerente com a evidência; errar fecha sem revelar a causa e o próximo incidente é diferente; com dica fica como prática assistida sem crédito."
+      },
+      "controlesOcultos": {
+        "es": "Durante la evaluación autónoma y el ticket se ocultan los interruptores de avería y el estado del diagrama.",
+        "pt": "Durante a avaliação autônoma e o ticket ocultam-se os interruptores de falha e o estado do diagrama."
+      },
+      "antiRelleno": {
+        "es": "Texto repetitivo, de baja diversidad léxica o que cita evidencia no registrada se rechaza; no basta longitud ni palabras clave.",
+        "pt": "Texto repetitivo, de baixa diversidade léxica ou que cita evidência não registrada é rejeitado; não basta comprimento nem palavras-chave."
+      }
     }
   },
   "progreso": {

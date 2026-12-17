@@ -15,12 +15,18 @@
 6. **Sin IPv6, Wi-Fi real, latencia, pérdida ni NAT**: fuera del objetivo N1
    de esta lección.
 7. **Demo sin fetch**: `file://` bloquea leer el JSON; la demo incrusta el
-   contenido visible y el JSON canónico queda en `modelo/`. Riesgo de deriva
-   si se edita uno sin el otro (mitigado: tests de paridad sobre el modelo).
+   contenido visible y el JSON canónico queda en `modelo/`. Desde la
+   Etapa 1.1 la deriva se detecta con `tests/verificar_paridad.js`
+   (60 comparaciones exactas; detectó 20 divergencias al estrenarse).
 8. **Progreso solo en memoria** en la demo; el esquema persistente está
    definido en el modelo pero no implementado (sin datos personales).
-9. **Rúbrica de ticket automática por heurística** (longitud + comandos +
-   términos clave): orientativa, no sustituye revisión humana.
-10. **Verificación visual limitada**: sin jsdom ni navegador headless en el
-    entorno; se verificó sintaxis (`node --check`), lógica (tests Node) y
-    render/interacción con un stub DOM mínimo. Falta prueba en navegador real.
+9. **Evaluación Etapa 1.1** (`demo/evaluacion.js`): la evidencia es el
+   registro de comandos del intento, con puertas duras (sin evidencia
+   coherente o sin verificación posterior no se aprueba). La lectura de
+   causa/justificación es heurística ES/PT anti-relleno: orientativa,
+   no sustituye revisión humana.
+10. **Verificación visual limitada**: sin navegador utilizable en el
+    entorno. Etapa 1.1: Playwright instaló pero su CDN no respondió en
+    300 s y el Chromium gestionado no arranca fuera de Muse. Se verificó
+    sintaxis, lógica (tests Node) y flujos completos con stub DOM
+    (`tests/smoke_demo.js`, 11/11). Falta prueba en navegador real.

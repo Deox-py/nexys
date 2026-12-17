@@ -139,3 +139,29 @@ Etapa 0 aprobada con observaciones. Validador corregido: falla si falta par ES/P
 | `recovery/muse/etapa1/modelo/leccion-modelo.json` | 56781 | `0ed69224a77062f26bd0eb320610f5d599218c71af2b2680dd0550eadd54a6b6` |
 | `recovery/muse/etapa1/modelo/registro-ids.json` | 3840 | `9503868ca8b7d5a3109df6e1bcf801c7f50c2e476478f5c637cb61b47d4ec926` |
 | `recovery/muse/etapa1/validador/validar_exportacion.py` | 22926 | `a403af1262fbc8fc020b04da2621474a40bd39d181efc077b79ce629d30406ca` |
+
+## Actualización 2026-12-17 — Etapa 1.1: corrección pedagógica obligatoria
+
+Violet reprodujo las 48 pruebas y 7 regresiones de la Etapa 1 y encontró dos P0: ticket aprobable con relleno+ping+dns (7/7) y sin evidencias (5/7), y práctica autónoma acreditable probando opciones sin ejecutar comandos. Corrección: motor `demo/evaluacion.js` con evidencia = registro de comandos del intento, puertas duras (sin evidencia coherente o sin verificación posterior no se aprueba), anti-relleno, autónoma de un solo envío con justificación validada, fallo sin revelar causa y siguiente incidente distinto, pista = práctica asistida, interruptores de avería ocultos en evaluación. P1: regresiones ejecutables desde el repo, paridad modelo↔demo automática (60 comparaciones; detectó 20 divergencias al estrenarse), terminal ES/PT completa. Pruebas: 48 + 33 negativas + paridad + smoke 11/11 + 7 regresiones, todas verdes; la suite negativa incluye la lógica anterior y demuestra el antes/después. Playwright no logró descargar Chromium (CDN sin respuesta en 300 s): sin capturas, limitación declarada. Exportación original intacta, `main` intacto, sin Etapa 2.
+
+| Archivo | Bytes | SHA256 |
+|---|---:|---|
+| `recovery/muse/etapa1/LEEME.md` | 1623 | `af54cbc420cb298c6372b3603fc60bc4bd8116d2b85b8ee1b5f810bd1caff476` |
+| `recovery/muse/etapa1/demo/app.js` | 45173 | `5edebddf095afe25a53162a3b65c26cc9c2c7f69bcf20692fc2d673224a5f309` |
+| `recovery/muse/etapa1/demo/evaluacion.js` | 14097 | `0c051ead25d1008165a87d12152555a62150561240ca8333f9bfbb2de91919fe` |
+| `recovery/muse/etapa1/demo/index.html` | 5010 | `8d5a84b93a6272bccb71113d5886d8e60d521fa7bf750282fd7c20850fcdfcb1` |
+| `recovery/muse/etapa1/demo/sim.js` | 13501 | `262512965bac3186533337f2cc2d67669d5d55cd53eb35234b7e7af4ed8077bb` |
+| `recovery/muse/etapa1/tests/regresiones_validador.py` | 6016 | `13977f28af1235580782ac4bd09225c01367de264e5d21c6938c9cfa485c4ba9` |
+| `recovery/muse/etapa1/tests/smoke_demo.js` | 7171 | `a09f8ef3d7343445c9af622c399902e6c3805d0d4b2ed425c782697eeb011d62` |
+| `recovery/muse/etapa1/tests/test_etapa1.js` | 8461 | `a8415db59eadea505000acb8229609410e437ed72398d6f9b3fe185a3637c16a` |
+| `recovery/muse/etapa1/tests/test_etapa1_1.js` | 9781 | `8e278a61ac771d3f34e86e03c9694385f7744a309c2da8d235bfe49c8425a01a` |
+| `recovery/muse/etapa1/tests/verificar_paridad.js` | 4516 | `ac05ebefe8f70ad706aa4339c2384953eae96741734901aa7ae38200f871e5b4` |
+| `recovery/muse/etapa1/docs/CRITERIOS-ACEPTACION.md` | 2199 | `3cd7eb161241f71cf7793ca3af51e1316135400b08ee90769084ef9418d23a9a` |
+| `recovery/muse/etapa1/docs/DECISIONES-LIMITACIONES.md` | 2121 | `92894bd1eed99d6d568c4f06a46b7fab36f1df3f3d6613a1fdd6aae6a24c8c6e` |
+| `recovery/muse/etapa1/docs/ESPECIFICACION.md` | 1910 | `5618437c688c9292393955895462fc8eb7a7dfe4d7698eec00b43c8e8dfefbaf` |
+| `recovery/muse/etapa1/docs/ESTADOS-TRANSICIONES.md` | 1963 | `b2c0b6829744a62240b6098d64eb81124331325aff061006cbfe92d6a91d16e6` |
+| `recovery/muse/etapa1/docs/INFORME-PARA-VIOLET.md` | 10338 | `fe6f2effdbd7621037740a1712da88499953d5c0d2c7f82ef51c2a1fd2ae7b51` |
+| `recovery/muse/etapa1/docs/MODELO-DATOS.md` | 1675 | `f1577acf242328b84b136a45ad7d4aec8a7b2b257db0c43901d4e56ef91b94fb` |
+| `recovery/muse/etapa1/modelo/leccion-modelo.json` | 58661 | `fd8156eaebd57066bc1562e0f78f1df90ab1438dc86e28020330ab3bc1681c46` |
+| `recovery/muse/etapa1/modelo/registro-ids.json` | 3840 | `9503868ca8b7d5a3109df6e1bcf801c7f50c2e476478f5c637cb61b47d4ec926` |
+| `recovery/muse/etapa1/validador/validar_exportacion.py` | 22926 | `a403af1262fbc8fc020b04da2621474a40bd39d181efc077b79ce629d30406ca` |

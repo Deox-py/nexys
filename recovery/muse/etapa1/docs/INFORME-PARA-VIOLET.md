@@ -80,3 +80,92 @@ durante el trabajo y no fueron modificados).
 2. Persistencia de progreso según esquema y migración de más lecciones.
 3. Decidir si la demo debe cargar el JSON (servidor local) para eliminar la
    duplicación de contenido.
+
+---
+
+# Etapa 1.1 — Corrección pedagógica obligatoria (auditoría de Violet sobre 72488e2)
+
+Violet reprodujo las 48 pruebas y las 7 regresiones, y encontró dos P0 con
+pruebas negativas independientes. Esta entrega los corrige sin tocar la
+exportación original, `main`, Codex V13.1 ni las otras 40 lecciones.
+
+## P0-1 · Evaluación de tickets (antes: 7/7 con relleno+ping+dns; 5/7 sin evidencias)
+- Nuevo motor puro `demo/evaluacion.js` (sin DOM, Node+navegador): la
+  evidencia es el **registro de comandos ejecutados en el intento actual**
+  y sus resultados (`recordCommand`), nunca texto libre autodeclarado. El
+  campo de evidencias de la demo es de solo lectura y se rellena solo.
+- Coherencia por incidente: p. ej. DNS exige IP válida/ping por IP OK +
+  nslookup o ping por nombre fallando; gateway exige LAN OK + gateway/IP
+  externa fallando; APIPA exige ipconfig 169.254 + fallo de ruta.
+- Anti-relleno: diversidad léxica, palabra dominante, bigramas repetidos y
+  relleno conocido; la causa debe coincidir con el incidente, citar
+  evidencia realmente registrada (citar evidencia inventada se rechaza) y
+  las negaciones no cuentan como evidencia OK («no resuelve» ≠ resuelve).
+- **Puertas duras**: sin evidencias registradas, con evidencia incoherente
+  o sin verificación posterior (comando OK tras aplicar la corrección) el
+  ticket **no aprueba aunque el resto sume 7/7**. La rúbrica /7 se conserva
+  como desglose, no como compensación.
+
+## P0-2 · Práctica autónoma (antes: acreditar probando opciones sin comandos)
+- Sin investigación previa registrada el envío se **bloquea** (no cierra el
+  intento ni revela nada) indicando completar el diagnóstico ordenado.
+- Justificación obligatoria validada contra la evidencia del intento.
+- **Un solo envío** cierra el intento; no hay retroalimentación opción a
+  opción. Si falla, **no se revela la causa** y la siguiente variante es un
+  incidente distinto (`nextIncident`), para no reintentar conociendo la
+  respuesta. Segundo envío sobre el mismo intento no acredita.
+- Pedir pista marca **práctica asistida**: puede completarse, no acredita
+  competencia y toca otro incidente para demostrar autonomía.
+- Durante la evaluación autónoma (y el ticket) se **ocultan los
+  interruptores de avería** DHCP/DNS/gateway y el estado del diagrama.
+
+## P1 · Calidad técnica
+- `tests/regresiones_validador.py`: la ruta por defecto del JSON ya no
+  depende de `~/workspace`; busca junto al repo (`recovery/muse/`,
+  `recovery/muse/etapa0/`) y luego en el workspace. Verificado simulando
+  el layout del repo en un directorio limpio.
+- `tests/verificar_paridad.js`: compara modelo canónico vs contenido
+  incrustado en la demo (preguntas ES/PT/opciones/correct/explicación/
+  competencia, competencias, títulos de teoría, pesos de rúbrica, valores
+  del simulador). Al estrenarla detectó **20 divergencias reales** de
+  redacción demo↔modelo; la demo se sincronizó desde el modelo y ahora da
+  **60 comparaciones exactas OK**; una mutación de una palabra la hace
+  fallar (exit 1), demostrado.
+- Terminal ES/PT: `sim.js` acepta idioma en `ipconfig`/`ping`/`nslookup`
+  con tabla de cadenas de paridad completa (34 claves ES = 34 PT); la demo
+  pasa el idioma activo. Antes la terminal respondía siempre en español.
+- Modelo: `evaluacion.reglasEtapa11` documenta las reglas (224 pares
+  ES/PT, 0 incompletos) y `versionModelo: v14-etapa1.1`.
+
+## Pruebas (comandos reproducibles, desde la raíz de la etapa o del repo)
+```bash
+node tests/test_etapa1.js            # 48 pasan, 0 fallan (las de la Etapa 1)
+node tests/test_etapa1_1.js          # 33 pasan, 0 fallan (negativas P0/P1)
+node tests/verificar_paridad.js      # PARIDAD MODELO<->DEMO: OK (60)
+node tests/smoke_demo.js             # Smoke demo: 11 pasan, 0 fallan
+python3 tests/regresiones_validador.py   # REGRESIONES: OK (7 casos)
+```
+`test_etapa1_1.js` incluye la lógica anterior de 72488e2 y demuestra el
+antes/después en la misma corrida: relleno+ping+dns = 7/7 antes, no
+aprueba ahora; evidencias vacías = 5/7 antes, puerta dura ahora; probar
+opciones acreditaba antes, ahora el envío sin evidencia se bloquea y un
+fallo cierra sin revelar. Si se revierte la corrección, la suite falla.
+El smoke con stub DOM recorre la demo real: autónoma bloqueada sin
+comandos, autónoma legítima acreditada, ticket de relleno rechazado,
+ticket sin verificación rechazado y ticket legítimo aprobado.
+
+## Limitaciones honestas
+- La validación de causa/justificación sigue siendo heurística (conceptos
+  de evidencia ES/PT + anti-relleno), no comprensión semántica: un texto
+  bien construido pero falso en matices podría pasar; la puerta dura es la
+  evidencia registrada, que no se puede falsear desde la UI.
+- Verificación visual con Playwright: **no lograda en este entorno**.
+  Intentado el 2026-12-17: Playwright 1.66.0 instaló en venv, pero
+  `playwright install chromium` agotó 300 s sin respuesta del CDN
+  (cdn.playwright.dev, timeouts de 30 s en cada reintento) y el Chromium
+  gestionado de Muse no arranca como navegador genérico (política de
+  arranque propia). Sin capturas; la verificación de la demo es el smoke
+  con stub DOM (11/11) + tests de lógica. Pendiente: navegador real.
+- Progreso solo en memoria; sin persistencia (igual que Etapa 1).
+- La demo sigue incrustando contenido (file://); la paridad automática es
+  ahora la red de seguridad, con alcance declarado en el script.

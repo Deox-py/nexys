@@ -3,6 +3,7 @@
    contenido visible porque file:// no permite fetch del JSON. */
 'use strict';
 var Sim = window.NexysSim;
+var Ev = window.NexysEval;
 var lang = 'es';
 function t(o) { return o[lang]; }
 function T(es, pt) { return { es: es, pt: pt }; }
@@ -20,30 +21,30 @@ var UI = {
 };
 
 var THEORY = [
-  { h: T('1 · IP y máscara: tu dirección y tu barrio', '1 · IP e máscara: seu endereço e seu bairro'),
+  { h: T('3 · IP y máscara: tu dirección y tu barrio', '3 · IP e máscara: seu endereço e seu bairro'),
     p: [T('La IP (192.168.1.50) es tu número de casa. La máscara 255.255.255.0 (/24) dice qué parte es la red (192.168.1) y qué parte el equipo (.50): caben 254 equipos útiles; .0 nombra la red y .255 es broadcast.',
           'O IP (192.168.1.50) é seu número de casa. A máscara 255.255.255.0 (/24) diz qual parte é a rede (192.168.1) e qual o equipamento (.50): cabem 254 equipamentos úteis; .0 nomeia a rede e .255 é broadcast.'),
         T('Si el destino está en tu red (impresora .10) hablas directo; si está fuera, entregas el paquete al gateway. Por eso con el gateway caído la LAN vive pero internet no.',
           'Se o destino está na sua rede (impressora .10) você fala direto; se está fora, entrega o pacote ao gateway. Por isso com o gateway caído a LAN vive mas a internet não.')] },
-  { h: T('2 · Gateway: la puerta de salida', '2 · Gateway: a porta de saída'),
+  { h: T('4 · Gateway: la puerta de salida de la LAN', '4 · Gateway: a porta de saída da LAN'),
     p: [T('El gateway (router, 192.168.1.1) es la única puerta entre tu LAN e internet. Síntoma de caída: ping a la impresora ok, ping al gateway y a 8.8.8.8 fallan — «hay Wi-Fi pero no hay internet».',
           'O gateway (roteador, 192.168.1.1) é a única porta entre sua LAN e a internet. Sintoma de queda: ping para a impressora ok, ping para o gateway e 8.8.8.8 falham — «tem Wi-Fi mas não tem internet».')] },
-  { h: T('3 · DHCP y DORA: configuración sin tocar nada', '3 · DHCP e DORA: configuração sem tocar em nada'),
+  { h: T('5 · DHCP y DORA: cómo consigues IP sin configurar nada', '5 · DHCP e DORA: como você consegue IP sem configurar nada'),
     p: [T('Discover (broadcast: «¿alguien me configura?») → Offer (IP + máscara + gateway + DNS + tiempo de concesión) → Request (acepto) → Ack (confirmado).',
           'Discover (broadcast: «alguém me configura?») → Offer (IP + máscara + gateway + DNS + tempo de concessão) → Request (aceito) → Ack (confirmado).'),
         T('La concesión expira. En T1 = 50% renuevas por unicast con tu servidor; en T2 = 87.5% haces rebind por broadcast a cualquiera; si nadie responde y expira, caes a APIPA 169.254.x.x sin gateway ni DNS.',
           'A concessão expira. Em T1 = 50% você renova por unicast com seu servidor; em T2 = 87,5% faz rebind por broadcast para qualquer um; se ninguém responde e expira, cai para APIPA 169.254.x.x sem gateway nem DNS.'),
         T('Clave: apagar el DHCP no quita una concesión vigente. Solo sufren los equipos nuevos y los que llegan a renovar/expirar.',
           'Chave: desligar o DHCP não tira uma concessão vigente. Só sofrem equipamentos novos e os que chegam a renovar/expirar.')] },
-  { h: T('4 · DNS: la agenda, no internet', '4 · DNS: a agenda, não a internet'),
+  { h: T('6 · DNS: la agenda de nombres (no es internet)', '6 · DNS: a agenda de nomes (não é a internet)'),
     p: [T('El DNS traduce google.com → IP antes de conectar. Caído: ping 8.8.8.8 ok, ping google.com «no se pudo encontrar el host», nslookup agota el tiempo. Hay internet por número; fallan los nombres.',
           'O DNS traduz google.com → IP antes de conectar. Caído: ping 8.8.8.8 ok, ping google.com «não foi possível encontrar o host», nslookup esgota o tempo. Há internet por número; falham os nomes.')] },
-  { h: T('5 · Diagnóstico ordenado N1', '5 · Diagnóstico ordenado N1'),
+  { h: T('7 · Diagnóstico ordenado N1: el primer paso que falla es el culpable', '7 · Diagnóstico ordenado N1: o primeiro passo que falha é o culpado'),
     p: [T('ipconfig (¿IP válida o 169.254.x.x?) → ping gateway → ping 8.8.8.8 → nslookup. El primer paso que falla es el culpable. Documenta cada evidencia: eso es un ticket útil.',
           'ipconfig (IP válido ou 169.254.x.x?) → ping gateway → ping 8.8.8.8 → nslookup. O primeiro passo que falha é o culpado. Documente cada evidência: isso é um ticket útil.')] }
 ];
 
-var QUIZ = [ // 4 originales (cero-internet) + 4 autónomas V14
+var QUIZ = [ // 4 originales (cero-internet) + 4 autónomas V14 — sincronizado con modelo/leccion-modelo.json (tests/verificar_paridad.js)
   { q: T('«Hay Wi-Fi pero no hay internet». ¿Qué significa?', '«Tem Wi-Fi mas não tem internet». O que significa?'),
     o: [T('El Wi-Fi está roto', 'O Wi-Fi está quebrado'), T('La LAN vive pero la salida (proveedor/router) cayó', 'A LAN vive mas a saída (provedor/roteador) caiu'), T('El PC no tiene RAM', 'O PC não tem RAM'), T('El DNS borró la web', 'O DNS apagou o site')], c: 1,
     e: T('Conectado a la red local ≠ conectado al mundo: falta la salida.', 'Conectado à rede local ≠ conectado ao mundo: falta a saída.'), comp: 'comp-diagnostico-ordenado' },
@@ -56,26 +57,26 @@ var QUIZ = [ // 4 originales (cero-internet) + 4 autónomas V14
   { q: T('¿Cuál es el primer paso del diagnóstico de red N1?', 'Qual é o primeiro passo do diagnóstico de rede N1?'),
     o: [T('Reinstalar Windows', 'Reinstalar o Windows'), T('Verificar si el equipo tiene IP válida (ipconfig)', 'Verificar se o equipamento tem IP válido (ipconfig)'), T('Llamar al proveedor', 'Ligar para o provedor'), T('Cambiar el router', 'Trocar o roteador')], c: 1,
     e: T('Sin IP válida no hay nada más que probar: empieza por ipconfig.', 'Sem IP válido não há mais nada para testar: comece pelo ipconfig.'), comp: 'comp-diagnostico-ordenado' },
-  { q: T('El DHCP se apaga a las 10:00; tu concesión (4 h) empezó a las 09:00. A las 10:05 tu IP…', 'O DHCP desliga às 10:00; sua concessão (4 h) começou às 09:00. Às 10:05 seu IP…'),
-    o: [T('Se pierde al instante (APIPA)', 'Perde-se na hora (APIPA)'), T('Se conserva hasta renovar/expirar', 'Conserva-se até renovar/expirar'), T('Se vuelve pública', 'Vira público'), T('Lo reasigna el DNS', 'O DNS reatribui')], c: 1,
-    e: T('Apagar DHCP no revoca concesiones vigentes; el riesgo llega en T1/T2/expiración.', 'Desligar o DHCP não revoga concessões vigentes; o risco chega em T1/T2/expiração.'), comp: 'comp-dhcp-concesion' },
-  { q: T('En T1 (50% del lease) la renovación es…', 'Em T1 (50% do lease) a renovação é…'),
-    o: [T('Broadcast', 'Broadcast'), T('Unicast a tu servidor DHCP', 'Unicast ao seu servidor DHCP'), T('Vía DNS', 'Via DNS'), T('No existe', 'Não existe')], c: 1,
-    e: T('T1 unicast; el broadcast (rebind) es T2 = 87.5%.', 'T1 unicast; o broadcast (rebind) é T2 = 87,5%.'), comp: 'comp-dhcp-concesion' },
-  { q: T('ping gateway ok, ping 8.8.8.8 ok, nslookup agota el tiempo. ¿Culpable?', 'ping gateway ok, ping 8.8.8.8 ok, nslookup esgota o tempo. Culpado?'),
-    o: [T('DHCP', 'DHCP'), T('Gateway', 'Gateway'), T('DNS', 'DNS'), T('Máscara', 'Máscara')], c: 2,
-    e: T('IP y salida sanas; solo falla la resolución de nombres.', 'IP e saída saudáveis; só falha a resolução de nomes.'), comp: 'comp-dns-vs-ip' },
-  { q: T('ping impresora .10 ok; ping gateway y 8.8.8.8 fallan. ¿Conclusión?', 'ping impressora .10 ok; ping gateway e 8.8.8.8 falham. Conclusão?'),
-    o: [T('Falla DNS', 'Falha DNS'), T('LAN viva, salida (gateway) caída', 'LAN viva, saída (gateway) caída'), T('Sin concesión DHCP', 'Sem concessão DHCP'), T('La impresora bloquea', 'A impressora bloqueia')], c: 1,
-    e: T('Misma red = directo; todo lo que necesita salida falla.', 'Mesma rede = direto; tudo que precisa de saída falha.'), comp: 'comp-gateway-lan' }
+  { q: T('El servidor DHCP se apaga a las 10:00. Tu PC obtuvo concesión a las 09:00 por 4 horas. A las 10:05, ¿qué pasa con tu IP?', 'O servidor DHCP desliga às 10:00. Seu PC obteve concessão às 09:00 por 4 horas. Às 10:05, o que acontece com seu IP?'),
+    o: [T('La pierdes al instante y caes a APIPA', 'Você perde na hora e cai para APIPA'), T('La conservas: la concesión sigue válida hasta renovar/expirar', 'Você conserva: a concessão segue válida até renovar/expirar'), T('Se convierte en IP pública', 'Vira IP público'), T('El DNS te asigna otra', 'O DNS atribui outro')], c: 1,
+    e: T('Apagar el DHCP no revoca concesiones vigentes; el riesgo llega en T1 (50%), T2 (87.5%) y la expiración.', 'Desligar o DHCP não revoga concessões vigentes; o risco chega em T1 (50%), T2 (87,5%) e na expiração.'), comp: 'comp-dhcp-concesion' },
+  { q: T('En T1 (50% del lease) el cliente renueva… ¿cómo?', 'Em T1 (50% do lease) o cliente renova… como?'),
+    o: [T('Broadcast a toda la red', 'Broadcast para toda a rede'), T('Unicast directo a su servidor DHCP', 'Unicast direto ao seu servidor DHCP'), T('Preguntando al DNS', 'Perguntando ao DNS'), T('No renueva hasta expirar', 'Não renova até expirar')], c: 1,
+    e: T('T1 = unicast al servidor conocido; el broadcast (rebind) llega en T2 = 87.5%.', 'T1 = unicast ao servidor conhecido; o broadcast (rebind) chega em T2 = 87,5%.'), comp: 'comp-dhcp-concesion' },
+  { q: T('ipconfig: 192.168.1.50/24, gw 192.168.1.1. ping gateway ok, ping 8.8.8.8 ok, nslookup agota el tiempo. ¿Culpable?', 'ipconfig: 192.168.1.50/24, gw 192.168.1.1. ping gateway ok, ping 8.8.8.8 ok, nslookup esgota o tempo. Culpado?'),
+    o: [T('DHCP', 'DHCP'), T('Gateway', 'Gateway'), T('DNS', 'DNS'), T('La máscara', 'A máscara')], c: 2,
+    e: T('Hay IP válida y salida por número; solo falla la resolución de nombres: DNS.', 'Há IP válido e saída por número; só falha a resolução de nomes: DNS.'), comp: 'comp-dns-vs-ip' },
+  { q: T('ping a la impresora 192.168.1.10 funciona, ping al gateway 192.168.1.1 y a 8.8.8.8 fallan. ¿Qué concluyes?', 'ping para a impressora 192.168.1.10 funciona, ping para o gateway 192.168.1.1 e para 8.8.8.8 falham. O que você conclui?'),
+    o: [T('Falla el DNS', 'Falha o DNS'), T('La LAN vive pero la salida (gateway) está caída', 'A LAN vive mas a saída (gateway) está caída'), T('Falta concesión DHCP', 'Falta concessão DHCP'), T('La impresora bloquea internet', 'A impressora bloqueia a internet')], c: 1,
+    e: T('Misma red = directo sin gateway; todo lo que necesita salida falla: gateway.', 'Mesma rede = direto sem gateway; tudo que precisa de saída falha: gateway.'), comp: 'comp-gateway-lan' }
 ];
 
 var COMPS = [
   { id: 'comp-ip-mascara-gateway', n: T('Interpretar IP, máscara y gateway', 'Interpretar IP, máscara e gateway') },
-  { id: 'comp-dhcp-concesion', n: T('DHCP/DORA y ciclo de concesión (T1/T2/APIPA)', 'DHCP/DORA e ciclo de concessão (T1/T2/APIPA)') },
-  { id: 'comp-dns-vs-ip', n: T('Distinguir fallo DNS de conectividad IP', 'Distinguir falha DNS de conectividade IP') },
+  { id: 'comp-dhcp-concesion', n: T('Explicar DHCP/DORA y el ciclo de concesión', 'Explicar DHCP/DORA e o ciclo de concessão') },
+  { id: 'comp-dns-vs-ip', n: T('Distinguir fallo DNS de fallo de conectividad IP', 'Distinguir falha DNS de falha de conectividade IP') },
   { id: 'comp-gateway-lan', n: T('Distinguir LAN viva de salida caída', 'Distinguir LAN viva de saída caída') },
-  { id: 'comp-diagnostico-ordenado', n: T('Diagnosticar en orden y documentar ticket', 'Diagnosticar em ordem e documentar ticket') }
+  { id: 'comp-diagnostico-ordenado', n: T('Diagnosticar en orden y documentar un ticket', 'Diagnosticar em ordem e documentar um ticket') }
 ];
 
 var DIAG_OPTS = [
@@ -100,6 +101,7 @@ var sim = Sim.createSim();
 var termLines = [], logShown = 0, playing = false, speed = 5, timer = null;
 var progress = { guided: null, autonomous: null, ticketScore: null, quiz: {} };
 var guidedHints = 0, autoScenario = null, diagramStep = -1;
+var attempts = { guided: null, auto: null, ticket: null }, activeAttempt = null, autoChosen = null;
 
 function flushLog() {
   while (logShown < sim.log.length) {
@@ -115,15 +117,16 @@ function runCommand(raw) {
   var parts = cmd.toLowerCase().split(/\s+/), res = null;
   if (parts[0] === 'ipconfig' && parts[1] === '/renew') {
     say(Sim.renew(sim) ? t(T('Concesión renovada.', 'Concessão renovada.')) : t(T('No se pudo contactar el servidor DHCP.', 'Não foi possível contatar o servidor DHCP.')), Sim.hasValidLease(sim) ? 'good' : 'bad');
-    res = Sim.ipconfig(sim);
-  } else if (parts[0] === 'ipconfig' && parts[1] === '/release') { Sim.release(sim); res = Sim.ipconfig(sim); }
-  else if (parts[0] === 'ipconfig') res = Sim.ipconfig(sim);
-  else if (parts[0] === 'ping' && parts[1]) res = Sim.ping(sim, parts[1]);
-  else if (parts[0] === 'nslookup' && parts[1]) res = Sim.nslookup(sim, parts[1]);
+    res = Sim.ipconfig(sim, lang);
+  } else if (parts[0] === 'ipconfig' && parts[1] === '/release') { Sim.release(sim); res = Sim.ipconfig(sim, lang); }
+  else if (parts[0] === 'ipconfig') res = Sim.ipconfig(sim, lang);
+  else if (parts[0] === 'ping' && parts[1]) res = Sim.ping(sim, parts[1], lang);
+  else if (parts[0] === 'nslookup' && parts[1]) res = Sim.nslookup(sim, parts[1], lang);
   else if (parts[0] === 'help' || parts[0] === 'ayuda' || parts[0] === 'ajuda')
     res = { ok: true, lines: ['ipconfig · ipconfig /renew · ipconfig /release · ping <ip|nombre> · nslookup <nombre>'] };
   else res = { ok: false, lines: [t(T('Comando no reconocido. Prueba: ipconfig, ping 8.8.8.8, ping google.com, nslookup google.com', 'Comando não reconhecido. Tente: ipconfig, ping 8.8.8.8, ping google.com, nslookup google.com'))] };
   if (res) res.lines.forEach(function (l) { say(l, res.ok ? 'good' : 'bad'); });
+  if (activeAttempt && res) { Ev.recordCommand(activeAttempt, cmd, res); renderEvidence(); }
   flushLog(); renderSim();
 }
 
@@ -149,7 +152,9 @@ function renderSim() {
     '<div class="bar" title="lease"><i style="width:' + leasePct() + '%"></i>' +
     '<span class="mark" style="left:50%"></span><span class="mark" style="left:87.5%"></span></div>' +
     '<small class="note">' + t(T('Barra de concesión: marcas en T1 (50%) y T2 (87.5%).', 'Barra de concessão: marcas em T1 (50%) e T2 (87,5%).')) + '</small>';
+  var hideControls = activeAttempt && !Ev.controlsVisible(activeAttempt);
   ['dhcp', 'dns', 'gateway'].forEach(function (name) {
+    var bb = document.getElementById('svc-' + name); if (bb) bb.style.display = hideControls ? 'none' : '';
     var b = document.getElementById('svc-' + name); if (!b) return;
     var up = name === 'dhcp' ? sim.dhcpUp : name === 'dns' ? sim.dnsUp : sim.gatewayUp;
     b.className = up ? 'on' : 'off';
@@ -161,6 +166,12 @@ function renderSim() {
 }
 
 function renderDiagram() {
+  if (activeAttempt && !Ev.controlsVisible(activeAttempt)) {
+    ['pc','svc','gw','net'].forEach(function (k) { var n = document.getElementById('node-' + k);
+      if (n) n.classList.remove('ok', 'down'); });
+    var sub0 = document.getElementById('node-pc-sub'); if (sub0) sub0.textContent = '—';
+    return;
+  }
   var nodes = { pc: !!sim.config && sim.config.kind === 'dhcp', svc: sim.dhcpUp && sim.dnsUp, gw: sim.gatewayUp, net: sim.gatewayUp && !!sim.config && sim.config.kind === 'dhcp' };
   Object.keys(nodes).forEach(function (k) {
     var n = document.getElementById('node-' + k); if (!n) return;
@@ -177,10 +188,14 @@ function diagButtons(prefix) {
 }
 
 function checkDiag(prefix, chosen) {
-  var expected = prefix === 'guided' ? 'DNS_DOWN' : autoScenario;
+  if (prefix === 'auto') { autoChosen = chosen;
+    document.querySelectorAll('[data-diag^="auto:"]').forEach(function (b) {
+      b.classList.toggle('sel', b.dataset.diag === 'auto:' + chosen); });
+    return; }
+  var expected = 'DNS_DOWN';
   var fb = document.getElementById(prefix + '-feedback');
   var correct = chosen === expected;
-  if (prefix === 'guided') progress.guided = correct; else progress.autonomous = correct;
+  progress.guided = correct;
   fb.className = 'feedback ' + (correct ? 'good' : 'bad');
   fb.innerHTML = '<b>' + (correct ? t(T('Diagnóstico correcto.', 'Diagnóstico correto.')) : t(T('No es ese. Revisa la evidencia en orden: ipconfig → ping gateway → ping 8.8.8.8 → nslookup.', 'Não é esse. Revise a evidência em ordem: ipconfig → ping gateway → ping 8.8.8.8 → nslookup.'))) +
     '</b><br>' + esc(t(REASON[expected])) +
@@ -188,8 +203,10 @@ function checkDiag(prefix, chosen) {
   renderComps();
 }
 
-function setupScenario(kind) {
+function setupScenario(kind, mode) {
   sim = Sim.createSim(); termLines = []; logShown = 0; stopClock();
+  activeAttempt = Ev.createAttempt(kind, mode || 'guided');
+  attempts[mode === 'autonomous' ? 'auto' : mode === 'ticket' ? 'ticket' : 'guided'] = activeAttempt;
   if (kind === 'DNS_DOWN') { Sim.connect(sim); Sim.setService(sim, 'dns', false); }
   else if (kind === 'GATEWAY_DOWN') { Sim.connect(sim); Sim.setService(sim, 'gateway', false); }
   else if (kind === 'DHCP_OR_LINK') { Sim.setService(sim, 'dhcp', false); Sim.connect(sim); }
@@ -293,14 +310,25 @@ function render() {
     '<div class="card"><h3>' + t(T('Autónoma: variante aleatoria, sin pistas', 'Autônoma: variante aleatória, sem dicas')) + '</h3>' +
     '<p>' + t(T('Puede ser DNS, gateway, APIPA o red sana. Diagnostica solo con evidencia de la terminal.',
                'Pode ser DNS, gateway, APIPA ou rede saudável. Diagnostique só com evidência do terminal.')) + '</p>' +
-    '<div class="row"><button id="btn-auto" class="primary">' + t(T('Nueva variante aleatoria', 'Nova variante aleatória')) + '</button></div>' +
-    diagButtons('auto') + '<div id="auto-feedback"></div></div></section>' +
+    '<div class="row"><button id="btn-auto" class="primary">' + t(T('Nueva variante aleatoria', 'Nova variante aleatória')) + '</button>' +
+    '<button id="btn-auto-hint">' + t(T('Pedir pista (queda como práctica asistida)', 'Pedir dica (fica como prática assistida)')) + '</button></div>' +
+    '<p><small class="note">' + t(T('Reglas: investiga primero en la terminal (ipconfig → ping gateway → ping 8.8.8.8 → nslookup); los interruptores de avería están ocultos; un solo envío cierra el intento y si fallas no se revela la causa: tocará otro incidente.',
+      'Regras: investigue primeiro no terminal (ipconfig → ping gateway → ping 8.8.8.8 → nslookup); os interruptores de falha estão ocultos; um único envio fecha a tentativa e se errar a causa não é revelada: virá outro incidente.')) + '</small></p>' +
+    diagButtons('auto') +
+    '<label>' + t(T('Justificación con tu evidencia (qué comandos ejecutaste y qué respondieron)', 'Justificativa com sua evidência (quais comandos executou e o que responderam)')) + '</label>' +
+    '<textarea id="auto-just" rows="3"></textarea>' +
+    '<div class="row"><button id="btn-auto-submit" class="primary">' + t(T('Enviar diagnóstico (único envío)', 'Enviar diagnóstico (envio único)')) + '</button></div>' +
+    '<div id="auto-feedback"></div></div></section>' +
 
   '<section id="documentar"><div class="mono">' + esc(t(UI.stages[4])) + '</div><h2>' +
     t(T('Ticket documentado con rúbrica', 'Ticket documentado com rubrica')) + '</h2>' +
     '<div class="card">' +
+    '<p>' + t(T('Carga el incidente, investiga en la terminal, aplica la corrección y verifica con otro comando. Las evidencias se registran solas desde tus comandos: no se pueden inventar escribiendo.',
+      'Carregue o incidente, investigue no terminal, aplique a correção e verifique com outro comando. As evidências são registradas dos seus comandos: não dá para inventar escrevendo.')) + '</p>' +
+    '<div class="row"><button id="btn-ticket-load" class="primary">' + t(T('Cargar incidente del ticket', 'Carregar incidente do ticket')) + '</button>' +
+    '<button id="btn-ticket-fix">' + t(T('Aplicar corrección / escalar', 'Aplicar correção / escalonar')) + '</button></div>' +
     '<label>' + t(T('Síntoma (palabras del usuario)', 'Sintoma (palavras do usuário)')) + '</label><textarea id="tk-sintoma" rows="2"></textarea>' +
-    '<label>' + t(T('Evidencias (comandos y resultados: ipconfig / ping / nslookup)', 'Evidências (comandos e resultados: ipconfig / ping / nslookup)')) + '</label><textarea id="tk-evidencia" rows="3"></textarea>' +
+    '<label>' + t(T('Evidencias registradas del simulador (automáticas)', 'Evidências registradas do simulador (automáticas)')) + '</label><textarea id="tk-evidencia" rows="3" readonly></textarea>' +
     '<label>' + t(T('Causa raíz', 'Causa raiz')) + '</label><textarea id="tk-causa" rows="2"></textarea>' +
     '<label>' + t(T('Acción tomada o escalado', 'Ação tomada ou escalonamento')) + '</label><textarea id="tk-accion" rows="2"></textarea>' +
     '<label>' + t(T('Verificación posterior', 'Verificação posterior')) + '</label><textarea id="tk-verificacion" rows="2"></textarea>' +
@@ -327,9 +355,31 @@ var STEPS = [
   { node: 'node-net', txt: T('5) El servidor responde y el navegador dibuja. Cinco pasos, menos de un segundo.', '5) O servidor responde e o navegador desenha. Cinco passos, menos de um segundo.') }
 ];
 
+
+var GATE_MSG = {
+  'sin-evidencias-registradas': T('Sin evidencias: no ejecutaste comandos en este incidente.', 'Sem evidências: você não executou comandos neste incidente.'),
+  'evidencia-incompleta-o-incoherente': T('Evidencia incompleta: falta parte del diagnóstico ordenado (ipconfig/ping/nslookup según el fallo).', 'Evidência incompleta: falta parte do diagnóstico ordenado (ipconfig/ping/nslookup conforme a falha).'),
+  'causa-no-coherente': T('La causa escrita no coincide con la evidencia registrada.', 'A causa escrita não coincide com a evidência registrada.'),
+  'causa-sin-evidencia-citada': T('La causa no cita resultados reales de tus comandos.', 'A causa não cita resultados reais dos seus comandos.'),
+  'sin-verificacion-posterior': T('Sin verificación posterior: aplica la corrección y comprueba con un comando que responda OK.', 'Sem verificação posterior: aplique a correção e comprove com um comando que responda OK.')
+};
+function gateText(g) {
+  if (GATE_MSG[g]) return t(GATE_MSG[g]);
+  if (g.indexOf('texto-') === 0) return t(T('Texto rechazado por relleno/repetición en: ', 'Texto rejeitado por enchimento/repetição em: ')) + g.slice(6);
+  return g;
+}
+function renderEvidence() {
+  var el = document.getElementById('tk-evidencia'); if (!el || !attempts.ticket) return;
+  el.value = attempts.ticket.commands.map(function (c) {
+    return (c.phase === 'post' ? '[verificación] ' : '') + c.raw + ' -> ' + (c.ok ? 'OK' : 'FALLA (' + c.reason + ')');
+  }).join('\n');
+}
+
 function bind() {
   document.getElementById('btn-connect').onclick = function () { Sim.connect(sim); flushLog(); renderSim(); };
+  var hideControls = activeAttempt && !Ev.controlsVisible(activeAttempt);
   ['dhcp', 'dns', 'gateway'].forEach(function (name) {
+    var bb = document.getElementById('svc-' + name); if (bb) bb.style.display = hideControls ? 'none' : '';
     document.getElementById('svc-' + name).onclick = function () {
       var up = name === 'dhcp' ? sim.dhcpUp : name === 'dns' ? sim.dnsUp : sim.gatewayUp;
       Sim.setService(sim, name, !up); flushLog(); renderSim();
@@ -363,7 +413,7 @@ function bind() {
   document.getElementById('btn-guided').onclick = function () {
     guidedHints = 0; document.getElementById('hint-n').textContent = '0';
     document.getElementById('hint-box').innerHTML = '';
-    setupScenario('DNS_DOWN');
+    setupScenario('DNS_DOWN', 'guided');
   };
   document.getElementById('btn-hint').onclick = function () {
     if (guidedHints >= HINTS.length) return;
@@ -371,11 +421,48 @@ function bind() {
     guidedHints++; document.getElementById('hint-n').textContent = guidedHints;
   };
   document.getElementById('btn-auto').onclick = function () {
-    var kinds = ['DNS_DOWN', 'GATEWAY_DOWN', 'DHCP_OR_LINK', 'HEALTHY'];
-    autoScenario = kinds[Math.floor(Math.random() * kinds.length)];
-    progress.autonomous = null;
+    var prev = attempts.auto ? attempts.auto.kind : null;
+    autoScenario = prev ? Ev.nextIncident(prev) : Ev.KINDS[Math.floor(Math.random() * Ev.KINDS.length)];
+    autoChosen = null;
     document.getElementById('auto-feedback').innerHTML = '';
-    setupScenario(autoScenario);
+    document.getElementById('auto-just').value = '';
+    setupScenario(autoScenario, 'autonomous');
+  };
+  document.getElementById('btn-auto-hint').onclick = function () {
+    if (!attempts.auto || attempts.auto.closed) return;
+    Ev.requestHint(attempts.auto);
+    document.getElementById('auto-feedback').innerHTML = '<div class="feedback">' +
+      esc(t(T('Pista: sigue el orden ipconfig → ping gateway → ping 8.8.8.8 → nslookup y mira el primer paso que falla. Este intento queda como práctica asistida: no acredita competencia y después tocará otro incidente.',
+              'Dica: siga a ordem ipconfig → ping gateway → ping 8.8.8.8 → nslookup e veja o primeiro passo que falha. Esta tentativa fica como prática assistida: não credita competência e depois virá outro incidente.'))) + '</div>';
+  };
+  document.getElementById('btn-auto-submit').onclick = function () {
+    var fb = document.getElementById('auto-feedback');
+    if (!attempts.auto) { fb.innerHTML = '<div class="feedback bad">' + esc(t(T('Carga primero una variante.', 'Carregue primeiro uma variante.'))) + '</div>'; return; }
+    if (!autoChosen) { fb.innerHTML = '<div class="feedback bad">' + esc(t(T('Elige un diagnóstico antes de enviar.', 'Escolha um diagnóstico antes de enviar.'))) + '</div>'; return; }
+    var res = Ev.submitAutonomous(attempts.auto, autoChosen, document.getElementById('auto-just').value);
+    if (res.status === 'blocked-evidence') {
+      fb.innerHTML = '<div class="feedback bad"><b>' + esc(t(T('Investigación insuficiente: no se envió nada.', 'Investigação insuficiente: nada foi enviado.'))) + '</b><br>' +
+        esc(t(T('Ejecuta en la terminal el diagnóstico ordenado completo (ipconfig, ping a la LAN/gateway, ping 8.8.8.8 y nslookup) y vuelve a enviar. Tu intento sigue abierto.',
+                'Execute no terminal o diagnóstico ordenado completo (ipconfig, ping para LAN/gateway, ping 8.8.8.8 e nslookup) e envie de novo. Sua tentativa segue aberta.'))) + '</div>';
+      return;
+    }
+    if (res.status === 'blocked-justification') {
+      fb.innerHTML = '<div class="feedback bad"><b>' + esc(t(T('Justificación no válida: no se envió nada.', 'Justificativa inválida: nada foi enviado.'))) + '</b><br>' +
+        esc(t(T('Cita resultados reales de tus comandos (p. ej. qué respondió el ping por IP y qué hizo nslookup). Sin relleno y sin inventar evidencia.',
+                'Cite resultados reais dos seus comandos (ex.: o que respondeu o ping por IP e o que fez o nslookup). Sem enchimento e sem inventar evidência.'))) + '</div>';
+      return;
+    }
+    progress.autonomous = res.accredited;
+    renderSim(); renderComps();
+    if (res.status === 'accredited')
+      fb.innerHTML = '<div class="feedback good"><b>' + esc(t(T('Competencia acreditada con evidencia propia.', 'Competência creditada com evidência própria.'))) + '</b><br>' + esc(t(REASON[attempts.auto.kind])) + '</div>';
+    else if (res.status === 'assisted')
+      fb.innerHTML = '<div class="feedback"><b>' + esc(t(T('Práctica asistida registrada: no acredita competencia.', 'Prática assistida registrada: não credita competência.'))) + '</b><br>' +
+        esc(t(T('Carga una nueva variante y demuéstralo sin ayuda.', 'Carregue uma nova variante e demonstre sem ajuda.'))) + '</div>';
+    else
+      fb.innerHTML = '<div class="feedback bad"><b>' + esc(t(T('Diagnóstico no acreditado. Intento cerrado.', 'Diagnóstico não creditado. Tentativa fechada.'))) + '</b><br>' +
+        esc(t(T('No se revela la causa: revisa el orden ipconfig → ping gateway → ping 8.8.8.8 → nslookup y carga una nueva variante (será otro incidente).',
+                'A causa não é revelada: revise a ordem ipconfig → ping gateway → ping 8.8.8.8 → nslookup e carregue uma nova variante (será outro incidente).'))) + '</div>';
   };
   document.querySelectorAll('[data-diag]').forEach(function (b) {
     b.onclick = function () { var p = b.dataset.diag.split(':'); checkDiag(p[0], p[1]); };
@@ -393,25 +480,45 @@ function bind() {
       renderComps();
     };
   });
+  document.getElementById('btn-ticket-load').onclick = function () {
+    var prev = attempts.ticket ? attempts.ticket.kind : null;
+    var kind = prev ? Ev.nextIncident(prev) : Ev.KINDS[Math.floor(Math.random() * 3)]; // con fallo: hay corrección que verificar
+    setupScenario(kind, 'ticket'); renderEvidence();
+    document.getElementById('ticket-feedback').innerHTML = '';
+  };
+  document.getElementById('btn-ticket-fix').onclick = function () {
+    if (!attempts.ticket) return;
+    Ev.applyFix(attempts.ticket);
+    Sim.setService(sim, 'dhcp', true); Sim.setService(sim, 'dns', true); Sim.setService(sim, 'gateway', true);
+    if (!Sim.hasValidLease(sim)) Sim.renew(sim);
+    say(t(T('— Corrección aplicada/escalada. Verifica ahora con un comando (nslookup / ping). —',
+            '— Correção aplicada/escalonada. Verifique agora com um comando (nslookup / ping). —')), 'ev');
+    flushLog(); renderSim();
+  };
   document.getElementById('btn-ticket').onclick = function () {
+    var fb = document.getElementById('ticket-feedback');
+    if (!attempts.ticket) {
+      fb.innerHTML = '<div class="feedback bad">' + esc(t(T('Carga primero el incidente del ticket e investiga en la terminal.',
+        'Carregue primeiro o incidente do ticket e investigue no terminal.'))) + '</div>'; return;
+    }
     var v = function (id) { return document.getElementById(id).value.trim(); };
-    var ev = v('tk-evidencia').toLowerCase();
-    var checks = [
-      { ok: v('tk-sintoma').length >= 10, w: 1, n: T('Síntoma descrito', 'Sintoma descrito') },
-      { ok: /(ipconfig|ping|nslookup)/.test(ev) && ev.length >= 30, w: 2, n: T('Evidencias con comandos y resultados', 'Evidências com comandos e resultados') },
-      { ok: /(dns|dhcp|gateway|apipa|169\.254|concesi|concess)/.test(v('tk-causa').toLowerCase()) && v('tk-causa').length >= 10, w: 2, n: T('Causa raíz identificada', 'Causa raiz identificada') },
-      { ok: v('tk-accion').length >= 10, w: 1, n: T('Acción o escalado', 'Ação ou escalonamento') },
-      { ok: v('tk-verificacion').length >= 10, w: 1, n: T('Verificación posterior', 'Verificação posterior') }
-    ];
-    var score = checks.reduce(function (a, c) { return a + (c.ok ? c.w : 0); }, 0);
-    progress.ticketScore = score;
-    document.getElementById('ticket-feedback').innerHTML =
-      '<div class="feedback ' + (score >= 5 ? 'good' : 'bad') + '"><b>' +
-      t(T('Rúbrica: ', 'Rubrica: ')) + score + '/7</b><ul>' +
-      checks.map(function (c) { return '<li>' + (c.ok ? '✓' : '✗') + ' ' + esc(t(c.n)) + ' (' + c.w + ')</li>'; }).join('') +
-      '</ul>' + (score >= 5 ? t(T('Ticket útil para N1/NOC: otro técnico puede seguirlo sin preguntarte.', 'Ticket útil para N1/NOC: outro técnico pode segui-lo sem perguntar.'))
-                             : t(T('Completa lo que falta: sin evidencia con comandos, el ticket es una opinión.', 'Complete o que falta: sem evidência com comandos, o ticket é uma opinião.'))) + '</div>';
-    renderComps();
+    var res = Ev.evaluateTicket(attempts.ticket, {
+      sintoma: v('tk-sintoma'), causa: v('tk-causa'),
+      accion: v('tk-accion'), verificacion: v('tk-verificacion') });
+    if (res.pass) { attempts.ticket.closed = true; progress.ticketScore = res.score; }
+    else progress.ticketScore = null;
+    var names = { 'rub-sintoma': T('Síntoma descrito', 'Sintoma descrito'),
+      'rub-evidencias': T('Evidencias reales registradas y coherentes', 'Evidências reais registradas e coerentes'),
+      'rub-causa': T('Causa raíz coherente con la evidencia', 'Causa raiz coerente com a evidência'),
+      'rub-accion': T('Acción o escalado', 'Ação ou escalonamento'),
+      'rub-verificacion': T('Verificación posterior registrada OK', 'Verificação posterior registrada OK') };
+    fb.innerHTML = '<div class="feedback ' + (res.pass ? 'good' : 'bad') + '"><b>' +
+      t(T('Rúbrica: ', 'Rubrica: ')) + res.score + '/7 — ' +
+      (res.pass ? t(T('APROBADO', 'APROVADO')) : t(T('NO APROBADO (las puertas duras no se compensan con puntos)', 'NÃO APROVADO (as portas duras não se compensam com pontos)'))) + '</b><ul>' +
+      res.checks.map(function (c) { return '<li>' + (c.ok ? '✓' : '✗') + ' ' + esc(t(names[c.id])) + ' (' + c.w + ')</li>'; }).join('') + '</ul>' +
+      (res.gates.length ? '<ul>' + res.gates.map(function (g) { return '<li>⛔ ' + esc(gateText(g)) + '</li>'; }).join('') + '</ul>' : '') +
+      '</div>';
+    renderSim(); renderComps();
   };
 }
 
