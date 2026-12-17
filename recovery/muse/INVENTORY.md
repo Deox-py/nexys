@@ -103,3 +103,17 @@ Sin dependencias externas: HTML/CSS/JS vanilla, progreso en localStorage, sin se
 Los PDF y capturas originales están respaldados por Maick en Google Drive: https://drive.google.com/drive/folders/1JsLwSaMNVT6viu3c_0zX7foBavAsnpsV
 
 No se transfieren binarios a GitHub. Los hashes SHA256 de todos los archivos originales, incluidos los binarios omitidos, quedan conservados en las tablas de este inventario para verificar integridad contra ese respaldo.
+
+## Actualización 2026-12-17 — Etapa 0 cerrada: JSON académico original recuperado
+
+Obtenido por copiar desde Auditoría (descargar/compartir no funcionan en la app de Maick). Validado con `validar_exportacion.py` (falla con datos corruptos, selftest OK): 41 lecciones, 117 secciones, 189+8 preguntas, 163 fichas, 142 términos, 12 módulos, 24 Dominar, 10 Customer LAB, 3 NOC Live, 3 WorkShift/15 incidentes; `progreso: null`, sin datos personales. Violet lo confirmó independientemente desde Drive. Diferencia de hash vs generación en app: CRLF del copiado (+46.601 bytes) y marca `generado` por generación; detalle en el informe.
+
+| Ruta en repo | Bytes | SHA256 |
+|---|---:|---|
+| `recovery/muse/academic-content/exportacion-auditoria/nexys-contenido-academico-2026-12-17.json` | 1996368 | `2c6b354de75b73611b09ccb2ff07d0980a42536d24fff3a678ab65f41eaef210` |
+| `recovery/muse/academic-content/exportacion-auditoria/INFORME-PRESERVACION-PARA-VIOLET.md` | 3830 | `9de0a0696d86a9207bcf4e6f005c758d620e8401aadc0064f5fbbcdf2187b5ae` |
+| `recovery/muse/academic-content/exportacion-auditoria/MANIFIESTO-ENTIDADES.json` | 34781 | `f02dc9007d5cac03384b7d529e926e2d1dfbc1371d09d609ee5bb9a043349944` |
+| `recovery/muse/academic-content/exportacion-auditoria/validar_exportacion.py` | 11012 | `b93d040426143855349d0d9629c10432342a8ff741db99e9780cbf11e6a836a6` |
+| `recovery/muse/academic-content/exportacion-auditoria/LEEME.md` | 562 | `80859149a8dee32f71e9af94c6c0d8e8d4133d9d106c08842a125d4d6eeba3d5` |
+
+La standalone con contenido real queda solo como respaldo independiente, no integrada en la versión de Codex. Sin Etapa 1 hasta aprobación definitiva de Violet.
