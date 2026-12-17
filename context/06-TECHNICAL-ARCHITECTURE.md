@@ -1,0 +1,2 @@
+# Arquitectura
+Inspeccionar stack real antes de decidir. Preferencia nativa, sin añadir WebView; no migrar stack sin autorización. Separar presentación, contenido, simulación y persistencia. Identificadores estables, progreso recuperable y compatibilidad de datos. Reutilizar componentes y motor Muse si procede. Verificar SQLite y puntos de entrada en código; no asumir integración. Mantener exportación original intacta. Cambios incrementales.
