@@ -349,7 +349,7 @@ function labIndex(){
  const row=(id,mark)=>{
    if(!extras[id])return labRow(id);
    const [label,hint]=extras[id];
-   return button(tile(mark,"teal")+'<span class="grow"><b>'+esc(label)+'</b><small>'+esc(hint)+'</small></span>'+icon("right",17),"hub",id,"row");
+   return button(tile(({workshift:"career",noclive:"ops",workshop:"linux",diagrams:"route",compare:"net",interviewpt:"desk",finalexam:"soc"})[id]||mark,"teal")+'<span class="grow"><b>'+esc(label)+'</b><small>'+esc(hint)+'</small></span>'+icon("right",17),"hub",id,"row");
  };
  return title(links().labs,tr("Elige una práctica. Usa datos ficticios.","Escolha uma prática. Use dados fictícios.","Choose an exercise. Use fictional data."))+
  '<input type="search" id="lab-find" aria-label="'+links().labs+'" placeholder="'+tr("Buscar tickets, DNS, Linux…","Buscar chamados, DNS, Linux…","Find tickets, DNS, Linux…")+'">'+
@@ -385,7 +385,7 @@ function sandbox(state,exam){
      ${prompt?`<div class="shellTitle ${state.id}">${esc(prompt)} · ${esc(v.title)} ${state.id==="powershell"?tr("· Spooler gestiona la cola de impresión","· Spooler gerencia a fila de impressão","· Spooler manages print jobs"):""}</div>`:""}
      <div class="terminal ${state.id}" aria-live="polite">${prompt?(state.commandHistory||[]).map(line=>`<div class="history">${esc(prompt)} ${esc(line)}</div>`).join(""):""}${v.lines.map((l,i)=>`<div class="${i===v.lines.length-1&&v.error?"warn":""}">${esc(l)}</div>`).join("")}</div>
      ${v.placeholder?`<form id="command" class="command"><input aria-label="${esc(v.placeholder)}" name="text" placeholder="${esc(v.placeholder)}" maxlength="220" spellcheck="false" autocomplete="off" autocapitalize="off" required><button class="primary">${tr("Enviar","Enviar")}</button></form>`:""}
-     <div class="actions">${v.actions.filter(a=>state.id!=="task"||!["cpu","ram"].includes(a.id)).map(action).join("")}</div>`}${done}${done}
+     <div class="actions">${v.actions.filter(a=>state.id!=="task"||!["cpu","ram"].includes(a.id)).map(action).join("")}</div>`}${done}
      <div class="actions">${exam?
        (v.done&&state.policyViolation?button(tr("Terminar caso sin crédito","Concluir caso sem crédito","Finish without credit"),"submitExam"):v.done?button(tr("Entregar evidencia","Entregar evidência"),"submitExam"):button(tr("Omitir y marcar como fallo","Pular e marcar como erro"),"skip","","link")):
        (v.done&&fromLesson?button(tr("Volver a la lección","Voltar à aula"),"lesson",fromLesson):"")+

@@ -93,13 +93,15 @@ async function exercise(browser, [width, height], language) {
     await nav("home");
     await xp(0);
     assert.match(await main.locator("h1").innerText(),pt ? /Olá/ : /Hola/);
-    // Synthetic offline profile only. Capture representative views for design review.
-    const preview=async name=>{
-      if(process.env.NEXYS_REVIEW==="1"&&language==="es"&&width===390){
-        const bytes=await p.screenshot({type:"jpeg",quality:50,animations:"disabled"});
-        console.log("NEXYS_PREVIEW_"+name+" "+bytes.toString("base64"));
+    const preview=async name=>snapshot("review-"+name);
+    if(width===390&&language==="es"){
+      for(const theme of ["light","graphite","violet","midnight","ocean","amber"]){
+        await nav("settings"); await click("theme",theme);
+        await nav("labs"); await click("lab","tickets"); await audit("ticket-"+theme);
       }
-    };
+      await nav("settings"); await click("theme","graphite");
+      await nav("home");
+    }
     await preview("home");
     await nav("labs");
     await preview("labs");
