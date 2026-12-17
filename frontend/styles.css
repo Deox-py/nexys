@@ -249,3 +249,66 @@ summary{cursor:pointer;font-weight:600;padding:15px 0}
 :root[data-theme=light] .flow b{background:var(--bg);color:var(--text);border-color:var(--line)}
 :root[data-theme=light] .flow b.active{outline:2px solid var(--teal)}
 @media(max-width:450px){.flow{gap:3px}.flow b{font-size:.82rem;padding:6px}.flow svg{width:14px}.stageboard .between{flex-wrap:nowrap}.hub-grid .row{gap:8px}}
+
+/* Study and service desk layout */
+#sidebar{overflow-y:auto}
+#main{line-height:1.58}
+#main header>div,.between>*,.actions>*{min-width:0}
+#main header{align-items:flex-start}
+#main header .xp{flex:none}
+#main :is(.card,.ws-desk,#desk-action,#assessment){scroll-margin-block:24px 96px}
+#main :is(p,li){max-width:78ch}
+#main .lv li{max-width:none}
+#main .group-heading{display:flex;align-items:center;gap:10px}
+.group-heading svg{color:var(--teal)}
+.group-heading small{margin-left:auto;font-variant-numeric:tabular-nums}
+#main .hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#main .hub-grid .row{text-align:left}
+#main .hub-grid .row b{font-weight:650}
+#main .hub-grid .row small{font-size:.86rem}
+#main .lesson-shortcuts{gap:8px;margin:0 0 18px}
+.lesson-shortcuts button{flex:1 1 auto}
+.field-case{border-left:4px solid var(--violet)}
+.field-case h2{line-height:1.42}
+.field-case summary, .field-case .eyebrow{color:var(--violet)}
+.field-case details{margin-top:12px;border-top:1px solid var(--line)}
+.desk-note,.desk-proof{background:var(--bg);border:1px solid var(--line);border-radius:12px;font:600 .95rem/1.55 ui-monospace,monospace;padding:14px;margin:14px 0;overflow-wrap:anywhere}
+.desk-proof{display:flex;align-items:center;gap:12px;color:var(--teal)}
+.desk-case>.between{flex-wrap:wrap;color:var(--violet)}
+.desk-case .actions,#ticket-entry{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#ticket-entry button{grid-column:1/-1}
+#ticket-entry label{font-size:.89rem;color:var(--muted);font-weight:600}
+#ticket-entry input{display:block;width:100%;margin-top:5px;color:var(--text);font-size:1rem}
+#desk-action{padding-block:4px}
+#desk-action .actions button:only-child{grid-column:1/-1}
+.desk-result,.review-answer{border-left:3px solid var(--teal);padding:12px}
+#main:is([data-view=customer],[data-view=noclive],[data-view=guided],[data-view=interviewpt],[data-view=deep911],[data-view=workshift],[data-view=interview],[data-view=finalexam],[data-view=card],[data-view=diagrams])>:is(.card,header,.desk-proof,.track,.actions){max-width:760px;margin-inline:auto}
+#main:is([data-view=customer],[data-view=noclive],[data-view=guided],[data-view=interviewpt],[data-view=deep911],[data-view=finalexam]) .card .actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#main :is([data-a$="-pick"],[data-a=ws-status]){text-align:left;justify-content:start;line-height:1.52;min-height:50px;white-space:normal}
+#main [data-a$="-pick"]:not([data-a=diag-pick]){padding:14px 16px}
+#main[data-view=customer] .track{margin-bottom:16px}
+.ws-chat{background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--blue)}
+.ws-chat p{margin-bottom:0}
+.ws-desk>.ws-chat{background:var(--card)}
+#main .actions button{overflow-wrap:anywhere}
+#main code,.terminal{overflow-wrap:anywhere}
+:root[data-theme=light] .row strong,:root[data-theme=light] .terminal .history{color:var(--muted)}
+:root[data-theme=light] .soft{color:var(--text);background:var(--side);border-color:var(--line)}
+:root[data-theme=light] .success{background:#e1f5ee;color:#126151}
+:root[data-theme=light] .warn{color:#924e0b}
+:root[data-theme=light] .xp{color:#503c80}
+@media(max-width:970px){#main .hub-grid{grid-template-columns:100%}}
+@media(max-width:920px){#sidebar{overflow:visible}html{scroll-padding-bottom:90px}}
+@media(max-width:550px){
+  #main .actions:not(.lesson-shortcuts)>.soft:not([data-a=tab]):not([data-a=diag-pick]){flex:1 1 100%}
+  #main .lesson-shortcuts button{font-size:.86rem;padding-inline:8px}
+  #main header h1{font-size:1.55rem}
+  #main .group-heading{font-size:1.1rem}
+  .desk-case .actions{grid-template-columns:1fr}
+  .desk-case .lv-queue li{grid-template-columns:28px minmax(0,1fr)}
+  .desk-case .lv-queue li .lv-status{grid-column:2}
+  #main .card{padding:15px}
+  #main .glossaryCard{padding:4px 12px}
+  .ws-map button{min-height:98px}
+}
+@media(max-width:370px){#ticket-entry{grid-template-columns:1fr}}

@@ -93,6 +93,40 @@ async function exercise(browser, [width, height], language) {
     await nav("home");
     await xp(0);
     assert.match(await main.locator("h1").innerText(),pt ? /Olá/ : /Hola/);
+    // Synthetic offline profile only. Capture representative views for design review.
+    const preview=async name=>{
+      if(process.env.NEXYS_REVIEW==="1"&&language==="es"&&width===390){
+        const bytes=await p.screenshot({type:"jpeg",quality:50,animations:"disabled"});
+        console.log("NEXYS_PREVIEW_"+name+" "+bytes.toString("base64"));
+      }
+    };
+    await preview("home");
+    await nav("labs");
+    await preview("labs");
+    await click("lab","tickets");
+    await click("act","a");await click("act","check");
+    await audit("ticket-form");
+    const entry=main.locator("#ticket-entry");
+    for(const [j,val] of ["09:05","Curitiba","ERP","12","HTTP 502","P1"].entries())await entry.locator("input").nth(j).fill(val);
+    await tap(entry.locator("button"));
+    assert.equal(await entry.locator("input").nth(2).inputValue(),"ERP");
+    await preview("entry");
+    await entry.locator("input").nth(4).fill("HTTP 503");
+    await tap(entry.locator("button"));
+    await click("act","notify");
+    assert.equal(await ui("act","erp").count(),1);
+    await click("reset");
+    await nav("labs");
+    await click("hub","customer");
+    await preview("customer");
+    await nav("route");
+    await click("module","net");
+    await click("lesson","net-dns");
+    await click("jump","example");
+    await tap(main.locator("#example summary"));
+    await audit("reasoning");
+    await preview("reasoning");
+    await nav("home");
     await snapshot("home");
     await nav("route");
     await snapshot("route");

@@ -166,3 +166,6 @@
   .lv-checks { gap: .35rem .75rem }
   .lv-facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)) }
 }
+:root[data-theme=light] .lv{--lv-edge:var(--line);background:var(--bg);color:var(--text)}
+:root[data-theme=light] .lv :is(.lv-head,.lv-queue b,.lv-processes thead,.lv-processes button:hover,.lv-bar){background:var(--side)}
+:root[data-theme=light] .lv .lv-processes th[aria-sort=descending]{background:#e7def8;color:#4d367e}

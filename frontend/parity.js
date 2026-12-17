@@ -28,8 +28,12 @@ function parityHome(){
     ["interviewpt",tr("Entrevista PT","Entrevista PT","PT interview"),tr("Entrevista técnica en portugués con traducción","Entrevista técnica em português com tradução","Technical interview in Portuguese with translation")],
     ["automation",tr("Automatización","Automação","Automation"),tr("Python, Bash y PowerShell para logs con lab evaluable","Python, Bash e PowerShell para logs com lab avaliável","Python, Bash and PowerShell for logs with an assessed lab")],
     ["audit",tr("Auditoría y cobertura","Auditoria e cobertura","Audit and coverage"),tr("Matriz por módulo 0–11 y pendientes honestos","Matriz por módulo 0–11 e pendências honestas","Module 0–11 matrix and honest gaps")]];
-  return title(tr("Academia completa","Academia completa","Full academy"),tr("Fusión web + nativo, sin internet","Fusão web + nativo, sem internet","Web + native fusion, offline"))+
-    `<div class="card list">${items.map(([id,name,desc])=>button(`${tile(id==="customer"?"desk":id==="noclive"?"ops":id==="finalexam"||id==="applyplan"?"career":"learn",p.done[id]?"teal":"blue")}<span class="grow"><b>${name}</b><small>${desc}</small></span>${icon(p.done[id]?"check":"right",17)}`,"go",id,"row")).join("")}</div>`;
+  const areas=[
+    [tr("Aprender","Aprender","Learn"),["guided","diagrams","compare","deep911","automation"]],
+    [tr("Atender incidentes","Atender incidentes","Handle incidents"),["workshift","customer","noclive"]],
+    [tr("Preparar la entrevista","Preparar a entrevista","Interview preparation"),["interviewpt","finalexam","ready","applyplan"]],
+    [tr("Seguimiento","Acompanhamento","Progress"),["audit"]]];
+  return title(tr("Academia","Academia","Academy"))+'<div class="hub-grid">'+areas.map(([name,keys])=>'<section class="card list"><h2>'+name+'</h2>'+items.filter(([key])=>keys.includes(key)).map(([id,name,desc])=>button(`${tile(id==="customer"?"desk":id==="noclive"?"ops":id==="finalexam"||id==="applyplan"?"career":"learn",p.done[id]?"teal":"blue")}<span class="grow"><b>${name}</b><small>${desc}</small></span>${icon(p.done[id]?"check":"right",17)}`,"go",id,"row")).join("")+ '</section>').join("")+'</div>';
 }
 
 /* ---------- WorkShift: 9 tickets, rubric, critical errors ---------- */
@@ -80,6 +84,44 @@ function wsCurrent(){
  if(!Number.isInteger(p.shift?.step)||p.shift.step<0||p.shift.step>WS.length)p.shift=wsFresh();
  return p.shift;
 }
+const shiftReports=[
+ ["09:13 · Júlia · Curitiba","O sistema de vendas parou em todos os caixas. A impressora local ainda funciona."],
+ ["09:17 · Plantão SOC","Dois acessos distantes em minutos. A conta tem privilégios administrativos."],
+ ["09:24 · Ana · Comercial","Voltei de viagem. Minha senha funciona por alguns minutos e depois a conta bloqueia."],
+ ["09:38 · Bruno · Compras","Os pedidos chegam, mas as respostas ficam na caixa de saída."],
+ ["10:02 · Luiza · Loja","O caixa 04 parou. Preciso saber quando vocês vão me atualizar."],
+ ["10:20 · Rafael · Expedição","A impressora está ligada. Os trabalhos aparecem na fila, mas nada sai."],
+ ["10:42 · Equipe de redes","O DNS voltou. Antes de encerrar, confirme o acesso ao portal com a filial."],
+ ["11:04 · Bia · Remoto","A VPN cai durante as reuniões. O Wi-Fi continua conectado."],
+ ["17:55 · Passagem de turno","Vou assumir o plantão. Qual incidente continua aberto e quem vai acompanhar?"]
+];
+const customerNotes=[
+ ["Ana","Identidade","Conta pessoal · canal de recuperação cadastrado","Consigo receber o código no canal cadastrado. Vou digitá-lo no portal."],
+ ["Paulo","Impressão","PRN-02 · 1 posto · alternativa PRN-03","A página de teste saiu na PRN-02. Vou tentar o documento."],
+ ["Clara","Outlook","Reunião em 10 min · navegador disponível","Entrei pelo navegador. O aplicativo ainda não abre."],
+ ["Alex","VPN","Client 6.2 · 10:00 / 10:10 / 10:20","I sent the timestamps. The connection is still dropping."],
+ ["Luís","AD","4740 · origem MOBILE-12 · 3 ocorrências","Troquei a senha ontem. Meu celular continua tentando conectar."],
+ ["Júlia","WAN","Curitiba · 24 caixas · sem alternativa","A filial inteira está parada. Aguardo o próximo retorno."],
+ ["Sam","E-mail","NDR 5.7.26 · one recipient domain","I forwarded the rejection report through the support portal."],
+ ["Lara","Permissões","FIN · sem aprovação registrada","Vou solicitar a aprovação pelo portal."],
+ ["Pedro","Phishing","Mensagem externa · anexo não aberto","Não abri o arquivo. Encaminhei pelo canal de denúncia."],
+ ["Marina","Plantão","Filial parada · 1 conta bloqueada · 1 impressora","Redes recebeu o P1. Os outros chamados continuam na fila."]
+];
+const incidentTrail={
+ wan:[
+ ["WAN1 · 40% loss · 24 hosts ↓","Una alarma por equipo puede tener una única causa compartida. Compara el enlace y los cambios recientes antes de intervenir."],
+ ["WAN1 · ISP #722 · degraded","El proveedor necesita horas, alcance y pérdida medida. Avisa cuándo darás novedades sin inventar una reparación."],
+ ["WAN1 · 0% loss · 24 hosts ↑","Una muestra sana puede ser transitoria. Comprueba estabilidad y valida una operación con la sucursal."]],
+ dns:[
+ ["Gateway ✓ · DNS interno ?","Una IP accesible no demuestra que el resolvedor responda. Separa conectividad de resolución."],
+ ["DNS interno · timeout · DNS externo ✓","La comparación acota el fallo al servicio interno o su ruta. No justifica cambiar el DNS de toda la sede."],
+ ["DNS interno · A 192.0.2.10","La respuesta DNS solo verifica la traducción. Prueba el portal por nombre desde el puesto afectado."]],
+ power:[
+ ["SW1 ↓ · RTR ↓ · UPS ?","Las caídas simultáneas hacen sospechar una dependencia compartida. Confirma alimentación y enlace con la sede."],
+ ["UPS · 0% · rack OFF","La intervención eléctrica corresponde a personal autorizado. Registra el alcance y coordina el seguimiento."],
+ ["UPS OK · rack ON","La energía restablecida no garantiza acceso. Verifica red, servicios y operación del usuario en ese orden."]]
+};
+
 function wsDesk(w){
  const t=WS[w.step], [labels,data,skip,why,reply]=wsCases[w.step];
  const n=[1,2,4].filter(bit=>bit&w.pins).length;
@@ -93,7 +135,8 @@ function wsDesk(w){
  }).join("");
  const pin=i>=0&&i<3?n===2&&!(w.pins&(1<<i))?tr("Toca una fuente marcada ✓ y quita su prueba para sustituirla.","Toque numa fonte com ✓ e remova a prova para substituí-la.","Select a ✓ source and detach its evidence first."):pBtn(w.pins&(1<<i)?tr("Quitar prueba","Remover prova","Detach"):tr("Adjuntar prueba","Anexar prova","Attach evidence"),"ws-pin",String(i)):"";
  const records=data.filter((_,j)=>w.pins&(1<<j)).map(line=>'<li>'+line+'</li>').join("");
- const inspect=(w.step===0?'<div class="ws-chat"><b>09:13 · Júlia · Curitiba</b><p>“O sistema de vendas parou em todos os caixas. A impressora local ainda funciona.”</p></div>':"")+'<div class="ws-map">' +sources+'</div><div class="ws-log" role="status">'+
+ const [sender,report]=shiftReports[w.step];
+ const inspect='<div class="ws-chat"><b>'+sender+'</b><p>“'+report+'”</p></div>'+'<div class="ws-map">' +sources+'</div><div class="ws-log" role="status">'+
  (pin?'<code>› '+data[i]+'</code>'+pin:tr("Toca una fuente para ver su registro. Adjunta dos pruebas relevantes.","Toque em uma fonte e anexe duas evidências relevantes.","Inspect a source and attach two relevant observations."))+'</div>';
  const dossier='<div class="ws-file"><b>INC-'+(401+w.step)+' · '+tr("Evidencias","Evidências","Evidence")+' '+n+'/2</b><ul>'+records+'</ul></div>';
  const action=w.phase===0?inspect+dossier+msg+(n===2?pBtn(tr("Evaluar pruebas","Avaliar provas","Check evidence"),"ws-check","","primary"):""):
@@ -167,8 +210,12 @@ function customerView(){
        <div class="actions">${pBtn(tr("Repetir","Repetir","Repeat"),"cust-reset")}</div>`);
   }
   const c=CUST[custStep];
-  return title("Customer Interaction LAB",`${tr("Nivel","Nível","Level")} ${c.lvl} · ${pair(c.who)} · ${c.lang} · ${custStep+1}/${CUST.length}`)+pCard(tr("Cliente","Cliente","Customer"),
-    `<blockquote>${esc(c.msg)}</blockquote>${s.lang==="es"?`<small>${esc(c.tr)}</small>`:""}
+  const [person,service,context]=customerNotes[custStep];
+  return title("Customer Interaction LAB",`${tr("Nivel","Nível","Level")} ${c.lvl} · ${pair(c.who)} · ${c.lang} · ${custStep+1}/${CUST.length}`)+bar(custStep/CUST.length*100)+pCard("SD-"+(701+custStep)+" · "+service,
+    `<div class="ws-chat"><b>${person}</b><p>${esc(c.msg)}</p></div>
+     ${s.lang==="es"&&c.lang!=="ES"?`<details><summary>Ver traducción</summary><p>${esc(c.tr)}</p></details>`:""}
+     <details><summary>${tr("Consultar ficha del caso","Consultar ficha do chamado","Inspect case file")}</summary><p class="desk-note">${context}</p></details>
+     <h3>${tr("¿Cómo respondes?","Como você responde?","How do you respond?")}</h3>
      ${custMsg?`<p role="status">${custMsg}</p>`:""}
      <div class="actions">${shuffled(c.opts.map((o,i)=>[o,i])).map(([o,i])=>pBtn(optText(o),"cust-pick",String(i))).join("")}</div>`);
 }
@@ -201,7 +248,8 @@ function nocliveView(){
        <div class="actions">${pBtn(tr("Otra variante","Outra variante","Another variant"),"noc-reset")}</div>`);
   }
   const n=steps[nocStep];
-  return title("NOC Live Incident",`${pair(NOCV[nocVar].name)} · P1 · SLA ${45-nocStep*10} min`)+pCard(pair(n.q),
+  return title("NOC Live Incident",`${pair(NOCV[nocVar].name)} · P1 · ${nocStep+1}/3`)+
+    `<div class="desk-proof">${icon("ops")} ${incidentTrail[nocVar][nocStep][0]}</div>`+pCard(pair(n.q),
     `<div class="actions">${shuffled(n.opts.map((o,i)=>[o,i])).map(([o,i])=>pBtn(optText(o),"noc-pick",String(i))).join("")}</div>`);
 }
 
@@ -464,12 +512,15 @@ function explainChoice(a,v){
  const item=({"cust-pick":CUST[custStep],"noc-pick":NOCV[nocVar]?.steps[nocStep],"g-pick":GUIDED[gStep],"deep-pick":DEEP[deepStep],"i-pick":INTPT[iStep]})[a];
  if(!item)return false;
  const choice=item.opts[Number(v)],good=item.opts.find(o=>o[3]);
- const reason=a==="cust-pick"?coaching[custStep].split("|"):item.why||item.b||null;
+ const reason=a==="noc-pick"&&lang()===0?[incidentTrail[nocVar][nocStep][1]]:a==="cust-pick"?coaching[custStep].split("|"):item.why||item.b||null;
 
  const host=$("#main .card .actions");
  host.innerHTML='<div class="review-answer" role="status"><b>'+tr("Tu elección","Sua escolha","Your choice")+' · '+esc(optText(choice))+'</b><p>'+
  (choice[3]?tr("Correcto","Correto","Correct"):tr("Respuesta recomendada","Resposta recomendada","Recommended response")+" · "+esc(optText(good)))+'</p>'+
  (reason?'<p>'+esc(pair(reason))+'</p>':"")+'</div>'+pBtn(tr("Continuar","Continuar","Continue"),"continue-case","","primary");
+ if(a==="cust-pick"&&choice[3]){
+   host.querySelector(".review-answer").insertAdjacentHTML("beforeend",'<div class="ws-chat"><b>'+customerNotes[custStep][0]+'</b><p>'+esc(customerNotes[custStep][3])+'</p></div>');
+ }
  host.querySelector("button").focus();
  return true;
 }

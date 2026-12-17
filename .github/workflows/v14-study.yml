@@ -36,7 +36,7 @@ jobs:
         run: |
           npm install --no-save playwright@1.57.0
           npx playwright install --with-deps chromium
-          npm run test:browser
+          NEXYS_REVIEW=1 npm run test:browser
 
   check:
     name: Rust storage tests
@@ -84,9 +84,9 @@ jobs:
         shell: pwsh
         run: |
           $msi = Get-ChildItem src-tauri/target/release/bundle/msi/*.msi | Select-Object -First 1
-          if (!$msi -or $msi.Name -notmatch '0\.2\.4') { throw 'Unexpected MSI' }
+          if (!$msi -or $msi.Name -notmatch '0\.2\.5') { throw 'Unexpected MSI' }
           New-Item -ItemType Directory -Path dist | Out-Null
-          Copy-Item -LiteralPath $msi.FullName -Destination dist/NExys-0.2.4-x64.msi
+          Copy-Item -LiteralPath $msi.FullName -Destination dist/NExys-0.2.5-x64.msi
           $env:GITHUB_SHA | Set-Content dist/COMMIT.txt
           (Get-FileHash dist/*.msi).Hash | Set-Content dist/SHA256.txt
       - uses: actions/upload-artifact@v4
@@ -118,8 +118,8 @@ jobs:
           $pkg = (Resolve-Path dist/*.msi).Path
           $p = Start-Process msiexec.exe -ArgumentList @('/i', ('"' + $pkg + '"'), '/qn', '/norestart') -Wait -PassThru -WindowStyle Hidden
           if($p.ExitCode -notin 0,3010){throw "Install failed $($p.ExitCode)"}
-          $installed = Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq 'NExys' -and $_.DisplayVersion -like '0.2.4*' }
-          if(!$installed){ throw 'NExys 0.2.4 not registered' }
+          $installed = Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq 'NExys' -and $_.DisplayVersion -like '0.2.5*' }
+          if(!$installed){ throw 'NExys 0.2.5 not registered' }
           if ($prior) {
             if ((Get-FileHash $snapshot).Hash -ne $priorHash) { throw 'Progress changed during upgrade' }
             Write-Output 'Previous MSI upgrade preserved the synthetic JSON'
@@ -146,7 +146,12 @@ jobs:
       - name: Aceptar licencias e instalar paquetes
         run: |
           yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;${ANDROID_NDK_VERSION}"
+          for attempt in 1 2 3; do
+            if sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;${ANDROID_NDK_VERSION}"; then break; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            sleep "$((10 * attempt))"
+          done
+          test -s "$ANDROID_HOME/ndk/${ANDROID_NDK_VERSION}/source.properties"
           echo "NDK_HOME=$ANDROID_HOME/ndk/${ANDROID_NDK_VERSION}" >> "$GITHUB_ENV"
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -179,11 +184,11 @@ jobs:
           export KEY_PASS=$(openssl rand -hex 24)
           keytool -genkeypair -keystore "$RUNNER_TEMP/experimental.p12" -alias experimental -storetype PKCS12 -storepass:env KEY_PASS -keypass:env KEY_PASS -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=NExys V14 Experimental"
           "$bt/zipalign" -f 4 "$RUNNER_TEMP/unsigned.apk" "$RUNNER_TEMP/aligned.apk"
-          file=dist/NExys-0.2.4-experimental.apk
+          file=dist/NExys-0.2.5-experimental.apk
           "$bt/apksigner" sign --ks "$RUNNER_TEMP/experimental.p12" --ks-pass env:KEY_PASS --out "$file" "$RUNNER_TEMP/aligned.apk"
           "$bt/apksigner" verify --verbose --print-certs "$file" | tee dist/signature.txt
           "$bt/aapt" dump badging "$file" > "$RUNNER_TEMP/badging"
-          grep -E "^package: name='com.maick.nexys'.*versionName='0.2.4'" "$RUNNER_TEMP/badging" | tee dist/package.txt
+          grep -E "^package: name='com.maick.nexys'.*versionName='0.2.5'" "$RUNNER_TEMP/badging" | tee dist/package.txt
           grep '^native-code:' "$RUNNER_TEMP/badging" | tee -a dist/package.txt
           if grep -q 'application-debuggable' "$RUNNER_TEMP/badging"; then exit 1; fi
           sha256sum "$file" > dist/SHA256.txt
@@ -216,11 +221,11 @@ jobs:
           api-level: 34
           arch: x86_64
           script: |
-            adb install dist/NExys-0.2.4-experimental.apk
+            adb install dist/NExys-0.2.5-experimental.apk
             adb shell pm path com.maick.nexys
             adb shell monkey -p com.maick.nexys -c android.intent.category.LAUNCHER 1
             sleep 8
             adb shell pidof com.maick.nexys
-            adb install -r dist/NExys-0.2.4-experimental.apk
+            adb install -r dist/NExys-0.2.5-experimental.apk
             adb shell pm path com.maick.nexys
 

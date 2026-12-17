@@ -61,6 +61,21 @@ async function smoke(lang) {
     const content=els["#main"].innerHTML;
     assert(content.includes("walk-count")&&content.includes("glossaryCard")&&!content.includes("undefined"),l.id);
   }
+  assert.equal(run("Object.keys(fieldCases).length"),37);
+  for(let seed=0;seed<2;seed++){
+    let t=ctx.Labs.create("tickets",seed);
+    for(const a of [seed?"b":"a","check","submit","notify",seed?"vpn":"erp"]){
+      const html=ctx.incidentDesk(t,ctx.Labs.view(t,run("lang()")));
+      assert(html.includes(a==="submit"?'id="ticket-entry"':'data-v="'+a+'"'),a);
+      t=ctx.Labs.act(t,a,seed?"14:10, Curitiba, VPN, 13, VPN 809, P1":"09:05, Curitiba, ERP, 12, HTTP 503, P1");
+    }
+    assert(ctx.Labs.view(t,0).done);
+  }
+  for(let i=0;i<10;i++){
+    run('custStep='+i+';go("customer")');
+    assert(els["#main"].innerHTML.includes("SD-"+(701+i)));
+  }
+  run("custStep=0");
   return html.length;
 }
 (async () => {

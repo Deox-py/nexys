@@ -138,6 +138,7 @@ function render(top=true) {
   applyTheme();
   document.documentElement.lang=tr("es","pt-BR","en");
   sidebar();
+  $("#main").dataset.view=page;
   $("#main").innerHTML=(hubView?back("labs"):"")+views[page]();
   $("#main").setAttribute("aria-busy","false");
   if(top){ $("#main").focus({preventScroll:true});window.scrollTo(0,0) }
@@ -154,12 +155,12 @@ function go(view,value=""){
   render();
 }
 function settingsView(){
-  return title(links().settings,"NExys V14 · 0.2.2")+
+  return title(links().settings,"NExys V14 · 0.2.5")+
    `<section class="card"><h2>${tr("Perfil e idioma","Perfil e idioma")}</h2><form id="profile" class="actions">
     <label>${tr("Nombre","Nome")} <input required maxlength="30" name="name" value="${esc(s.name)}"></label>
     <button class="soft">${tr("Guardar","Salvar")}</button></form>
     <div class="actions">${button("Español","language","es",s.lang==="es"?"primary":"soft")}${button("Português (BR)","language","pt",s.lang==="pt"?"primary":"soft")}${button("English","language","en",s.lang==="en"?"primary":"soft")}</div>
-    <h3>${tr("Tema visual","Tema visual")}</h3>
+    </section><section class="card"><h2>${tr("Tema visual","Tema visual","Appearance")}</h2>
     <p>${tr("Selecciona una paleta para escritorio y móvil.","Selecione uma paleta para desktop e celular.")}</p>
     <div class="theme-grid">${Object.keys(themes).map(id=>{
       const active=theme()===id;
@@ -207,6 +208,7 @@ document.addEventListener("click",event=>{
   if(!b)return;
   if(!b.isConnected || b.disabled)return;
   const {a,v}=b.dataset;
+  if(a==="jump"){const el=$("#"+v);el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:"start"});return}
   if(a==="hub"){hubView=v;return go(v,v==="interview"?"0":"")}
   if(a==="workshop")return go("workshop",param);
   if(a==="go")return go(v);
@@ -234,6 +236,13 @@ document.addEventListener("change",async e=>{
 document.addEventListener("submit",e=>{
   e.preventDefault();
   const form=e.target, data=new FormData(form);
+  if(form.id==="ticket-entry"){
+    const vals=Array.from({length:6},(_,j)=>String(data.get("f"+j)).trim());
+    labAction("submit",vals.join(","));
+    const retry=$("#ticket-entry");
+    if(retry)vals.forEach((v,j)=>retry.elements.namedItem("f"+j).value=v);
+    return;
+  }
   if(form.id==="profile"){
     s.name=String(data.get("name")).trim().slice(0,30)||s.name;save();render(false);toast(tr("Perfil guardado","Perfil salvo"));
   }else if(form.id==="command")labAction("submit",data.get("text"));
