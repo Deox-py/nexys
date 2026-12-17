@@ -1,0 +1,2 @@
+# Ruta profesional
+Orden orientativo: fundamentos de PC y Windows; TCP/IP, DNS, DHCP; diagnóstico y tickets/SLA; AD/GPO y M365; Linux y logs; monitoreo/Zabbix; SIEM y SOC N1; entrevistas y portafolio. Para cada módulo definir objetivos observables, prerrequisitos, laboratorio y evidencia. Inventariar material de Muse antes de crear duplicados. Priorizar empleabilidad Service Desk N1; NOC/SOC después. No afirmar que una unidad existe sin verificar.
