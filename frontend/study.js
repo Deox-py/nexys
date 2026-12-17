@@ -236,7 +236,8 @@ function caseStudy(l){
  '<details><summary>'+tr("Ver el razonamiento","Ver o raciocínio","Show reasoning")+'</summary><p>'+esc(lang()===0?why:pair(l.how))+'</p></details></section>';
 }
 const ncardState={};
-const NCARD_BY_LESSON={"net-dhcp":"dhcp","net-dns":"dns","net-subnet":"subnet","net-ip":"gateway"};
+let lessonHelpMode="",lessonHelpFor="";
+const NCARD_BY_LESSON={"net-dhcp":["dhcp"],"net-dns":["dns"],"net-subnet":["subnet","mask"],"net-ip":["gateway","private","arp"],"win-cmd":["ping"]};
 function ncardView(id){ncardState[id]??=NetworkCards.fresh(id);return NetworkCards.view(id,ncardState[id],lang())}
 function evidencePanel(l){
   const m=typeof Practices!=="undefined"&&Practices.matrix[l.id];if(!m)return "";
@@ -271,6 +272,7 @@ function gradePractice(data){
   $("#practice-result").focus();
 }
 function lessonView(){
+  if(lessonHelpFor!==param){lessonHelpFor=param;lessonHelpMode=""}
   const l=lesson(param),m=moduleOf(l);
   const part=(t,v)=>`<h3>${t}</h3><p>${esc(pair(v))}</p>`;
   const portuguese=param==="net-dhcp"?{
@@ -329,14 +331,12 @@ function lessonView(){
       </div>
       ${nextLesson?`<div class="actions">${button(tr("Continuar con el siguiente tema","Continuar no próximo tema"),"lesson",nextLesson.id,"soft")}</div>`:""}
     </section>`;
+  const prevLesson=lessons[lessonIndex-1];
   return back("route",pair(m.title),m.id,"module")+title(pair(l.title))+
-  `<div class="actions lesson-shortcuts">${[["example",tr("Caso","Caso","Case")],["practice",tr("Práctica","Prática","Practice")],["assessment",tr("Evaluación","Avaliação","Assessment")]].map(([id,t])=>button(t,"jump",id,"soft")).join("")}</div><div class="split">
-    <section class="card"><div class="eyebrow">${tr("Concepto","Conceito")}</div><p class="intro">${esc(pair(l.what))}</p>
-      ${part(tr("Para qué sirve","Para que serve"),l.why)}${part(tr("Cómo funciona","Como funciona"),l.how)}
-    </section>
-    <section class="card">${part(tr("En el día a día","No dia a dia"),l.daily)}${part(tr("En el trabajo","No trabalho"),l.job)}</section>
-  </div>
-  ${caseStudy(l)}
+  `<div class="actions lesson-shortcuts">${[["example",tr("Caso","Caso","Case")],["practice",tr("Práctica","Prática","Practice")],["assessment",tr("Evaluación","Avaliação","Assessment")]].map(([id,t])=>button(t,"jump",id,"soft")).join("")}</div>`+
+  LessonStructure.header(l,prevLesson?pair(prevLesson.title):"",lang(),pair)+
+  LessonStructure.helpButtons(l.id,lang(),lessonHelpMode)+
+  LessonStructure.helpPanel(l.id,lang(),lessonHelpMode)+caseStudy(l)+`
   ${["net-ip","net-dhcp","net-dns","net-subnet"].includes(param)?`<section class="card learning-component">
     <h2>${tr("Taller de redes","Oficina de redes","Network workshop · ES/PT")}</h2>
     <p>${tr("Investiga una avería con ipconfig, ping y nslookup. Aplica una corrección y verifica el resultado antes de cerrar el ticket.","Investigue uma falha com ipconfig, ping e nslookup. Corrija e verifique o resultado antes de fechar o chamado.","Troubleshoot a simulated outage and verify your fix. Available in Spanish and Portuguese.")}</p>
@@ -353,7 +353,7 @@ function lessonView(){
     <div class="actions">${button(icon("labs")+esc(Labs.view(Labs.create(l.lab),contentLang()).title),"lab",l.lab)}
     <small id="learn-status">${Progress.practiced(s,l)?tr("Laboratorio verificado","Laboratório verificado")+" ✓":""}
     ${Progress.learned(s,l)?tr("Evaluación","Avaliação")+" ✓":""}</small></div>
-  </section>`+(NCARD_BY_LESSON[param]?ncardView(NCARD_BY_LESSON[param]):"")+lessonDepth(l)+evidencePanel(l)+practiceView(l)+quizView(l.quiz)+sessionSummary;
+  </section>`+(NCARD_BY_LESSON[param]||[]).map(ncardView).join("")+lessonDepth(l)+evidencePanel(l)+practiceView(l)+LessonStructure.closing(lang())+quizView(l.quiz)+sessionSummary;
 }
 function refreshDiagram(){
   $("#diagram").innerHTML=diagram(page==="lesson"?param:$("#diagram").dataset.diagram,stage,offline);
@@ -522,6 +522,7 @@ document.addEventListener("input",e=>{const r=e.target.closest("[data-ncard-rang
   const card=r.closest(".network-card");if(card)card.outerHTML=ncardView("subnet");
   const nr=document.querySelector("[data-ncard-range]");if(nr)nr.focus({preventScroll:true});});
 function studyAction(a,v){
+  if(a==="lesson-help"){lessonHelpMode=lessonHelpMode===v?"":v;render(false);return true}
   if(a==="ncard"){const [id,...rest]=v.split(":");ncardState[id]=NetworkCards.act(id,ncardState[id],rest.join(":"));
     document.querySelectorAll('[data-ncard="'+id+'"]').forEach(c=>c.outerHTML=ncardView(id));
     return true}

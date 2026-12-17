@@ -1,5 +1,11 @@
 # NExys — Changelog
 
+## 2026-12-17 — V15.1/V15.2/V15.3: lecciones, tarjetas y diagramas (Milo)
+- V15.1: estructura de lección en las 37 (objetivo, prerrequisitos, analogía con límites donde hay contenido específico, funcionamiento, ejemplo laboral, error típico, práctica guiada, caso autónomo, comprobación y resumen) y botones No entendí/Más fácil/Otro ejemplo/Muéstrame cómo funciona solo en 8 lecciones con datos propios, ES/PT/EN, sin XP por explorar.
+- V15.2: tarjetas restantes IP privada con rangos límite 172.15–172.32, máscara/prefijo con bloques coloreados y gateway dentro/fuera, MAC/ARP con trama y tabla de vecinos, ping/tracert con pérdidas e ICMP filtrado; predicción, efecto, explicación y enlace a práctica.
+- V15.3: diagramas manipulables con TCP establecimiento/cierre separados, OSI con capas participantes y no participantes, quién envía/recibe/qué cambia, avanzar/retroceder/reiniciar y alternativa textual completa.
+- Pruebas nuevas v151/v152/v153 en npm test.
+
 ## 2026-12-17 — P0.5/P0.6 + piloto V15 redes (Milo)
 - Matriz de las 37 competencias en código (`Practices.matrix`): laboratorio, variante, evidencia exigida y estado honesto; 4 con práctica específica y 33 como laboratorio guiado en contexto, sin falsear dominio autónomo ni retención.
 - Panel de evidencia en cada lección: estado guiada/autónoma/retención/repaso/crítico, requisito y historial con fecha y motivo.

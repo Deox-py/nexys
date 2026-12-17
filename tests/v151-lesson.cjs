@@ -1,0 +1,17 @@
+const assert=require("assert"),fs=require("fs"),vm=require("vm");
+const ctx={console};vm.createContext(ctx);
+vm.runInContext(fs.readFileSync("frontend/lesson-structure.js","utf8"),ctx);
+const LS=ctx.LessonStructure,pair=a=>a[0];
+const l={id:"net-dhcp",why:["objetivo"],daily:["analogia"],what:["que"],how:["como"],job:["trabajo"],mistake:["error"]};
+const h=LS.header(l,"TCP/IP",0,pair);
+for(const s of ["Objetivo","Prerrequisitos","Analogía","Límites de la analogía","Cómo funciona","Ejemplo laboral","Error típico","APIPA"])assert(h.includes(s),s);
+assert(LS.header({...l,id:"sin-ayuda"},"",0,pair).includes("Ninguno"));
+assert.strictEqual(LS.helpButtons("sin-ayuda",0,""),"","sin controles vacios");
+const b=LS.helpButtons("net-dhcp",2,"not");
+for(const s of ["don&#39;t get it","Simpler","Another example","Show me how it works",'aria-expanded="true"'])assert(b.includes(s),s);
+assert(LS.helpPanel("net-dhcp",1,"not").includes("Discover"));
+assert(LS.helpPanel("net-dhcp",0,"how").includes("<ol>"));
+assert.strictEqual(LS.helpPanel("net-dhcp",0,""),"");
+assert(LS.closing(2).includes("Autonomous case")&&LS.closing(2).includes("Summary"));
+for(const [id,v] of Object.entries(LS.HELP))for(const k of ["limit","easier","example"])assert.strictEqual(v[k].length,3,id+k);
+console.log("V15.1 lesson structure OK · help lessons",Object.keys(LS.HELP).length);

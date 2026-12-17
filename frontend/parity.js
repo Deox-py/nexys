@@ -277,31 +277,148 @@ function guidedView(){
      <div class="actions">${shuffled(g.opts.map((o,i)=>[o,i])).map(([o,i])=>pBtn(optText(o),"g-pick",String(i))).join("")}${pBtn(tr("No entendí","Não entendi","I don't get it"),"g-help","","link")}</div>`);
 }
 
-/* ---------- Live diagrams: manipulable, no XP ---------- */
+/* ---------- Live diagrams: manipulable, no XP ----------
+   Step format: [es,pt,en,{from,to,change,phase?}], where from/to/change are
+   [es,pt,en] too. Text stays at indexes 0-2 so existing readers (pair(),
+   smoke test steps[k][lang]) keep working. DNS/DORA keep their original step
+   texts; the closing check note reuses NetworkCards content at runtime
+   instead of duplicating its cache/lease logic here. */
+const TCP_PHASES={
+ open:["Establecimiento","Estabelecimento","Connection setup"],
+ close:["Cierre","Fechamento","Connection teardown"]};
+const OSI_LAYERS=[
+ {n:7,name:["Aplicación","Aplicação","Application"],on:false,why:["sin protocolo de aplicación: ping por IP no usa HTTP ni DNS","sem protocolo de aplicação: ping por IP não usa HTTP nem DNS","no application protocol: pinging an IP uses neither HTTP nor DNS"]},
+ {n:6,name:["Presentación","Apresentação","Presentation"],on:false,why:["no hay formato que convertir","não há formato para converter","no data format to convert"]},
+ {n:5,name:["Sesión","Sessão","Session"],on:false,why:["no se abre sesión","nenhuma sessão é aberta","no session is opened"]},
+ {n:4,name:["Transporte","Transporte","Transport"],on:false,why:["sin TCP/UDP ni puertos","sem TCP/UDP nem portas","no TCP/UDP and no ports"]},
+ {n:3,name:["Red","Rede","Network"],on:true,why:["ICMP Echo viaja dentro de IP","ICMP Echo viaja dentro de IP","ICMP Echo travels inside IP"]},
+ {n:2,name:["Enlace","Enlace de dados","Data link"],on:true,why:["trama Ethernet/Wi-Fi al siguiente salto","quadro Ethernet/Wi-Fi ao próximo salto","Ethernet/Wi-Fi frame to the next hop"]},
+ {n:1,name:["Física","Física","Physical"],on:true,why:["bits por cable o radio","bits por cabo ou rádio","bits over cable or radio"]}];
 const DIAGRAMS={
- dns:{name:["Resolución DNS","Resolução DNS","DNS resolution"],steps:[["El navegador pide la IP de portal.test","O navegador pede o IP de portal.test","Browser asks for portal.test IP"],["Caché local: sin respuesta","Cache local: sem resposta","Local cache: no answer"],["Resolver recursivo consulta raíz → TLD → autoritativo","Resolvedor recursivo consulta raiz → TLD → autoritativo","Recursive resolver queries root → TLD → authoritative"],["Respuesta A 192.0.2.10 con TTL; se guarda en caché","Resposta A 192.0.2.10 com TTL; salva em cache","A record 192.0.2.10 with TTL; cached"]]},
- dora:{name:["DHCP DORA","DHCP DORA","DHCP DORA"],steps:[["Discover: el cliente busca servidores (broadcast)","Discover: o cliente procura servidores (broadcast)","Discover: client broadcasts for servers"],["Offer: el servidor propone IP, máscara, gateway, DNS","Offer: o servidor propõe IP, máscara, gateway, DNS","Offer: server proposes IP, mask, gateway, DNS"],["Request: el cliente acepta la oferta","Request: o cliente aceita a oferta","Request: client accepts the offer"],["ACK: concesión confirmada con tiempo de alquiler","ACK: concessão confirmada com tempo de aluguel","ACK: lease confirmed"]]},
- subnet:{name:["Subnetting /24 → /26","Subnetting /24 → /26","Subnetting /24 → /26"],steps:[["Red padre 192.168.1.0/24: 256 direcciones","Rede pai 192.168.1.0/24: 256 endereços","Parent 192.168.1.0/24: 256 addresses"],["Pedir 2 bits prestados: 4 subredes /26","Pegar 2 bits emprestados: 4 sub-redes /26","Borrow 2 bits: 4 subnets /26"],["Bloques: .0, .64, .128, .192 (62 hosts útiles c/u)","Blocos: .0, .64, .128, .192 (62 hosts úteis cada)","Blocks: .0, .64, .128, .192 (62 usable hosts each)"],["Gateway típico: primera IP útil de cada bloque","Gateway típico: primeiro IP útil de cada bloco","Typical gateway: first usable IP per block"]]},
- osi:{name:["Modelo OSI en un ping","Modelo OSI num ping","OSI model in a ping"],steps:[["Aplicación: comando ping","Aplicação: comando ping","Application: ping command"],["Red: ICMP viaja en IP sin TCP ni UDP","Rede: ICMP viaja em IP sem TCP nem UDP","Network: ICMP travels in IP without TCP or UDP"],["Enlace: trama Ethernet con MAC del siguiente salto","Enlace: quadro Ethernet com MAC do próximo salto","Link: Ethernet frame with next-hop MAC"],["Física: bits por cable/Wi-Fi; el retorno puede usar otra ruta","Física: bits por cabo/Wi-Fi; a volta pode usar outra rota","Physical: bits over cable/Wi-Fi; reply returns"]]},
- tcp:{name:["Handshake TCP","Handshake TCP","TCP handshake"],steps:[["SYN: cliente propone conexión y secuencia","SYN: cliente propõe conexão e sequência","SYN: client proposes connection and sequence"],["SYN-ACK: servidor acepta y propone la suya","SYN-ACK: servidor aceita e propõe a sua","SYN-ACK: server accepts and proposes its own"],["ACK: conexión establecida, empiezan los datos","ACK: conexão estabelecida, começam os dados","ACK: connection established, data flows"],["FIN/ACK: cierre ordenado al terminar","FIN/ACK: fechamento ordenado ao terminar","FIN/ACK: orderly close when done"]]}};
+ dns:{name:["Resolución DNS","Resolução DNS","DNS resolution"],steps:[
+  ["El navegador pide la IP de portal.test","O navegador pede o IP de portal.test","Browser asks for portal.test IP",
+   {from:["El navegador","O navegador","The browser"],to:["El sistema / resolvedor local","O sistema / resolvedor local","The system / local resolver"],
+    change:["Sin la IP todavía no puede conectar: primero hay que traducir el nombre.","Sem o IP ainda não pode conectar: primeiro é preciso traduzir o nome.","Without the IP it cannot connect yet: the name must be translated first."]}],
+  ["Caché local: sin respuesta","Cache local: sem resposta","Local cache: no answer",
+   {from:["La caché local","O cache local","The local cache"],to:["El sistema","O sistema","The system"],
+    change:["No hay respuesta guardada (o caducó el TTL): la consulta sale hacia el resolvedor recursivo.","Não há resposta salva (ou o TTL expirou): a consulta sai para o resolvedor recursivo.","No stored answer (or its TTL expired): the query goes out to the recursive resolver."]}],
+  ["Resolver recursivo consulta raíz → TLD → autoritativo","Resolvedor recursivo consulta raiz → TLD → autoritativo","Recursive resolver queries root → TLD → authoritative",
+   {from:["El resolvedor recursivo","O resolvedor recursivo","The recursive resolver"],to:["Raíz, TLD y servidor autoritativo","Raiz, TLD e servidor autoritativo","Root, TLD and authoritative server"],
+    change:["Cada nivel delega al siguiente hasta llegar a quien tiene el registro de portal.test.","Cada nível delega ao seguinte até chegar a quem tem o registro de portal.test.","Each level delegates to the next until reaching whoever holds the portal.test record."]}],
+  ["Respuesta A 192.0.2.10 con TTL; se guarda en caché","Resposta A 192.0.2.10 com TTL; salva em cache","A record 192.0.2.10 with TTL; cached",
+   {from:["El resolvedor recursivo","O resolvedor recursivo","The recursive resolver"],to:["El navegador","O navegador","The browser"],
+    change:["El navegador ya tiene la IP y puede intentar conectar; la respuesta queda en caché hasta que caduque el TTL.","O navegador já tem o IP e pode tentar conectar; a resposta fica em cache até o TTL expirar.","The browser now has the IP and can try to connect; the answer stays cached until the TTL expires."]}]]},
+ dora:{name:["DHCP DORA","DHCP DORA","DHCP DORA"],steps:[
+  ["Discover: el cliente busca servidores (broadcast)","Discover: o cliente procura servidores (broadcast)","Discover: client broadcasts for servers",
+   {from:["El cliente, aún sin IP","O cliente, ainda sem IP","The client, still without an IP"],to:["Todos los equipos de la LAN (broadcast)","Todos os equipamentos da LAN (broadcast)","Every device on the LAN (broadcast)"],
+    change:["El cliente anuncia que necesita configuración; todavía no tiene IP utilizable.","O cliente anuncia que precisa de configuração; ainda não tem IP utilizável.","The client announces it needs configuration; it has no usable IP yet."]}],
+  ["Offer: el servidor propone IP, máscara, gateway, DNS","Offer: o servidor propõe IP, máscara, gateway, DNS","Offer: server proposes IP, mask, gateway, DNS",
+   {from:["El servidor DHCP","O servidor DHCP","The DHCP server"],to:["El cliente","O cliente","The client"],
+    change:["Hay una propuesta sobre la mesa, pero la IP aún no es del cliente.","Há uma proposta sobre a mesa, mas o IP ainda não é do cliente.","An offer is on the table, but the IP is not the client's yet."]}],
+  ["Request: el cliente acepta la oferta","Request: o cliente aceita a oferta","Request: client accepts the offer",
+   {from:["El cliente","O cliente","The client"],to:["Los servidores DHCP (broadcast)","Os servidores DHCP (broadcast)","The DHCP servers (broadcast)"],
+    change:["El cliente elige una oferta y los demás servidores retiran las suyas.","O cliente escolhe uma oferta e os demais servidores retiram as suas.","The client picks one offer and the other servers withdraw theirs."]}],
+  ["ACK: concesión confirmada con tiempo de alquiler","ACK: concessão confirmada com tempo de aluguel","ACK: lease confirmed",
+   {from:["El servidor DHCP","O servidor DHCP","The DHCP server"],to:["El cliente","O cliente","The client"],
+    change:["La concesión queda confirmada por un tiempo: el cliente configura IP, máscara, gateway y DNS y ya puede usar la red.","A concessão fica confirmada por um tempo: o cliente configura IP, máscara, gateway e DNS e já pode usar a rede.","The lease is confirmed for a period: the client configures IP, mask, gateway and DNS and can now use the network."]}]]},
+ subnet:{name:["Subnetting /24 → /26","Subnetting /24 → /26","Subnetting /24 → /26"],steps:[
+  ["Red padre 192.168.1.0/24: 256 direcciones","Rede pai 192.168.1.0/24: 256 endereços","Parent 192.168.1.0/24: 256 addresses",
+   {from:["Tú, diseñando la red","Você, desenhando a rede","You, designing the network"],to:["La red padre 192.168.1.0/24","A rede pai 192.168.1.0/24","The parent network 192.168.1.0/24"],
+    change:["Punto de partida: un solo bloque de 256 direcciones (254 utilizables).","Ponto de partida: um único bloco de 256 endereços (254 utilizáveis).","Starting point: one block of 256 addresses (254 usable)."]}],
+  ["Pedir 2 bits prestados: 4 subredes /26","Pegar 2 bits emprestados: 4 sub-redes /26","Borrow 2 bits: 4 subnets /26",
+   {from:["Tú, diseñando la red","Você, desenhando a rede","You, designing the network"],to:["La máscara","A máscara","The mask"],
+    change:["/24 → /26: 2 bits de host pasan a identificar subredes y quedan 6 bits de host por bloque.","/24 → /26: 2 bits de host passam a identificar sub-redes e restam 6 bits de host por bloco.","/24 → /26: 2 host bits now identify subnets, leaving 6 host bits per block."]}],
+  ["Bloques: .0, .64, .128, .192 (62 hosts útiles c/u)","Blocos: .0, .64, .128, .192 (62 hosts úteis cada)","Blocks: .0, .64, .128, .192 (62 usable hosts each)",
+   {from:["Tú, diseñando la red","Você, desenhando a rede","You, designing the network"],to:["Las 4 subredes","As 4 sub-redes","The 4 subnets"],
+    change:["Cada bloque tiene su propia dirección de red y broadcast: .0–.63, .64–.127, .128–.191 y .192–.255.","Cada bloco tem seu próprio endereço de rede e broadcast: .0–.63, .64–.127, .128–.191 e .192–.255.","Each block has its own network and broadcast address: .0–.63, .64–.127, .128–.191 and .192–.255."]}],
+  ["Gateway típico: primera IP útil de cada bloque","Gateway típico: primeiro IP útil de cada bloco","Typical gateway: first usable IP per block",
+   {from:["Tú o el servidor DHCP","Você ou o servidor DHCP","You or the DHCP server"],to:["Los hosts de cada subred","Os hosts de cada sub-rede","The hosts in each subnet"],
+    change:["Cada host usa el gateway de su bloque (.1, .65, .129 o .193); un gateway de otro bloque queda fuera de su subred.","Cada host usa o gateway do seu bloco (.1, .65, .129 ou .193); um gateway de outro bloco fica fora da sua sub-rede.","Each host uses its own block's gateway (.1, .65, .129 or .193); a gateway in another block is outside its subnet."]}]]},
+ osi:{name:["Modelo OSI en un ping","Modelo OSI num ping","OSI model in a ping"],steps:[
+  ["Ping a una IP: la herramienta pide un Echo Request a ICMP, sin capas 7–4","Ping para um IP: a ferramenta pede um Echo Request ao ICMP, sem camadas 7–4","Pinging an IP: the tool asks ICMP for an Echo Request, with no layers 7–4",
+   {from:["La herramienta ping (sistema operativo)","A ferramenta ping (sistema operacional)","The ping tool (operating system)"],to:["ICMP, en la capa 3","O ICMP, na camada 3","ICMP, at layer 3"],
+    change:["No se abre sesión ni puerto TCP/UDP y no hay protocolo de aplicación; resolver un nombre con DNS sería un paso previo aparte.","Nenhuma sessão ou porta TCP/UDP é aberta e não há protocolo de aplicação; resolver um nome com DNS seria um passo prévio à parte.","No session or TCP/UDP port is opened and there is no application protocol; resolving a name with DNS would be a separate prior step."]}],
+  ["Capa 3 (red): ICMP Echo Request dentro de un paquete IP","Camada 3 (rede): ICMP Echo Request dentro de um pacote IP","Layer 3 (network): ICMP Echo Request inside an IP packet",
+   {from:["El host de origen","O host de origem","The source host"],to:["El host de destino, vía routers si hace falta","O host de destino, via roteadores se preciso","The destination host, via routers if needed"],
+    change:["IP aporta origen y destino; cada router reenvía por la IP de destino y reduce el TTL.","O IP traz origem e destino; cada roteador encaminha pelo IP de destino e reduz o TTL.","IP carries source and destination; each router forwards by destination IP and decrements the TTL."]}],
+  ["Capa 2 (enlace): el paquete viaja en una trama Ethernet o Wi-Fi","Camada 2 (enlace): o pacote viaja num quadro Ethernet ou Wi-Fi","Layer 2 (link): the packet travels in an Ethernet or Wi-Fi frame",
+   {from:["La interfaz de origen","A interface de origem","The source interface"],to:["El siguiente salto: gateway o destino local","O próximo salto: gateway ou destino local","The next hop: gateway or local destination"],
+    change:["La MAC de destino es la del siguiente salto y cambia en cada tramo; las IP de extremo a extremo no cambian.","O MAC de destino é o do próximo salto e muda a cada trecho; os IPs de ponta a ponta não mudam.","The destination MAC is the next hop's and changes on each segment; the end-to-end IPs do not change."]}],
+  ["Capa 1 (física) y respuesta: bits por el medio y Echo Reply de vuelta","Camada 1 (física) e resposta: bits pelo meio e Echo Reply de volta","Layer 1 (physical) and reply: bits over the medium and Echo Reply back",
+   {from:["El host de destino (Echo Reply)","O host de destino (Echo Reply)","The destination host (Echo Reply)"],to:["El host de origen","O host de origem","The source host"],
+    change:["Los bits viajan por cable o radio en cada tramo; la respuesta recorre las capas 1–3 de vuelta, puede usar otra ruta, y ping mide tiempo y pérdida.","Os bits viajam por cabo ou rádio em cada trecho; a resposta percorre as camadas 1–3 de volta, pode usar outra rota, e o ping mede tempo e perda.","Bits travel over cable or radio on each segment; the reply traverses layers 1–3 back, may take another route, and ping measures time and loss."]}]]},
+ tcp:{name:["TCP: establecimiento y cierre","TCP: estabelecimento e fechamento","TCP: setup and teardown"],steps:[
+  ["SYN: cliente propone conexión y secuencia","SYN: cliente propõe conexão e sequência","SYN: client proposes connection and sequence",
+   {phase:"open",from:["El cliente","O cliente","The client"],to:["El servidor","O servidor","The server"],
+    change:["El servidor guarda una conexión a medias (SYN-RECEIVED); aún no fluyen datos.","O servidor guarda uma conexão pela metade (SYN-RECEIVED); ainda não fluem dados.","The server holds a half-open connection (SYN-RECEIVED); no data flows yet."]}],
+  ["SYN-ACK: servidor acepta y propone la suya","SYN-ACK: servidor aceita e propõe a sua","SYN-ACK: server accepts and proposes its own",
+   {phase:"open",from:["El servidor","O servidor","The server"],to:["El cliente","O cliente","The client"],
+    change:["El cliente confirma que el servidor escucha; el servidor aún espera el ACK final.","O cliente confirma que o servidor escuta; o servidor ainda espera o ACK final.","The client confirms the server is listening; the server still waits for the final ACK."]}],
+  ["ACK: conexión establecida, empiezan los datos","ACK: conexão estabelecida, começam os dados","ACK: connection established, data flows",
+   {phase:"open",from:["El cliente","O cliente","The client"],to:["El servidor","O servidor","The server"],
+    change:["Ambos lados quedan ESTABLISHED: termina el establecimiento y pueden enviar datos.","Ambos os lados ficam ESTABLISHED: termina o estabelecimento e podem enviar dados.","Both sides are ESTABLISHED: setup is over and they can send data."]}],
+  ["FIN: el cliente anuncia que no enviará más datos","FIN: o cliente anuncia que não enviará mais dados","FIN: the client announces it will send no more data",
+   {phase:"close",from:["El cliente","O cliente","The client"],to:["El servidor","O servidor","The server"],
+    change:["Empieza el cierre (cualquiera de los dos puede iniciarlo): el cliente ya no envía, pero aún puede recibir.","Começa o fechamento (qualquer um dos dois pode iniciá-lo): o cliente já não envia, mas ainda pode receber.","Teardown begins (either side may start it): the client stops sending but can still receive."]}],
+  ["ACK: el servidor confirma el FIN del cliente","ACK: o servidor confirma o FIN do cliente","ACK: the server acknowledges the client's FIN",
+   {phase:"close",from:["El servidor","O servidor","The server"],to:["El cliente","O cliente","The client"],
+    change:["La conexión queda medio cerrada: el servidor termina de enviar lo que le quede.","A conexão fica meio fechada: o servidor termina de enviar o que restar.","The connection is half-closed: the server finishes sending whatever remains."]}],
+  ["FIN: el servidor anuncia que tampoco enviará más","FIN: o servidor anuncia que também não enviará mais","FIN: the server announces it will send no more either",
+   {phase:"close",from:["El servidor","O servidor","The server"],to:["El cliente","O cliente","The client"],
+    change:["Ya no queda nada por enviar en ningún sentido; solo falta la confirmación final.","Não resta nada para enviar em nenhum sentido; só falta a confirmação final.","Nothing remains to send in either direction; only the final acknowledgement is missing."]}],
+  ["ACK: confirmación final y conexión cerrada","ACK: confirmação final e conexão fechada","ACK: final acknowledgement, connection closed",
+   {phase:"close",from:["El cliente","O cliente","The client"],to:["El servidor","O servidor","The server"],
+    change:["Ambos cierran; el cliente espera un tiempo (TIME_WAIT) por si llega algún segmento tardío.","Ambos fecham; o cliente espera um tempo (TIME_WAIT) caso chegue algum segmento tardio.","Both sides close; the client waits a while (TIME_WAIT) in case a late segment arrives."]}]]}};
 let diagId="dns",diagStep=0;
 const frames={
  dns:["PC → DNS?","Cache ∅","DNS → NS","A · 192.0.2.10"],
  dora:["Discover →","← Offer","Request →","← ACK"],
  subnet:["/24 · 256","/26 × 4",".0 .64 .128 .192",".1 .65 .129 .193"],
- osi:["ping","IP · ICMP","Ethernet","01001101"],
- tcp:["SYN →","← SYN + ACK","ACK →","FIN ⇄ ACK"]
+ osi:["ping → ICMP","IP · ICMP Echo","Ethernet/Wi-Fi","bits ⇄ Echo Reply"],
+ tcp:["SYN →","← SYN-ACK","ACK →","FIN →","← ACK","← FIN","ACK →"]
+};
+const diagClamp=(id,n)=>{
+ const max=(DIAGRAMS[id]||DIAGRAMS.dns).steps.length-1,v=Number(n);
+ return Number.isFinite(v)?Math.min(max,Math.max(0,Math.trunc(v))):0;
 };
 function diagramsView(){
- const d=DIAGRAMS[diagId],end=diagStep===d.steps.length-1;
+ if(!DIAGRAMS[diagId])diagId="dns";
+ diagStep=diagClamp(diagId,diagStep);
+ const d=DIAGRAMS[diagId],step=d.steps[diagStep],meta=step[3],end=diagStep===d.steps.length-1;
+ const phase=meta.phase?pair(TCP_PHASES[meta.phase]):"";
+ const labels={from:tr("Envía","Envia","Sends"),to:tr("Recibe","Recebe","Receives"),change:tr("Qué cambia","O que muda","What changes")};
+ const ctl=(label,action,cls,disabled)=>'<button type="button" class="'+cls+'" data-a="'+action+'" data-v=""'+(disabled?" disabled":"")+'>'+label+'</button>';
+ const tcpPanel=diagId==="tcp"?'<div class="flow" aria-label="'+esc(tr("Fases TCP","Fases TCP","TCP phases"))+'">'+
+   [["open","1–3 · SYN, SYN-ACK, ACK"],["close","4–7 · FIN, ACK, FIN, ACK"]].map(([id,range])=>
+   '<b'+(meta.phase===id?' class="active" aria-current="true"':"")+'>'+range+' · '+pair(TCP_PHASES[id])+'</b>').join("")+'</div>':"";
+ const osiPanel=diagId==="osi"?'<p class="eyebrow">'+tr("Capas OSI en un ping a una IP","Camadas OSI num ping para um IP","OSI layers in a ping to an IP")+'</p>'+
+   '<div class="flow">'+OSI_LAYERS.map(l=>'<b'+(l.on?' class="active"':"")+'>'+l.n+' · '+pair(l.name)+' · '+(l.on?"✓ "+tr("participa","participa","takes part"):"— "+tr("no participa","não participa","does not take part"))+'<small>'+pair(l.why)+'</small></b>').join("")+'</div>':"";
+ /* Closing check reuses the network-cards content (cache/lease wording)
+    when that module is loaded; diagrams stay readable without it. */
+ const nc=globalThis.NetworkCards;
+ const checkText=!end||!nc?"":diagId==="dora"?nc.dhcpResult?.({server:true,cable:true,stage:4},lang())?.text
+   :diagId==="dns"?nc.dnsResolve?.({cache:false,mode:"ok"},lang())?.text:"";
+ const stepLine=s=>esc(pair(s))+'<br>'+labels.from+': <b>'+esc(pair(s[3].from))+'</b> → '+labels.to+': <b>'+esc(pair(s[3].to))+'</b><br>'+labels.change+': '+esc(pair(s[3].change));
+ const altIntro=diagId==="tcp"?'<p>'+tr("Establecimiento (pasos 1–3): SYN, SYN-ACK, ACK. Cierre (pasos 4–7): FIN, ACK, FIN, ACK.","Estabelecimento (passos 1–3): SYN, SYN-ACK, ACK. Fechamento (passos 4–7): FIN, ACK, FIN, ACK.","Setup (steps 1–3): SYN, SYN-ACK, ACK. Teardown (steps 4–7): FIN, ACK, FIN, ACK.")+'</p>'
+   :diagId==="osi"?'<p>'+tr("Participan","Participam","Taking part")+': '+OSI_LAYERS.filter(l=>l.on).map(l=>l.n+" "+pair(l.name)+" ("+pair(l.why)+")").join("; ")+'. '+
+     tr("No participan","Não participam","Not taking part")+': '+OSI_LAYERS.filter(l=>!l.on).map(l=>l.n+" "+pair(l.name)+" ("+pair(l.why)+")").join("; ")+'.</p>':"";
  return title(tr("Diagramas vivos","Diagramas vivos","Live diagrams"))+
- '<div class="actions">'+Object.entries(DIAGRAMS).map(([id,v])=>pBtn(pair(v.name),"diag-pick",id,id===diagId?"primary":"soft")).join("")+'</div>'+
- pCard(pair(d.name),'<div class="stageboard"><div class="between">'+icon(diagId==="subnet"?"net":"win",32)+'<strong>'+frames[diagId][diagStep]+'</strong>'+icon(diagId==="osi"?"ops":"net",32)+'</div>'+
- '<div class="stage-index">'+d.steps.map((_,i)=>'<button type="button" data-a="diag-jump" data-v="'+i+'" aria-current="'+(i===diagStep?"step":"false")+'">'+(i+1)+'</button>').join("")+'</div>'+
- '<p role="status">'+pair(d.steps[diagStep])+'</p></div><div class="actions">'+
- (diagStep?pBtn(tr("Anterior","Anterior","Back"),"diag-jump",String(diagStep-1)):"")+
- pBtn(end?tr("Reiniciar","Reiniciar","Restart"):tr("Siguiente paso","Próximo passo","Next step"),"diag-next","","primary")+
- (end?pBtn(tr("Practicar","Praticar","Practice"),"card",({dns:"dns",dora:"dora",subnet:"mask",osi:"ping",tcp:"ping"})[diagId]):"")+'</div>');
+ '<div class="actions">'+Object.entries(DIAGRAMS).map(([id,v])=>'<button type="button" class="'+(id===diagId?"primary":"soft")+'" data-a="diag-pick" data-v="'+id+'" aria-pressed="'+(id===diagId)+'">'+pair(v.name)+'</button>').join("")+'</div>'+
+ pCard(pair(d.name),tcpPanel+osiPanel+
+ '<div class="stageboard"><div class="between">'+icon(diagId==="subnet"?"net":"win",32)+'<strong>'+frames[diagId][diagStep]+'</strong>'+icon(diagId==="osi"?"ops":"net",32)+'</div>'+
+ '<div role="status"><p class="eyebrow">'+tr("Paso","Passo","Step")+' '+(diagStep+1)+'/'+d.steps.length+(phase?' · '+phase:"")+'</p>'+
+ '<p><b>'+esc(pair(step))+'</b></p>'+
+ '<p>'+labels.from+': <b>'+esc(pair(meta.from))+'</b> → '+labels.to+': <b>'+esc(pair(meta.to))+'</b></p>'+
+ '<p>'+labels.change+': '+esc(pair(meta.change))+'</p></div>'+
+ (checkText?'<p class="desk-note"><b>'+tr("Verificación","Verificação","Check")+':</b> '+esc(checkText)+'</p>':"")+
+ '<div class="stage-index" role="group" aria-label="'+esc(tr("Ir a un paso","Ir para um passo","Go to a step"))+'">'+d.steps.map((s,i)=>'<button type="button" data-a="diag-jump" data-v="'+i+'" aria-label="'+esc(tr("Ir al paso","Ir para o passo","Go to step")+" "+(i+1)+": "+frames[diagId][i])+'"'+(i===diagStep?' aria-current="step"':"")+'>'+(i+1)+'</button>').join("")+'</div></div>'+
+ '<div class="actions">'+
+ ctl(tr("Anterior","Anterior","Back"),"diag-prev","soft",diagStep===0)+
+ ctl(tr("Siguiente paso","Próximo passo","Next step"),"diag-next","primary",end)+
+ ctl(tr("Reiniciar","Reiniciar","Restart"),"diag-reset","soft",diagStep===0)+
+ (end?pBtn(tr("Practicar","Praticar","Practice"),"card",({dns:"dns",dora:"dora",subnet:"mask",osi:"ping",tcp:"ping"})[diagId]):"")+'</div>'+
+ '<details><summary>'+tr("Alternativa textual completa","Alternativa textual completa","Full text alternative")+'</summary>'+altIntro+
+ '<ol>'+d.steps.map((s,i)=>'<li><b>'+frames[diagId][i]+'</b>'+(s[3].phase?' · '+pair(TCP_PHASES[s[3].phase]):"")+'<br>'+stepLine(s)+'</li>').join("")+'</ol></details>');
 }
 /* ---------- Comparisons ---------- */
 function compareView(){
@@ -538,9 +655,12 @@ function parityAction(a,v){
   if(a==="g-reset"){gStep=0;gScore=0;gMsg="";gHelp=false;render(false);return true}
   if(a==="g-help"){gHelp=true;render(false);return true}
   if(a==="g-pick"){const g=GUIDED[gStep],o=g.opts[Number(v)];gMsg="";if(o[3])gScore++;gStep++;gHelp=false;if(gStep>=GUIDED.length&&gScore/GUIDED.length>=0.8)done("guided",40);else save();return true}
-  if(a==="diag-pick"){diagId=v;diagStep=0;render(false);return true}
-  if(a==="diag-jump"){diagStep=Number(v);render(false);return true}
-  if(a==="diag-next"){diagStep=diagStep>=DIAGRAMS[diagId].steps.length-1?0:diagStep+1;render(false);return true}
+  /* Diagrams are exploration only: no XP, no save, step always in range. */
+  if(a==="diag-pick"){if(DIAGRAMS[v]){diagId=v;diagStep=0}render(false);return true}
+  if(a==="diag-jump"){diagStep=diagClamp(diagId,v);render(false);return true}
+  if(a==="diag-next"){diagStep=diagClamp(diagId,diagStep+1);render(false);return true}
+  if(a==="diag-prev"){diagStep=diagClamp(diagId,diagStep-1);render(false);return true}
+  if(a==="diag-reset"){diagStep=0;render(false);return true}
   if(a==="deep-reset"){deepStep=0;deepScore=0;deepCrit=false;render(false);return true}
   if(a==="deep-pick"){const o=DEEP[deepStep].opts[Number(v)];if(o[3])deepScore++;if(o[4])deepCrit=true;deepStep++;if(deepStep>=DEEP.length&&!deepCrit&&deepScore/DEEP.length>=0.8)done("deep911",60);else save();return true}
   if(a==="f-reset"){fStep=0;fByBlock={};fCrit=false;render(false);return true}
