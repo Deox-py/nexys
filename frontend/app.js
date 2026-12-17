@@ -15,7 +15,7 @@ const num=i=>String(i+1).padStart(2,"0");
 const links=()=>({
   home:tr("Inicio","Início"),route:tr("Mi ruta","Minha trilha"),labs:tr("Laboratorios","Laboratórios"),
   review:tr("Repaso","Revisão"),learn:tr("Biblioteca","Biblioteca"),career:tr("Carrera","Carreira"),
-  settings:tr("Ajustes","Ajustes"),menu:tr("Más","Mais")
+  settings:tr("Ajustes","Ajustes"),menu:tr("Más","Mais"),academy:tr("Academia completa","Academia completa"),workshift:"WorkShift",customer:"Customer LAB",noclive:"NOC Live",guided:tr("Sesiones guiadas","Sessões guiadas"),deep911:tr("Módulos 9–11","Módulos 9–11"),finalexam:tr("Examen final","Exame final"),audit:tr("Auditoría","Auditoria")
 });
 const native=window.__TAURI__?.core?.invoke;
 const theme=()=>localStorage.getItem("nexys-theme")||"graphite";
@@ -43,10 +43,10 @@ function save(){
   store.save(s);
 }
 function sidebar(){
-  const names=links(),current=({lesson:"route",module:"route",lab:"labs",exam:"career",interview:"career",card:"learn",networkQuiz:"learn"})[page]||page;
+  const names=links(),current=({lesson:"route",module:"route",lab:"labs",exam:"career",interview:"career",card:"learn",networkQuiz:"learn",workshift:"academy",customer:"academy",noclive:"academy",guided:"academy",deep911:"academy",finalexam:"academy",audit:"academy"})[page]||page;
   const nav=(id,mobile=false)=>button(icon(id)+`<span>${mobile&&id==="labs"?"Labs":names[id]}</span>`,"go",id,"navlink"+(current===id?" active":""));
   $("#sidebar").innerHTML=`<div class="brand">${brand}NExys</div>
-    <nav aria-label="${tr("Principal","Principal")}">${["home","route","labs","review","learn","career"].map(id=>nav(id)).join("")}</nav>
+    <nav aria-label="${tr("Principal","Principal")}">${["home","route","labs","review","learn","academy","career"].map(id=>nav(id)).join("")}</nav>
     <div class="foot"><div class="profile"><div class="flex"><span class="avatar">${esc(s.name.slice(0,1).toUpperCase())}</span>
       <div><b>${esc(s.name)}</b><small>${tr("Nivel","Nível")} ${Progress.level(s.xp)}</small></div></div>
       ${bar(s.xp%100)}<small>${s.xp%100} / 100 XP</small></div>
@@ -108,7 +108,7 @@ function menu(){
 }
 const back=(key,t=links()[key],v=key,a="go")=>button(icon("back",16)+esc(t),a,v,"link back");
 const views={home,route,module:moduleView,menu,lesson:lessonView,labs:labIndex,lab:labView,review:reviewView,learn:library,card:cardView,
-  networkQuiz:networkQuiz,career:careerView,exam:examView,interview:interviewView,settings:settingsView};
+  networkQuiz:networkQuiz,career:careerView,exam:examView,interview:interviewView,settings:settingsView,academy:parityHome,workshift:workshiftView,customer:customerView,noclive:nocliveView,guided:guidedView,deep911:deep911View,finalexam:finalexamView,audit:auditView};
 function render(top=true) {
   applyTheme();
   document.documentElement.lang=tr("es","pt-BR");
@@ -178,7 +178,7 @@ document.addEventListener("click",event=>{
   if(["module","lesson","card","interview"].includes(a))return go(a,v);
   if(["show","export","import","undo"].includes(a))return backup(a);
   if(a==="diagram"){stage=Number(v);return refreshDiagram()}
-  if(!studyAction(a,v))careerAction(a,v);
+  if(!parityAction(a,v)&&!studyAction(a,v))careerAction(a,v);
 });
 document.addEventListener("change",async e=>{
   if(e.target.id==="server"){offline=!e.target.checked;stage=0;refreshDiagram()}
