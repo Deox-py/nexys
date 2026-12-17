@@ -21,3 +21,9 @@ El workflow de `340645a` solo responde a push en main o inicio manual. No hay co
 ## Verificación de competencias
 
 Se corrigió la aceptación de aciertos importados sin respaldo. En el protocolo 2, Assessment.verified reproduce los eventos de cada laboratorio acreditado. Las decisiones están vinculadas a un intento y una posición. El historial anterior continúa disponible sin sustituir esta prueba. La práctica y el examen se contabilizan por separado. Se hicieron pruebas negativas de relleno de tickets, reenvíos y evidencias ajenas. Las pruebas de contenido, motores, N1, inglés heredado, Academia y renderizado inicial pasaron localmente. Se volvió a validar el progreso instalado en modo lectura. Falta contrastar la compilación en Actions.
+
+## Entrega experimental a Violet · 17/12/2026
+
+- Publicados `b7f7613` (evidencias), `041fad9` (variantes) y `c41d70d6dd96a359a4406f53ef898bd4b19bcec5` (workflow y examen offline). SHA de compilación confirmado en remoto.
+- [Actions · Windows y Android](https://github.com/Deox-py/nexys/actions/runs/50039758775) activado. Primero se ejecuta QA. Si pasa, comienzan MSI, APK y Rust. Este cambio documental no dispara otra compilación.
+- Pendiente para Violet verificar resultados, SHA y hashes de ambos artefactos, actualización MSI, firma experimental y prueba en emulador. Falta validación física. Respaldar el progreso antes de cambiar de APK. Sin publicación estable.
