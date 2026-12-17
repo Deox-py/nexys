@@ -1,0 +1,2334 @@
+FASE 1 · SEMANAS 1 A 3
+
+
+
+
+Redes y Windows
+para Soporte N1
+Guía práctica con analogías, laboratorios, casos reales y ejercicios
+resueltos
+
+
+
+ Objetivo       Llegar a las entrevistas de Service Desk / Help Desk N1 sabiendo diagnosticar redes y
+                Windows con método.
+
+ Ritmo          18 sesiones (6 días por semana) de 2 a 3 horas.
+
+ Base           Lo que piden las vacantes de Curitiba y remotas, y los objetivos oficiales de CompTIA A+
+                Core 2 (220-1202).
+
+ Extra          Cada módulo trae un recuadro "Puente a SOC" que conecta lo que aprendes con el
+                trabajo de analista de seguridad.
+
+
+
+
+Imagina que vas a abrir una oficina de ayuda en un edificio enorme. Antes de atender a
+nadie necesitas conocer las calles (redes) y los edificios (Windows). Eso es esta fase.
+Contenido
+Cómo usar esta guía . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+   Los recuadros de colores . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+
+   Tu rutina diaria . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+
+   Mapa de las 3 semanas . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+
+
+Módulo 1 · Redes            . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .6
+   1.1 ¿Qué es una red? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+
+   1.2 Modelos TCP/IP y OSI: el mapa para ubicar fallas . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+
+   1.3 Dispositivos de red . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+
+   1.4 Direcciones MAC e IP . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+
+   1.5 Máscara de subred y gateway . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+
+   1.6 DHCP: el recepcionista del hotel . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+
+   1.7 DNS: la agenda de contactos de Internet . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+
+   1.8 Puertos, TCP y UDP . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+
+   1.9 Subredes: cortar la pizza    . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+
+   1.10 NAT, Wi-Fi y VPN . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+
+   1.11 Kit de comandos de diagnóstico . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+
+   1.12 El método de diagnóstico: de adentro hacia afuera . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+
+   1.13 Wireshark: el estetoscopio de la red (extra) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+
+   1.14 Casos reales de redes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19
+
+   1.15 Ejercicios de subredes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20
+
+
+Módulo 2 · Windows              . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21
+   2.1 Windows por dentro . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21
+
+   2.2 Archivos, carpetas y rutas importantes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21
+
+   2.3 Usuarios, grupos y permisos         . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22
+
+   2.4 Herramientas gráficas: el cinturón del técnico       . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 24
+
+   2.5 Línea de comandos: CMD y PowerShell . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 24
+
+   2.6 Registro, BitLocker y copias de seguridad        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 26
+
+   2.7 Cómo arranca Windows y qué hacer si no arranca . . . . . . . . . . . . . . . . . . . . . . . . . . . 27
+
+   2.8 Actualizaciones, drivers y programas . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 28
+
+   2.9 Impresoras: el ticket más repetido del mundo         . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 28
+
+   2.10 "Mi PC está lenta" . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29
+
+   2.11 Seguridad del equipo y visor de eventos (tu puente a SOC) . . . . . . . . . . . . . . . . . . . . . . 30
+
+   2.12 Acceso remoto y trato con el usuario        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 30
+
+   2.13 Casos reales de Windows       . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 31
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                                         Página 2
+Módulo 3 · Método, tickets y comunicación                       . . . . . . . . . . . . . . . . . . . 32
+   3.1 El método de 6 pasos (el que usa CompTIA)       . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32
+
+   3.2 Cómo escribir un buen ticket . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32
+
+   3.3 Prioridad, SLA y cuándo escalar . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32
+
+   3.4 Trato con el usuario . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 33
+
+
+Módulo 4 · Tu laboratorio y 8 prácticas . . . . . . . . . . . . . . . . . . . . . . 34
+   4.1 Qué instalar . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 34
+
+   4.2 Las 8 prácticas    . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 34
+
+
+Módulo 5 · Portugués técnico para soporte                       . . . . . . . . . . . . . . . . . . . 36
+   5.1 Glosario español → portugués (Brasil) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 36
+
+   5.2 Frases para atender un chamado . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 36
+
+   5.3 "Fale sobre você" (plantilla para adaptar) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 37
+
+
+Módulo 6 · Preguntas de entrevista y cómo responder . . . . . . . . . . . . . . 38
+
+
+Módulo 7 · Autoevaluación y salida de la Fase 1 . . . . . . . . . . . . . . . . . 54
+   7.1 Quiz de 20 preguntas . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 54
+
+   7.2 Checklist para dar la Fase 1 por terminada . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 54
+
+   7.3 Errores comunes de principiantes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 55
+
+   7.4 Recursos para profundizar      . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 55
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                                      Página 3
+Cómo usar esta guía
+Cada tema sigue el mismo orden para que tu cerebro lo reconozca rápido: primero una imagen
+mental (una analogía), luego el concepto técnico, después un ejemplo y por último una
+práctica que haces con tus manos. Si solo lees, olvidas. Si practicas, aprendes.
+
+
+Los recuadros de colores
+  IMAGINA QUE...
+  Una historia o analogía para entender la idea antes de ver la parte técnica.
+
+
+
+  CONCEPTO CLAVE
+  La definición precisa. Es lo que debes poder explicar con tus palabras.
+
+
+
+  PRÁCTICA
+  Algo que haces en tu PC o en una máquina virtual. Es la parte más importante.
+
+
+
+  CUIDADO
+  Errores típicos de principiantes y cosas que pueden dejarte sin conexión o dañar algo.
+
+
+
+  EN LA ENTREVISTA
+  Cómo suelen preguntarlo y cómo responder en 20 a 30 segundos.
+
+
+
+  PUENTE A SOC
+  Para qué te sirve esto cuando seas analista de seguridad (SOC).
+
+
+
+
+Tu rutina diaria
+ Bloque                     Tiempo         Qué haces
+
+ Teoría                     60 min         Lees la sección del día y haces las anotaciones con tus palabras.
+
+ Laboratorio                45 a 60 min    Ejecutas los comandos y ejercicios. Nada se aprende sin práctica.
+
+ Portugués                  15 min         Repites en voz alta lo aprendido y revisas el glosario del Módulo 5.
+
+ Hora extra (opcional)      30 a 60 min    Postulaciones a vagas y repaso con preguntas de entrevista.
+
+
+  TIP
+  Método para no olvidar: al terminar cada sesión, explica en voz alta (en portugués si puedes)
+  lo que aprendiste, como si se lo contaras a alguien que no sabe nada. Donde te trabes, ahí está lo
+  que debes repasar.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                                Página 4
+Mapa de las 3 semanas
+ Semana                Día         Tema                                      Sección
+
+ 1 · Redes I           1           Qué es una red, capas, dispositivos       1.1 a 1.3
+
+                       2           MAC, IP, máscara y gateway                1.4 y 1.5
+
+                       3           DHCP y DNS                                1.6 y 1.7
+
+                       4           Puertos, TCP y UDP                        1.8
+
+                       5           Comandos de diagnóstico                   1.11
+
+                       6           Método de diagnóstico y casos             1.12 a 1.14
+
+ 2 · Redes II          1           Binario y CIDR                            1.9 (primera parte)
+
+                       2y3         Subnetting con ejercicios                 1.9 y 1.15
+
+                       4           NAT, Wi-Fi y VPN                          1.10
+
+                       5           Wireshark y Packet Tracer                 1.13 y Módulo 4
+
+                       6           Repaso y autoevaluación                   Módulo 7
+
+ 3 · Windows           1           Windows por dentro y archivos             2.1 y 2.2
+
+                       2           Usuarios, grupos y permisos               2.3
+
+                       3           Herramientas gráficas y comandos          2.4 y 2.5
+
+                       4           Registro, BitLocker, arranque             2.6 y 2.7
+
+                       5           Impresoras, rendimiento, seguridad        2.9 a 2.11
+
+                       6           Casos, tickets, simulacro de entrevista   2.13, Módulos 3 y 6
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                    Página 5
+Módulo 1 · Redes
+Casi todo ticket de soporte tiene algo de red: "no abre", "no conecta", "va lento". Si dominas este
+módulo, resuelves la mitad de los chamados y respondes bien las preguntas más repetidas en las
+entrevistas.
+
+
+1.1 ¿Qué es una red?
+  IMAGINA QUE...
+  Una ciudad. Cada computadora es una casa. Los cables y el Wi-Fi son las calles. Los routers son
+  las oficinas de correos que conectan barrios y ciudades. Internet es el conjunto de todas las
+  ciudades del mundo unidas entre sí.
+
+
+Una red es un conjunto de dispositivos que intercambian datos. Se clasifican por su alcance:
+
+ Tipo           Alcance                                   Ejemplo
+
+ LAN            Un edificio, oficina o casa               La red de tu casa o de una oficina
+
+ WLAN           Una LAN inalámbrica                       Tu Wi-Fi
+
+ WAN            Conecta ubicaciones lejanas               La conexión entre dos sucursales. Internet es la WAN
+                                                          más grande.
+
+ VPN            Un túnel privado sobre una red pública    Conectarte al trabajo desde casa
+
+ VLAN           Una red lógica separada dentro de la      Separar la red de invitados de la de empleados
+                misma infraestructura física
+
+
+
+
+1.2 Modelos TCP/IP y OSI: el mapa para ubicar fallas
+  IMAGINA QUE...
+  Vas a enviar una carta certificada. Escribes el mensaje (aplicación), eliges si va certificada o
+  normal (transporte), escribes la dirección del destinatario (internet) y un camión la lleva por cada
+  tramo de carretera (acceso a red). Cada capa hace un trabajo y no necesita saber cómo lo hacen
+  las otras.
+
+
+  CAPA TCP/IP                     PROTOCOLOS Y EJEMPLOS              EN LA ANALOGÍA DE LA CARTA
+
+
+
+  4 · Aplicación                  HTTP, HTTPS, DNS, DHCP, SMTP       Lo que dice la carta (el mensaje)
+
+
+
+
+  3 · Transporte                  TCP, UDP (puertos)                 Tipo de envío: certificado o normal
+
+
+
+
+  2 · Internet                    IP, ICMP (ping)                    Dirección completa del destinatario
+
+
+
+
+  1 · Acceso a red                Ethernet, Wi-Fi, MAC               El camión que lleva el sobre
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                                   Página 6
+El modelo OSI tiene 7 capas y es el que más se usa para conversar y diagnosticar. El modelo
+TCP/IP (el que funciona en la realidad) las agrupa en 4. Debes conocer ambos.
+
+ Capa OSI                Unidad de datos              Ejemplos                        Dispositivo típico
+
+ 7 Aplicación            Datos                        HTTP, DNS, SMTP, DHCP           Navegador, servidores
+
+ 6 Presentación          Datos                        Cifrado TLS, formatos (JPEG)
+
+ 5 Sesión                Datos                        Mantener y cerrar sesiones
+
+ 4 Transporte            Segmento (TCP) o             TCP, UDP, puertos               Firewall
+                         datagrama (UDP)
+
+ 3 Red                   Paquete                      IP, ICMP (ping)                 Router
+
+ 2 Enlace de datos       Trama                        Ethernet, Wi-Fi, MAC            Switch, punto de
+                                                                                      acceso
+
+ 1 Física                Bits                         Cable, fibra, radio             Cables, tarjeta de red
+
+Truco para memorizar las capas de abajo hacia arriba (en inglés, el más usado): Please Do Not
+Throw Sausage Pizza Away = Physical, Data link, Network, Transport, Session, Presentation,
+Application.
+
+Úsalo como detector de fallas
+ Si el síntoma es...                       Empieza por la        Qué revisar
+                                           capa...
+
+ Cable desconectado, luz de la tarjeta     1 Física              Cable, puerto, Wi-Fi apagado
+ apagada
+
+ Conectado pero sin red local              2 Enlace              Switch, VLAN, punto de acceso, contraseña
+                                                                 Wi-Fi
+
+ IP rara, no sale a internet               3 Red                 IP, máscara, gateway, DHCP
+
+ Un servicio específico no responde        4 Transporte          Puerto bloqueado por firewall
+
+ Una página falla, otras abren             7 Aplicación          DNS, navegador, certificado, servidor web
+
+
+  EN LA ENTREVISTA
+  "¿Qué es el modelo OSI?" Respuesta modelo: "Es un modelo de 7 capas que divide la
+  comunicación en red en tareas separadas, desde los cables hasta la aplicación. Lo uso para
+  ubicar en qué capa está un problema: si no hay luz en el puerto pienso en la capa 1, si no hay IP
+  en la capa 3 y así sucesivamente."
+
+
+
+
+1.3 Dispositivos de red
+  IMAGINA QUE...
+  Un edificio de oficinas. El switch es el conserje del piso: conoce cada puerta (MAC) y entrega
+  cada sobre solo a la oficina correcta. El router es la recepción central: conecta con otros edificios
+  y decide la ruta. El punto de acceso es una ventanilla sin cables (Wi-Fi). El firewall es el
+  guardia que revisa quién entra y sale según reglas. El módem traduce la señal de la calle (fibra o
+  cable de tu proveedor) a algo que el edificio entiende.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                                 Página 7
+ Dispositivo          Capa      Qué hace                                    Detalle útil
+
+ Switch               2         Conecta equipos de la misma red y           Aprende qué MAC está en cada
+                                reenvía por MAC                             puerto
+
+ Router               3         Conecta redes distintas y reenvía por IP    Es el "gateway" de tus equipos
+
+ Punto de             2         Da Wi-Fi a equipos                          En casa suele estar dentro del
+ acceso                                                                     router
+
+ Firewall             3a7       Permite o bloquea tráfico por reglas        También existe el firewall de
+                                                                            Windows en cada PC
+
+ Módem / ONT          1a2       Convierte la señal del proveedor            En fibra se llama ONT
+
+ Hub (obsoleto)       1         Repite todo a todos                         Como alguien gritando el mensaje
+                                                                            en el pasillo
+
+
+  PRÁCTICA
+  En tu casa identifica cuál aparato es el módem, cuál el router y cuál el punto de acceso (a veces
+  son uno solo). Abre el navegador, entra a la IP de tu gateway (la verás en el punto 1.4) y solo
+  mira las pantallas de información. No cambies nada si no sabes qué hace.
+
+
+
+
+1.4 Direcciones MAC e IP
+  IMAGINA QUE...
+  La MAC es el número de serie grabado de fábrica en tu tarjeta de red, como el número de tu
+  cédula: te identifica a ti, siempre, pero solo se usa dentro de tu barrio (tu red local). La IP es tu
+  dirección postal actual: cambia cuando te mudas a otra red.
+
+
+Una dirección IPv4 son 32 bits escritos en 4 números (octetos) del 0 al 255 separados por
+puntos, por ejemplo 192.168.1.25. Una MAC son 48 bits en hexadecimal, por ejemplo
+3C-52-82-AA-1B-90.
+
+Rangos que debes reconocer de memoria
+ Rango                                          Tipo            Significado
+
+ 10.0.0.0 a 10.255.255.255 (/8)                 Privada         Redes internas, muy usada en empresas
+
+ 172.16.0.0 a 172.31.255.255 (/12)              Privada         Redes internas
+
+ 192.168.0.0 a 192.168.255.255 (/16)            Privada         Redes domésticas y oficinas pequeñas
+
+ 127.0.0.1                                      Loopback        Tu propio equipo ("hablarte a ti mismo")
+
+ 169.254.x.x                                    APIPA           El equipo no encontró DHCP y se asignó una IP
+                                                                solo. Es una pista de falla.
+
+ Cualquier otra                                 Pública         Visible desde Internet, la asigna tu proveedor
+
+IPv6 usa 128 bits (por ejemplo 2001:db8::1). Para soporte basta saber que existe, que ::1 es su
+loopback y que las direcciones que empiezan con fe80:: son locales del enlace.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                                     Página 8
+  PRÁCTICA
+  Abre CMD (tecla Windows, escribe cmd, Enter) y ejecuta:
+     CMD
+
+     ipconfig /all
+
+
+  Completa esta tabla con tus datos reales:
+
+    Dato                    Dónde lo ves en la salida                   Tu valor
+
+    MAC                     Dirección física
+
+    Tu IP                   Dirección IPv4
+
+    Máscara                 Máscara de subred
+
+    Gateway                 Puerta de enlace predeterminada
+
+    Servidor DHCP           Servidor DHCP
+
+    DNS                     Servidores DNS
+
+
+
+
+  PRÁCTICA
+  Busca en internet "cuál es mi IP". Verás una IP diferente a la de ipconfig: esa es tu IP pública. Tu
+  equipo tiene una privada (de tu red) y el router sale a internet con la pública. Eso se llama NAT
+  (sección 1.10).
+
+
+
+  PUENTE A SOC
+  En una alerta de seguridad lo primero que miras es si la IP es privada (un equipo de la empresa)
+  o pública (alguien de afuera). Solo las públicas tiene sentido consultarlas en sitios de reputación
+  como AbuseIPDB o VirusTotal.
+
+
+
+
+1.5 Máscara de subred y gateway
+  IMAGINA QUE...
+  Una urbanización. La máscara indica qué parte de la dirección es el nombre de la urbanización
+  (la red) y cuál es el número de casa (el equipo). El gateway es la caseta de salida: si quieres
+  visitar otra ciudad, todos pasan por ahí.
+
+
+Ejemplo: 192.168.1.25 con máscara 255.255.255.0 (se escribe también /24). Los tres primeros
+números son la red (192.168.1.0) y el último es el equipo (.25). Su gateway típico es
+192.168.1.1.
+
+  CONCEPTO CLAVE
+  Regla de oro: dos equipos se comunican directamente solo si están en la misma red. Si están
+  en redes distintas, el tráfico pasa por el gateway. Por eso un gateway mal puesto o una máscara
+  incorrecta produce el síntoma clásico: "veo algunos equipos pero no otros" o "no salgo a
+  internet".
+
+
+
+
+1.6 DHCP: el recepcionista del hotel
+
+Fase 1 · Redes y Windows para Soporte N1                                                         Página 9
+  IMAGINA QUE...
+  Un hotel. Llegas y el recepcionista (servidor DHCP) te entrega una habitación (una IP) y una
+  tarjeta que caduca (el "lease" o concesión). Si el hotel está lleno, te quedas sin habitación. Si el
+  recepcionista no responde, te instalas tú solo en cualquier lado (IP 169.254.x.x).
+
+
+
+        TU PC (cliente)                                                                     SERVIDOR DHCP
+
+
+                                                     1 DISCOVER
+
+                                            ¿Hay alguna habitación libre?
+
+                                                      2 OFFER
+
+                                            Tengo la 192.168.1.50 para ti
+
+                                                     3 REQUEST
+
+                                             Perfecto, me quedo con esa
+
+                                                4 ACKNOWLEDGE
+
+                                           Confirmado: es tuya por 8 horas
+
+
+El proceso se llama DORA por las iniciales de sus cuatro mensajes: Discover, Offer, Request,
+Acknowledge. Además de la IP, el servidor entrega la máscara, el gateway y los servidores
+DNS.
+
+ Problema                 Analogía                     Síntoma                    Solución típica
+
+ Servidor DHCP            El recepcionista no está     IP 169.254.x.x             Revisar el servicio o el router
+ caído
+
+ Ámbito agotado           Hotel lleno                  Algunos equipos no         Ampliar el rango o reducir el
+                                                       reciben IP                 tiempo de concesión
+
+ IP duplicada             Dos huéspedes en la          Aviso de conflicto de IP   Usar reservas por MAC para
+                          misma habitación                                        equipos fijos
+
+ DHCP falso (rogue)       Un impostor que se hace      Gateway o DNS              Detectarlo y desconectarlo
+                          pasar por recepcionista      extraños                   (también es tema de
+                                                                                  seguridad)
+
+Comandos para renovar la IP de un equipo. Primero libera la actual:
+
+  CMD
+
+  ipconfig /release
+
+Y luego pide una nueva:
+
+  CMD
+
+  ipconfig /renew
+
+
+  CUIDADO
+  Nunca ejecutes ipconfig /release en un equipo al que estás conectado por acceso
+  remoto. Perderás la conexión y no podrás escribir el /renew. Pide al usuario que lo haga o
+  programa ambos comandos juntos en un solo paso.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                                   Página 10
+  PUENTE A SOC
+  Un servidor DHCP falso en la red es una técnica de ataque (se desvía el tráfico del usuario
+  dándole un gateway o DNS maliciosos). Si ves un servidor DHCP distinto al esperado en ipconfig
+  /all, repórtalo.
+
+
+
+
+1.7 DNS: la agenda de contactos de Internet
+  IMAGINA QUE...
+  La agenda de tu celular. Tú escribes "Mamá" y el teléfono sabe el número. Los humanos
+  recordamos nombres (google.com) y las computadoras usan números (IP). El DNS traduce lo uno
+  en lo otro.
+
+
+Cuando escribes un nombre, tu equipo busca la respuesta en este orden: caché local → archivo
+hosts → servidor DNS configurado (el del router, el del proveedor o uno como 8.8.8.8). Si ese
+servidor no la sabe, pregunta hacia arriba en la jerarquía hasta llegar al servidor autoritativo del
+dominio.
+
+ Registro         Para qué sirve                                        Ejemplo
+
+ A                Nombre a IPv4                                         tienda.com → 203.0.113.10
+
+ AAAA             Nombre a IPv6                                         tienda.com → 2001:db8::10
+
+ CNAME            Alias de otro nombre                                  www.tienda.com → tienda.com
+
+ MX               Servidor de correo del dominio                        Dónde se entrega el correo
+                                                                        @tienda.com
+
+ TXT              Texto libre. Se usa para verificaciones y para SPF,   Verificación de dominio
+                  DKIM y DMARC
+
+ NS               Servidores DNS autoritativos del dominio              ns1.proveedor.com
+
+ PTR              IP a nombre (resolución inversa)                      203.0.113.10 → tienda.com
+
+Las IP de ejemplo del tipo 203.0.113.x y 2001:db8:: están reservadas para documentación, por eso las uso en
+esta guía.
+
+Comandos de DNS
+Pregunta qué IP tiene un nombre:
+
+  CMD
+
+  nslookup google.com
+
+Pregunta por un tipo de registro específico con -type, por ejemplo los servidores de correo:
+
+  CMD
+
+  nslookup -type=MX gmail.com
+
+Consulta usando un servidor DNS concreto (el último valor). Sirve para comprobar si el problema
+es tu DNS o el nombre en sí:
+
+  CMD
+
+  nslookup google.com 8.8.8.8
+
+Ve la caché de DNS de tu equipo y bórrala si hay una entrada vieja o mala:
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                             Página 11
+  CMD
+
+  ipconfig /displaydns
+
+  CMD
+
+  ipconfig /flushdns
+
+  EJEMPLO DE SALIDA
+
+  Servidor:    (el DNS que usaste)
+  Address:     (su IP)
+
+  Respuesta no autoritativa:
+  Nombre:    google.com
+  Addresses: (una o varias IP)
+
+Si ves "no autoritativa" es normal: significa que la respuesta vino de una caché y no del servidor
+principal del dominio. La salida cambia según el idioma de Windows.
+
+  CONCEPTO CLAVE
+  El archivo hosts (C:\Windows\System32\drivers\etc\hosts) es tu libreta personal: si pones
+  ahí una entrada, tiene prioridad sobre el DNS. Se usa para pruebas, pero algunos virus lo
+  modifican para desviarte a páginas falsas.
+
+
+
+  CUIDADO
+  En una empresa con Active Directory, los equipos deben usar como DNS el controlador de
+  dominio, no 8.8.8.8. Si un PC tiene un DNS público, no encuentra el dominio y falla el inicio de
+  sesión aunque haya internet. Es una causa clásica de "no puedo entrar con mi usuario".
+
+
+
+  PUENTE A SOC
+  Casi todo el malware usa DNS. Los analistas revisan los registros DNS buscando dominios raros,
+  recién creados o con nombres que parecen aleatorios. También se usa DNS para esconder datos
+  (túneles DNS).
+
+
+
+
+1.8 Puertos, TCP y UDP
+  IMAGINA QUE...
+  La IP es la dirección de un edificio y el puerto es el número de la ventanilla donde te atienden. El
+  edificio tiene 65.535 ventanillas: la 80 atiende web, la 25 correo, la 53 DNS. TCP es una llamada
+  telefónica: marcas, el otro contesta, confirman que se escuchan y si algo se pierde lo repiten.
+  UDP es un altavoz o una radio: es rápido, pero nadie confirma que escuchó.
+
+
+                              TCP                                        UDP
+
+ Conexión                     Sí, con acuerdo previo (3-way handshake)   No
+
+ Confirmación y reenvío       Sí                                         No
+
+ Velocidad                    Más lento, más fiable                      Más rápido, sin garantías
+
+ Se usa en                    Web, correo, archivos, SSH, RDP            Voz, video, juegos, consultas DNS,
+                                                                         DHCP
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                               Página 12
+El 3-way handshake de TCP: el cliente envía SYN ("¿me escuchas?"), el servidor responde
+SYN/ACK ("te escucho, ¿y tú?") y el cliente cierra con ACK ("yo también"). Recién ahí empiezan a
+intercambiar datos.
+
+Puertos que debes memorizar
+ Puerto         Protocolo          Para qué                            Nota
+
+ 20 y 21        FTP                Transferir archivos                 Sin cifrado, mejor usar SFTP
+
+ 22             SSH                Acceso remoto seguro por consola    Cifrado
+
+ 23             Telnet             Acceso remoto por consola           Sin cifrado. Evitar
+
+ 25             SMTP               Enviar correo entre servidores
+
+ 53             DNS                Resolver nombres                    UDP y TCP
+
+ 67 y 68        DHCP               Asignar IP                          UDP
+
+ 80             HTTP               Web sin cifrar
+
+ 88             Kerberos           Autenticación en Active Directory
+
+ 110 y 143      POP3 e IMAP        Recibir correo                      Versiones cifradas: 995 y 993
+
+ 123            NTP                Sincronizar la hora                 UDP. Si la hora falla, falla
+                                                                       Kerberos
+
+ 389 y 636      LDAP y LDAPS       Consultar el directorio (AD)        636 es la versión cifrada
+
+ 443            HTTPS              Web cifrada
+
+ 445            SMB                Carpetas compartidas de Windows     No debe estar expuesto a
+                                                                       Internet
+
+ 587            SMTP (envío)       Enviar correo con autenticación
+
+ 3389           RDP                Escritorio remoto de Windows        Objetivo favorito de ataques
+                                                                       de fuerza bruta
+
+Consejo: haz tarjetas (en papel o en una app) con el puerto de un lado y el protocolo del otro.
+Cinco minutos al día durante dos semanas son suficientes.
+
+Ver conexiones y puertos de tu propio equipo
+Lista las conexiones activas. -a muestra todas, -n usa números en vez de nombres (más rápido) y
+-o agrega el PID, el número del proceso dueño de la conexión:
+
+  CMD
+
+  netstat -ano
+
+Filtra solo una línea, por ejemplo el puerto de escritorio remoto:
+
+  CMD
+
+  netstat -ano | findstr :3389
+
+Con el PID que obtuviste (por ejemplo 4120) averigua qué programa es:
+
+  CMD
+
+  tasklist /FI "PID eq 4120"
+
+Prueba si un puerto de otro equipo responde. -ComputerName es el destino y -Port el puerto. Mira
+la línea TcpTestSucceeded: True significa que abre:
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                         Página 13
+  POWERSHELL
+
+  Test-NetConnection -ComputerName google.com -Port 443
+
+
+  PUENTE A SOC
+  Un puerto abierto hacia Internet es una puerta que un atacante puede probar. En las alertas
+  verás miles de intentos contra 22, 3389 y 445. Saber qué hace cada puerto te dice qué
+  intentaban hacer.
+
+
+
+
+1.9 Subredes: cortar la pizza
+  IMAGINA QUE...
+  Una pizza de 256 porciones es tu red /24. Subnetear es cortarla en pedazos iguales para
+  repartirlos: un pedazo para Contabilidad, otro para Ventas, otro para Invitados y otro para
+  Servidores. Cada área queda ordenada, separada por seguridad y con menos "ruido" de
+  mensajes a todos (broadcast).
+
+
+Una red 192.168.10.0/24 (256 direcciones) cortada en 4 subredes /26 de 64
+
+
+
+       192.168.10.0/26               192.168.10.64/26       192.168.10.128/26       192.168.10.192/26
+
+        hosts .1 a .62               hosts .65 a .126       hosts .129 a .190       hosts .193 a .254
+        broadcast .63                 broadcast .127         broadcast .191          broadcast .255
+
+
+
+
+       Contabilidad                        Ventas              Invitados              Servidores
+
+
+
+
+Paso 1: el binario en 30 segundos
+Cada octeto tiene 8 bits y cada bit vale el doble que el anterior. Memoriza esta fila:
+
+ 128            64              32            16        8            4          2            1
+
+Ejemplo: 192 = 128 + 64 = 11000000. Por eso la máscara 255.255.255.192 tiene 8 + 8 + 8 + 2
+= 26 unos seguidos y se escribe /26. El número después de la barra es siempre la cantidad de
+bits de la parte de red.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                          Página 14
+Paso 2: la tabla que debes conocer
+ Prefijo          Máscara                          Tamaño del bloque            Hosts útiles
+
+ /8               255.0.0.0                        16.777.216                   16.777.214
+
+ /16              255.255.0.0                      65.536                       65.534
+
+ /23              255.255.254.0                    512                          510
+
+ /24              255.255.255.0                    256                          254
+
+ /25              255.255.255.128                  128                          126
+
+ /26              255.255.255.192                  64                           62
+
+ /27              255.255.255.224                  32                           30
+
+ /28              255.255.255.240                  16                           14
+
+ /29              255.255.255.248                  8                            6
+
+ /30              255.255.255.252                  4                            2
+
+
+  CONCEPTO CLAVE
+  Fórmula: hosts útiles = 2(32 − prefijo) − 2. Restas 2 porque la primera dirección es la dirección
+  de red (la "placa" de la urbanización) y la última es el broadcast (el altavoz general). Ninguna
+  de las dos se le puede asignar a un equipo.
+  Atajo para el tamaño del bloque en el último octeto: 256 − valor de la máscara. Con
+  255.255.255.192 el bloque es 256 − 192 = 64.
+
+
+
+Paso 3: el método en 4 pasos
+1. Mira el prefijo y calcula el tamaño del bloque (tabla o atajo).
+2. Escribe los múltiplos del bloque: con bloque 64 son 0, 64, 128, 192.
+3. La dirección de red es el múltiplo más grande que no pase de tu IP.
+4. El broadcast es la siguiente red menos 1. Los hosts útiles están entre la red + 1 y el
+   broadcast − 1.
+
+  PRÁCTICA
+  Ejemplo resuelto 1: 192.168.10.77/26
+  Bloque 64 → múltiplos 0, 64, 128, 192. El 77 cae entre 64 y 127.
+  Red: 192.168.10.64 · Broadcast: 192.168.10.127 · Hosts: .65 a .126 (62 equipos).
+
+
+
+  PRÁCTICA
+  Ejemplo resuelto 2: 10.0.5.200/28
+  Bloque 16 → múltiplos ... 176, 192, 208. El 200 cae entre 192 y 207.
+  Red: 10.0.5.192 · Broadcast: 10.0.5.207 · Hosts: .193 a .206 (14 equipos).
+
+
+
+  PRÁCTICA
+  Ejemplo resuelto 3: ¿pueden hablar directamente 192.168.1.50/26 y 192.168.1.70/26?
+  Bloque 64. El 50 está en la red .0 (rango 0 a 63) y el 70 en la red .64 (rango 64 a 127).
+  No. Están en subredes distintas y necesitan pasar por un router.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                       Página 15
+  IMAGINA QUE...
+  Te llaman: "mi PC no ve la impresora". La PC tiene 192.168.2.15/24 y la impresora
+  192.168.1.50/24. Son dos urbanizaciones distintas (la red .2.0 y la red .1.0). Sin un router que
+  las conecte, nunca se van a ver. Ya sabes dónde mirar: la IP o la VLAN del puerto.
+
+
+
+
+1.10 NAT, Wi-Fi y VPN
+  IMAGINA QUE...
+  NAT: una empresa tiene un solo número de teléfono público y muchas extensiones internas.
+  Todas las llamadas salen con el mismo número y la central apunta quién llamó para devolver la
+  respuesta a la extensión correcta. Así toda tu red sale a internet con una sola IP pública y tus IP
+  privadas quedan ocultas.
+
+
+Wi-Fi. Lo que debes saber:
+
+• 2,4 GHz: llega más lejos y atraviesa paredes, pero es más lento y tiene más interferencia
+  (microondas, vecinos).
+• 5 GHz: más rápido y con menos interferencia, pero alcanza menos distancia.
+• Seguridad: WEP está roto y no debe usarse, WPA2 es lo común y WPA3 es el estándar actual.
+  Apaga WPS (el botón de conexión rápida), porque es una puerta débil.
+• SSID es el nombre de la red. Canal es la "frecuencia" que usa; si hay muchas redes en el
+  mismo canal, baja el rendimiento.
+Para ver los datos de tu conexión Wi-Fi actual (señal, canal, velocidad):
+
+  CMD
+
+  netsh wlan show interfaces
+
+
+  IMAGINA QUE...
+  VPN: un pasadizo blindado entre tu casa y la oficina que cruza la calle pública. Nadie ve lo que
+  va adentro. Los problemas típicos de VPN que verás: contraseña vencida, MFA que no llega, y el
+  DNS interno que no resuelve los nombres de la empresa.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                         Página 16
+1.11 Kit de comandos de diagnóstico
+ Comando                         Para qué sirve                               Parámetros útiles
+
+ ipconfig /all                   Ver toda la configuración de red             /release /renew /flushdns
+                                                                              /displaydns
+
+ ping                            Comprobar si un destino responde y           -t continuo · -n cantidad · -l tamaño
+                                 cuánto tarda
+
+ tracert                         Ver la ruta (saltos) hasta un destino        -d no resuelve nombres, es más
+                                                                              rápido
+
+ nslookup                        Consultar DNS                                -type=MX · servidor al final
+
+ arp -a                          Ver qué MAC tiene cada IP vecina             "La libreta de vecinos" de tu red
+
+ route print                     Ver la tabla de rutas                        Útil con VPN y varias redes
+
+ netstat -ano                    Conexiones y puertos activos                 -a todo · -n números · -o PID
+
+ getmac                          Ver las MAC del equipo
+
+ Test-NetConnection              Probar un puerto (PowerShell)                -ComputerName · -Port
+
+Cuatro pings que debes saber hacer y leer. El último cuenta 4 intentos (-n 4):
+
+  CMD
+
+  ping 127.0.0.1
+
+  CMD
+
+  ping 192.168.1.1
+
+  CMD
+
+  ping -n 4 8.8.8.8
+
+  CMD
+
+  tracert -d google.com
+
+
+Cómo leer un ping
+ Resultado                                    Qué significa
+
+ Respuesta desde ... tiempo=14ms              Hay conexión. El tiempo (ms) es la latencia. Menos de 30 ms en
+ TTL=117                                      una red local es excelente, más de 150 ms se nota lento.
+
+ Tiempo de espera agotado                     No hubo respuesta. Puede estar caído, o un firewall bloquea el
+                                              ping.
+
+ Host de destino inaccesible                  Un router intermedio dice que no sabe llegar. Revisa gateway y
+                                              rutas.
+
+ Error general                                Algo falla en tu propio equipo (adaptador, driver, IP).
+
+ Pérdida de paquetes (por ejemplo 25%)        Conexión inestable: Wi-Fi débil, cable malo o saturación.
+
+
+  CUIDADO
+  Que un ping falle no siempre significa que el equipo esté caído. Muchos firewalls
+  bloquean ICMP a propósito. Confirma siempre con otra prueba (un puerto, otro equipo) antes de
+  concluir.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                                      Página 17
+1.12 El método de diagnóstico: de adentro hacia afuera
+  IMAGINA QUE...
+  Un doctor que revisa primero si el paciente respira, luego si tiene pulso, luego presión... y no
+  pasa a la siguiente prueba sin descartar la anterior. En redes empiezas por tu propio equipo,
+  sales al router, después a internet y al final a los nombres.
+
+
+
+        PASO 1                             PASO 2                          PASO 3                         PASO 4
+
+    ping 127.0.0.1                    ping gateway                     ping 8.8.8.8                   ping google.com
+
+
+    ¿Mi tarjeta de red               ¿Llego al router                      ¿Salgo a                       ¿Funciona
+        funciona?                       de mi red?                         Internet?                       el DNS?
+
+
+
+      Falla: driver o               Falla: cable, Wi-Fi,               Falla: router, ISP              Falla: servidores
+       pila TCP/IP                      IP o switch                        o firewall                  DNS mal puestos
+
+
+
+
+ Lo que ves                                Causa más probable                   Qué haces
+
+ Falla ping a 127.0.0.1                    Driver o pila TCP/IP dañados         Reinstalar o actualizar driver, reiniciar
+                                                                                el adaptador
+
+ Responde 127.0.0.1 pero falla el          Cable, Wi-Fi, IP incorrecta o        Revisar cable y luces, ipconfig /all,
+ gateway                                   puerto del switch                    cambiar de puerto
+
+ IP 169.254.x.x                            No encontró DHCP                     Revisar cable, ipconfig /renew,
+                                                                                comprobar el servidor DHCP
+
+ Gateway responde, falla 8.8.8.8           Problema del router o del            Reiniciar router, llamar al proveedor,
+                                           proveedor                            revisar firewall
+
+ Responde 8.8.8.8 pero falla               DNS                                  ipconfig /flushdns, revisar
+ google.com                                                                     servidores DNS, probar con otro DNS
+
+ Todo responde, pero la                    Puerto bloqueado, proxy o            Test-NetConnection al puerto, revisar
+ aplicación falla                          aplicación                           proxy y firewall
+
+
+
+
+1.13 Wireshark: el estetoscopio de la red (extra)
+  IMAGINA QUE...
+  Un estetoscopio. En lugar de adivinar qué pasa en la red, te pones a escuchar los "latidos"
+  (paquetes) y ves exactamente quién habla con quién y qué dice.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                                            Página 18
+  PRÁCTICA
+  1. Instala Wireshark y abre la captura sobre tu interfaz (Wi-Fi o Ethernet).
+  2. Escribe el filtro dns y pulsa Enter.
+  3. En CMD ejecuta nslookup example.com y mira en Wireshark la consulta (Standard query) y su
+  respuesta.
+  4. Cambia el filtro a icmp y haz un ping 8.8.8.8: verás cada solicitud y cada respuesta.
+  5. Prueba tcp.port == 443 y abre una página: reconoce el handshake SYN, SYN/ACK, ACK.
+  Fíjate en las columnas Source, Destination, Protocol e Info.
+
+
+
+  CUIDADO
+  Captura tráfico solo en tu red o en un laboratorio donde tengas permiso. Capturar la red
+  de otras personas sin autorización es ilegal.
+
+
+
+  PUENTE A SOC
+  Los analistas leen capturas (archivos PCAP) para entender un incidente. Si ya sabes distinguir un
+  handshake normal de una ráfaga de SYN sin respuesta (un escaneo de puertos), vas por delante.
+
+
+
+
+1.14 Casos reales de redes
+  CASO REAL
+  Caso 1 · "No tengo internet". Imagina que Laura te llama y dice que no abre nada.
+  1) Pregunta si otros equipos tampoco abren (¿es de ella o de todos?). 2) Que mire si el cable o el
+  Wi-Fi están conectados. 3) ipconfig /all: ¿tiene IP válida? 4) Haz los pings 1 a 4. 5) Anota cuál
+  falló primero y actúa según la tabla del 1.12.
+  Cierre: "Laura, el problema era [causa]. Lo resolví con [acción]. Si vuelve a pasar, me avisas con
+  el número del chamado."
+
+
+
+  CASO REAL
+  Caso 2 · "Funciona el ping a 8.8.8.8 pero no abre google.com".
+  Es DNS. Prueba nslookup google.com: si falla, revisa en ipconfig /all los servidores DNS.
+  Ejecuta ipconfig /flushdns. Cambia temporalmente el DNS a 8.8.8.8 para confirmar. Si en una
+  empresa necesita el DNS interno, no lo dejes en uno público.
+
+
+
+  CASO REAL
+  Caso 3 · "Mi IP empieza con 169.254".
+  El equipo no recibió IP del DHCP. Revisa el cable o la conexión, prueba ipconfig /renew, verifica
+  si otros equipos sí reciben IP. Si el servidor DHCP no responde, es para escalar a N2.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                       Página 19
+     CASO REAL
+     Caso 4 · "Solo Pedro no ve la impresora". La impresora es 192.168.1.50 y Pedro tiene
+     192.168.2.15/24.
+     Están en redes distintas. Verifica si Pedro tiene la IP correcta (¿el DHCP le dio la de otra VLAN, o
+     la puso a mano?) y si el puerto del switch está en la VLAN correcta. Si es un tema de diseño de
+     red, escalas con tus datos.
+
+
+
+
+1.15 Ejercicios de subredes
+Resuélvelos primero a mano, con el método de 4 pasos. Después compara con las soluciones y
+verifica con una calculadora de subredes en línea. La calculadora sirve para comprobar, no para
+reemplazar el cálculo.
+
+ #         Dato                                         Pide
+
+ 1         192.168.1.100/24                             Red, broadcast y rango de hosts
+
+ 2         192.168.20.45/27                             Red, broadcast y rango de hosts
+
+ 3         10.10.10.150/25                              Red, broadcast y rango de hosts
+
+ 4         192.168.0.200/29                             Red, broadcast y rango de hosts
+
+ 5         Una oficina con 50 equipos                   ¿Qué prefijo mínimo necesitas?
+
+ 6         192.168.1.200/26 y 192.168.1.20/26           ¿Están en la misma red?
+
+
+     TIP
+     Soluciones. 1) Red .1.0, broadcast .1.255, hosts .1.1 a .1.254. 2) Bloque 32, red .20.32,
+     broadcast .20.63, hosts .33 a .62. 3) Bloque 128, red .10.128, broadcast .10.255, hosts .129 a
+     .254. 4) Bloque 8, red .0.200, broadcast .0.207, hosts .201 a .206. 5) /26 (62 hosts útiles); un /27
+     solo da 30. 6) No: el 200 está en la red .192 y el 20 en la red .0.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                            Página 20
+Módulo 2 · Windows
+Windows es el sistema que vas a ver en casi todos los tickets de soporte. Aquí aprendes cómo
+está organizado, qué herramientas usar para cada problema y cómo diagnosticar con método.
+Todo lo que sigue sirve también para el examen CompTIA A+ Core 2 (220-1202), que es lo que
+mide este conocimiento.
+
+
+2.1 Windows por dentro
+  IMAGINA QUE...
+  Windows es un edificio de oficinas. El kernel es la administración: decide quién usa qué
+  recurso. Los usuarios son inquilinos con su tarjeta de acceso. Los servicios son el personal de
+  limpieza y seguridad que trabaja sin que lo veas. El registro es el libro de reglamentos del
+  edificio. Y el escritorio es la fachada que ves desde afuera.
+
+
+ Edición                    Se une a dominio        gpedit.m     BitLocker                     Uso típico
+                            (AD)                    sc
+
+ Home                       No                      No           Solo cifrado de dispositivo   Casa
+                                                                 en hardware compatible
+
+ Pro                        Sí                      Sí           Sí                            Pequeñas
+                                                                                               empresas
+
+ Enterprise /               Sí                      Sí           Sí                            Empresas y
+ Education                                                                                     escuelas
+
+• Windows 10 terminó su soporte estándar el 14 de octubre de 2025, así que en empresas verás
+  la migración a Windows 11.
+• Windows 11 exige TPM 2.0, arranque UEFI con Secure Boot, un procesador compatible, 4 GB
+  de RAM y 64 GB de disco como mínimo.
+• Puedes ver tu versión exacta con winver y los datos completos con msinfo32.
+
+
+2.2 Archivos, carpetas y rutas importantes
+ Sistema de archivos             Característica
+
+ NTFS                            El estándar de Windows. Permisos, cifrado, archivos grandes.
+
+ FAT32                           Compatible con todo, pero no admite archivos de más de 4 GB.
+
+ exFAT                           Para USB y tarjetas grandes. Sin límite práctico de 4 GB.
+
+ ReFS                            Para servidores y almacenamiento resistente.
+
+
+ Ruta                                 Qué hay ahí
+
+ C:\Windows                           El sistema operativo. System32 guarda los programas y bibliotecas más
+                                      importantes.
+
+ C:\Program Files                     Programas de 64 bits. Los de 32 bits van en Program Files (x86).
+
+ C:\Users\usuario                     El perfil de cada persona: Escritorio, Documentos, Descargas y AppData
+                                      (configuración).
+
+ C:\ProgramData                       Datos de programas compartidos entre todos los usuarios.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                                    Página 21
+Las variables de entorno son atajos que Windows entiende, como %USERPROFILE%, %APPDATA%,
+%TEMP%, %USERNAME% y %COMPUTERNAME%. Escríbelas en la barra del Explorador o en CMD y
+Windows las traduce.
+
+  CMD
+
+  echo %USERPROFILE%
+
+
+  IMAGINA QUE...
+  Un perfil de usuario es el casillero personal de cada inquilino. Si el casillero se rompe (perfil
+  corrupto), el usuario entra con un perfil temporal y "pierde" su escritorio. Sus archivos casi
+  siempre siguen en C:\Users y se pueden copiar a un perfil nuevo.
+
+
+
+
+2.3 Usuarios, grupos y permisos
+  IMAGINA QUE...
+  Un edificio con tarjetas de acceso. Cada persona tiene su tarjeta (usuario), las tarjetas se
+  agrupan por área (grupos) y cada puerta dice qué grupos pueden pasar (permisos). Es más
+  fácil dar acceso al grupo "Finanzas" que a 30 personas una por una.
+
+
+ Tipo de cuenta                            Dónde vive                             Dónde se administra
+
+ Local                                     En el propio equipo                    lusrmgr.msc o Configuración
+
+ Cuenta Microsoft                          En la nube de Microsoft                Portal de Microsoft
+
+ De dominio (Active Directory)             En el servidor de la empresa           Usuarios y equipos de Active
+                                                                                  Directory
+
+ Microsoft Entra ID (antes Azure           En la nube de la empresa               Portal de administración de la
+ AD)                                                                              empresa
+
+
+ Grupo integrado                      Qué puede hacer
+
+ Administrators                       Control total del equipo
+
+ Users                                Usar el equipo y sus programas, sin cambiar el sistema
+
+ Guests                               Acceso mínimo y temporal
+
+ Remote Desktop Users                 Entrar por escritorio remoto (RDP)
+
+ Backup Operators                     Hacer y restaurar copias de seguridad
+
+
+
+Permisos NTFS (los que verás todos los días)
+ Permiso                                         Permite
+
+ Control total (Full control)                    Todo, incluido cambiar permisos
+
+ Modificar (Modify)                              Leer, escribir, crear y borrar
+
+ Lectura y ejecución                             Ver y ejecutar programas
+
+ Lectura                                         Solo ver el contenido
+
+ Escritura                                       Crear y cambiar archivos
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                                      Página 22
+  CONCEPTO CLAVE
+  Reglas que te preguntarán: (1) Los permisos de varios grupos se suman. (2) Un Denegar
+  gana a un Permitir. (3) Los permisos se heredan de la carpeta padre. (4) Cuando una carpeta se
+  comparte por red, cuentan los permisos de compartir y los NTFS, y el resultado final es el más
+  restrictivo de los dos.
+  Analogía: los permisos de compartir son el portero de la entrada del edificio y los NTFS la
+  cerradura de cada oficina. Necesitas pasar los dos.
+
+
+
+  CUIDADO
+  Cuando agregas a un usuario a un grupo, debe cerrar sesión y volver a entrar (o reiniciar)
+  para que su "tarjeta" se actualice. Es la causa de muchos "ya me diste acceso pero sigue
+  diciendo acceso denegado".
+
+
+
+  PRÁCTICA
+  En una VM o en un PC de pruebas, abre CMD como administrador (clic derecho, Ejecutar como
+  administrador).
+  Crea un usuario de laboratorio. /add lo crea:
+     CMD
+
+     net user prueba1 Lab#2026 /add
+
+
+  Dale acceso por escritorio remoto al agregarlo a su grupo:
+     CMD
+
+     net localgroup "Remote Desktop Users" prueba1 /add
+
+
+  Crea una carpeta de pruebas:
+     CMD
+
+     mkdir C:\Datos
+
+
+  Dale solo lectura. (OI) hace que valga para los archivos de adentro, (CI) para las subcarpetas y
+  R es lectura (otras letras: F control total, M modificar, RX lectura y ejecución, W escritura):
+     CMD
+
+     icacls C:\Datos /grant prueba1:(OI)(CI)R
+
+
+  Ve los permisos resultantes:
+     CMD
+
+     icacls C:\Datos
+
+
+  Comprueba a qué grupos pertenece un usuario:
+     CMD
+
+     net user prueba1
+
+
+  Cuando termines, bórralo para no dejar cuentas olvidadas:
+     CMD
+
+     net user prueba1 /delete
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                        Página 23
+  PUENTE A SOC
+  Los eventos de seguridad registran cuándo se crea una cuenta (4720) o se agrega a un grupo con
+  privilegios (4732). Una cuenta nueva con permisos de administrador a las 3 de la mañana es una
+  alerta clásica. El principio de mínimo privilegio (dar solo el permiso necesario) es la base de
+  la seguridad.
+
+
+
+
+2.4 Herramientas gráficas: el cinturón del técnico
+Presiona Windows + R, escribe el comando y Enter. Memoriza los que más usarás:
+
+ Comando                 Abre                            Úsalo para
+
+ taskmgr                 Administrador de tareas         Ver procesos, rendimiento y programas de inicio
+
+ services.msc            Servicios                       Iniciar, parar o reiniciar servicios (ej. cola de
+                                                         impresión)
+
+ eventvwr.msc            Visor de eventos                Leer errores y registros de seguridad
+
+ devmgmt.msc             Administrador de dispositivos   Drivers y hardware con errores
+
+ diskmgmt.msc            Administración de discos        Particiones, letras de unidad, discos nuevos
+
+ compmgmt.msc            Administración de equipos       Todo lo anterior en un solo lugar
+
+ lusrmgr.msc             Usuarios y grupos locales       Crear usuarios y grupos (no en Home)
+
+ gpedit.msc              Directiva de grupo local        Reglas del equipo (no en Home)
+
+ regedit                 Editor del Registro             Configuración avanzada. Con mucho cuidado
+
+ msconfig                Configuración del sistema       Arranque y modo seguro
+
+ ncpa.cpl                Conexiones de red               Ver y cambiar adaptadores
+
+ appwiz.cpl              Programas y características     Desinstalar programas
+
+ sysdm.cpl               Propiedades del sistema         Nombre del equipo, dominio, restaurar sistema
+
+ taskschd.msc            Programador de tareas           Tareas automáticas
+
+ wf.msc                  Firewall avanzado               Reglas de entrada y salida
+
+ perfmon                 Monitor de rendimiento          Medir CPU, disco y red en el tiempo
+
+ mstsc                   Conexión a Escritorio remoto    Entrar a otro equipo por RDP
+
+
+  CONCEPTO CLAVE
+  Administrador de tareas (Ctrl + Shift + Esc): en Procesos ves quién consume CPU, memoria,
+  disco y red; en Inicio decides qué se abre al encender; en Servicios ves los servicios activos. Un
+  proceso sospechoso: nombre raro, sin editor conocido o que corre desde la carpeta Temp. Clic
+  derecho → Abrir ubicación del archivo te dice de dónde sale.
+
+
+
+
+2.5 Línea de comandos: CMD y PowerShell
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                                 Página 24
+  IMAGINA QUE...
+  CMD es el cuchillo suizo básico: viejo, simple, siempre está. PowerShell es el taller completo:
+  maneja "objetos", se puede programar y es lo que usan los administradores. Para soporte N1
+  usarás sobre todo CMD, y PowerShell cada vez más.
+
+
+Muchas órdenes necesitan permisos de administrador. Clic derecho en CMD o PowerShell →
+Ejecutar como administrador. Si no, verás "acceso denegado".
+
+Datos del sistema (versión, hora de arranque, RAM, parches instalados):
+
+  CMD
+
+  systeminfo
+
+Quién eres, con qué grupos y qué privilegios (/all muestra todo):
+
+  CMD
+
+  whoami /all
+
+Lista los procesos. Y para cerrar uno a la fuerza usa su PID; /PID indica el proceso y /F fuerza el
+cierre:
+
+  CMD
+
+  tasklist
+
+  CMD
+
+  taskkill /PID 1234 /F
+
+Repara archivos de sistema dañados. sfc verifica y reemplaza archivos protegidos. Si falla,
+primero repara la imagen con DISM y vuelve a ejecutar sfc:
+
+  CMD
+
+  sfc /scannow
+
+  CMD
+
+  DISM /Online /Cleanup-Image /RestoreHealth
+
+Revisa el disco. /f corrige errores del sistema de archivos y /r además busca sectores dañados y
+recupera lo que pueda. En la unidad del sistema pide reiniciar:
+
+  CMD
+
+  chkdsk C: /f
+
+Aplica las políticas de grupo ahora, y revisa cuáles se aplicaron:
+
+  CMD
+
+  gpupdate /force
+
+  CMD
+
+  gpresult /r
+
+Conecta una carpeta compartida como unidad Z: y lista las conexiones actuales:
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                      Página 25
+  CMD
+
+  net use Z: \\SERVIDOR\Compartida
+
+  CMD
+
+  net use
+
+Reinicia el equipo. /r reinicia (con /s apaga), /t son los segundos de espera y shutdown /a
+cancela un apagado programado:
+
+  CMD
+
+  shutdown /r /t 0
+
+Copia carpetas completas con reintentos. /E incluye subcarpetas (aun vacías), /R:2 son 2
+reintentos y /W:5 espera 5 segundos entre ellos:
+
+  CMD
+
+  robocopy C:\Origen D:\Respaldo /E /R:2 /W:5
+
+
+Y en PowerShell
+Los 5 procesos que más CPU consumen:
+
+  POWERSHELL
+
+  Get-Process | Sort-Object CPU -Descending | Select-Object -First 5
+
+Ver un servicio y reiniciarlo:
+
+  POWERSHELL
+
+  Get-Service -Name Spooler
+
+  POWERSHELL
+
+  Restart-Service -Name Spooler
+
+Revisar la salud física de los discos:
+
+  POWERSHELL
+
+  Get-PhysicalDisk | Select-Object FriendlyName, HealthStatus
+
+
+  CUIDADO
+  Antes de taskkill, chkdsk o cualquier comando que cambie cosas, confirma qué equipo es y
+  avisa al usuario. Cerrar un proceso a la fuerza puede hacer que pierda trabajo sin guardar.
+
+
+
+
+2.6 Registro, BitLocker y copias de seguridad
+  IMAGINA QUE...
+  El registro es el libro de reglamentos del edificio: miles de reglas sobre cómo funciona todo. Se
+  organiza en "colmenas" (HKLM para el equipo, HKCU para el usuario actual). Cambiar una regla
+  equivocada puede dejar el edificio sin luz. Siempre exporta la clave antes de tocarla.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                      Página 26
+  PUENTE A SOC
+  Las claves HKCU\Software\Microsoft\Windows\CurrentVersion\Run y la equivalente en HKLM
+  definen qué programas arrancan solos. Los virus las usan para "quedarse" después de reiniciar
+  (persistencia). Revisarlas es tarea de analista.
+
+
+BitLocker cifra el disco para que, si roban el equipo, no puedan leer los datos. Si cambia algo del
+hardware o del arranque, pide una clave de recuperación de 48 dígitos que suele estar
+guardada en Active Directory, en Entra ID o en la cuenta Microsoft del usuario.
+
+  CUIDADO
+  Nunca entregues una clave de recuperación sin verificar la identidad de quien llama.
+  Quien intenta robar un equipo puede llamar a soporte fingiendo ser el dueño. Es ingeniería social
+  y te la van a intentar jugar tarde o temprano. Sigue el procedimiento de la empresa.
+
+
+Copias de seguridad: aplica la regla 3-2-1: 3 copias de tus datos, en 2 medios distintos, con 1
+copia fuera del lugar (nube u otro sitio). En Windows existen Historial de archivos, puntos de
+restauración y la copia de carpetas de usuario con OneDrive.
+
+
+2.7 Cómo arranca Windows y qué hacer si no arranca
+  IMAGINA QUE...
+  El despertar de un edificio. Primero llega la electricidad (encendido y POST), luego el guardia
+  abre la puerta (el gestor de arranque), después la administración se pone en marcha (el kernel),
+  llega el personal (servicios) y por último se abre la recepción (pantalla de inicio de sesión). Cada
+  fase falla de forma distinta, y por eso el síntoma te dice en cuál estás.
+
+
+ Qué ves                                   Fase que falla                 Qué haces
+
+ No enciende, no hay luces ni ruido        Energía                        Cable, fuente, botón, enchufe
+
+ Pantalla del fabricante y "No             Disco o orden de arranque      Revisar disco en BIOS/UEFI y orden de
+ bootable device"                                                         arranque
+
+ Logo de Windows y reinicia en             Archivos de arranque, driver   Entrar al entorno de recuperación
+ bucle                                     o actualización                (WinRE)
+
+ Pantalla azul (BSOD)                      Kernel o driver                Anotar el código de parada, arrancar
+                                                                          en modo seguro
+
+ Entra con perfil temporal                 Perfil de usuario              Revisar el perfil y copiar los datos
+
+Entorno de recuperación (WinRE): se abre si fallan 2 o 3 arranques seguidos, o manteniendo
+Shift mientras haces clic en Reiniciar. Ofrece Reparación de inicio, Restaurar sistema, Símbolo del
+sistema y Modo seguro. El modo seguro arranca solo con los drivers esenciales, como abrir el
+edificio solo con el personal imprescindible.
+
+Dentro de WinRE, el Símbolo del sistema permite reparar el arranque (esto es de nivel avanzado;
+en N1 normalmente se escala, pero debes saber que existe):
+
+  CMD (WINRE)
+
+  bootrec /rebuildbcd
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                                    Página 27
+  EN LA ENTREVISTA
+  "¿Cómo restableces una contraseña de Windows olvidada?" Depende del tipo de cuenta.
+  De dominio: se restablece en Active Directory. Local: otro administrador la cambia. Cuenta
+  Microsoft: el usuario la recupera por el proceso en línea. Y siempre verificas la identidad antes
+  de hacer nada.
+
+
+
+
+2.8 Actualizaciones, drivers y programas
+• Windows Update instala parches de seguridad. En empresas los controla un servidor (WSUS,
+  Intune u otra herramienta), así que no siempre puedes forzarlas tú.
+• Si una actualización falla: libera espacio en disco, reinicia, revisa el historial de actualizaciones
+  y ejecuta sfc y DISM.
+• Drivers: en el Administrador de dispositivos, un triángulo amarillo indica problema. Puedes
+  actualizar, revertir al anterior o desinstalar y reiniciar. Prefiere el driver del fabricante.
+• Instalar programas: los instaladores vienen como .exe o .msi. En empresas se usan
+  instalaciones silenciosas.
+Instalación silenciosa de un .msi (/i instala, /qn sin ventanas):
+
+  CMD
+
+  msiexec /i programa.msi /qn
+
+Winget es el instalador de línea de comandos de Windows:
+
+  CMD
+
+  winget install 7zip.7zip
+
+
+
+2.9 Impresoras: el ticket más repetido del mundo
+  IMAGINA QUE...
+  La impresora es una cocina de restaurante. Los documentos son los pedidos y el spooler es el
+  mesero que los lleva y los trae. Si un pedido se atasca (un documento corrupto), el mesero se
+  queda parado y toda la fila espera.
+
+
+1. ¿Enciende? ¿Tiene papel, tóner, algún atasco o aviso en la pantalla?
+2. ¿Está conectada? Si es de red, haz ping a su IP. Si es USB, revisa el cable.
+3. ¿Es la impresora predeterminada y está en línea (no "sin conexión")?
+4. ¿Hay un documento atascado en la cola? Cancélalo.
+5. ¿El driver es el correcto? Reinstálalo si hace falta.
+6. Si nada funciona, reinicia el spooler y limpia la cola.
+Limpiar la cola: detén el spooler, borra los archivos de la cola y vuelve a iniciarlo. /Q no pregunta
+confirmación y /F fuerza el borrado de archivos de solo lectura:
+
+  CMD (ADMINISTRADOR)
+
+  net stop spooler
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                       Página 28
+  CMD (ADMINISTRADOR)
+
+  del /Q /F "%systemroot%\System32\spool\PRINTERS\*.*"
+
+  CMD (ADMINISTRADOR)
+
+  net start spooler
+
+Si la impresora es de red, comprueba que su puerto de impresión responde (9100 es el más
+común):
+
+  POWERSHELL
+
+  Test-NetConnection -ComputerName 192.168.1.50 -Port 9100
+
+
+  PUENTE A SOC
+  El servicio de impresión ha tenido vulnerabilidades serias (por ejemplo PrintNightmare en 2021).
+  Por eso en servidores donde no se necesita se desactiva. Una lección: lo que parece aburrido
+  también se ataca.
+
+
+
+
+2.10 "Mi PC está lenta"
+  IMAGINA QUE...
+  Hay un atasco en la avenida y tu trabajo es encontrar al camión que bloquea el tráfico: el proceso
+  que se come la CPU, la memoria o el disco.
+
+
+ Dónde miras                          Qué buscas                        Causa y solución
+
+ Administrador de tareas →            CPU, memoria, disco o red al      Identifica el recurso saturado
+ Rendimiento                          100%
+
+ Procesos                             El programa que más consume       Cerrarlo, actualizarlo o desinstalarlo
+
+ Inicio                               Muchos programas al encender      Deshabilitar los que no sean necesarios
+
+ Disco al 100% con un HDD             Disco viejo o lento               Pasar a SSD es la mejora más grande
+
+ Poca RAM (hoy 8 GB es lo             Memoria llena y uso del disco     Ampliar la RAM
+ mínimo cómodo)
+
+ Poco espacio libre                   Menos de 10% libre                Limpiar con cleanmgr y mover archivos
+
+ Procesos desconocidos con            Posible malware (por ejemplo un   Análisis con el antivirus y aviso a
+ CPU alta                             minero)                           seguridad
+
+ Ruido, calor, ventilador             Polvo o pasta térmica             Limpieza física
+ acelerado
+
+Abre el Monitor de recursos para ver quién está usando el disco y la red en detalle:
+
+  EJECUTAR (WINDOWS + R)
+
+  resmon
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                                  Página 29
+2.11 Seguridad del equipo y visor de eventos (tu puente a
+SOC)
+Lo básico que revisa un técnico: antivirus activo (Microsoft Defender), firewall encendido,
+actualizaciones al día, UAC activado (el aviso "¿permitir que esta app haga cambios?"), usuarios
+sin permisos de administrador por defecto y MFA donde se pueda.
+
+  IMAGINA QUE...
+  El Visor de eventos es la caja negra del equipo: guarda quién entró, quién falló al intentarlo,
+  qué se instaló y qué se cerró. Se abre con eventvwr.msc y en Registros de Windows verás
+  Aplicación, Seguridad, Sistema y otros.
+
+
+ ID          Qué significa                                     Por qué importa en seguridad
+
+ 4624        Inicio de sesión correcto                         Quién entró y desde dónde
+
+ 4625        Inicio de sesión fallido                          Muchos seguidos = fuerza bruta
+
+ 4634        Cierre de sesión                                  Duración de la sesión
+
+ 4672        Privilegios especiales asignados al inicio        Alguien entró con permisos altos
+
+ 4688        Se creó un proceso                                Qué programa se ejecutó (si está auditado)
+
+ 4720        Se creó una cuenta de usuario                     Cuentas nuevas inesperadas
+
+ 4732        Se agregó un miembro a un grupo local de          Alguien se dio permisos de administrador
+             seguridad
+
+ 4740        Una cuenta se bloqueó                             Causa de muchos "no puedo entrar"
+
+ 7045        Se instaló un servicio nuevo (registro Sistema)   Forma común de persistencia de malware
+
+ 1102        Se borró el registro de seguridad                 Alguien intenta borrar sus huellas
+
+Dentro del evento 4624 o 4625 hay un campo Tipo de inicio de sesión: 2 es local en el teclado,
+3 es por red y 10 es por escritorio remoto (RDP). Varios 4625 de tipo 10 seguidos desde la misma
+IP son un ataque a RDP.
+
+Para ver los últimos 10 inicios de sesión fallidos desde PowerShell como administrador.
+-FilterHashtable filtra por registro y por ID, y -MaxEvents limita la cantidad:
+
+  POWERSHELL
+
+  Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 10
+
+
+  PRÁCTICA
+  1) En tu VM, cierra sesión y falla el login con una contraseña incorrecta 3 veces. 2) Entra bien. 3)
+  Abre eventvwr.msc → Registros de Windows → Seguridad → Filtrar registro actual → ID 4625.
+  4) Encuentra tus 3 intentos fallidos y tu inicio correcto (4624). Si no ves nada, la auditoría puede
+  estar desactivada en ese equipo.
+
+
+
+
+2.12 Acceso remoto y trato con el usuario
+• RDP (puerto 3389): escritorio remoto de Windows. El usuario debe estar en el grupo Remote
+  Desktop Users.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                              Página 30
+• Asistencia rápida (Quick Assist): viene con Windows. El usuario te da un código de 6
+  dígitos.
+• AnyDesk, TeamViewer y similares: los usa cada empresa; sigue su política.
+
+  CUIDADO
+  Nunca pidas la contraseña al usuario, ni por chat ni por teléfono. Si necesitas acceso, la
+  restableces y le obligas a cambiarla al entrar. Pide permiso antes de conectarte, avisa lo que
+  vas a hacer y, al terminar, cierra la sesión remota. También te sirve para reconocer estafas:
+  nadie legítimo te pedirá un código de acceso remoto.
+
+
+
+
+2.13 Casos reales de Windows
+  CASO REAL
+  Caso 1 · "Mi cuenta se bloqueó". Imagina que Ana intentó tantas veces la contraseña que el
+  sistema la bloqueó.
+  1) Verifica su identidad con las preguntas del procedimiento. 2) Desbloquea su cuenta en Active
+  Directory (lo practicarás en la Fase 2). 3) Pregunta si cambió la contraseña recientemente: un
+  teléfono, una unidad de red o una sesión vieja con la clave anterior puede estar intentándola en
+  bucle. 4) En seguridad, el evento 4740 muestra qué equipo la bloquea.
+
+
+
+  CASO REAL
+  Caso 2 · "Acceso denegado en la carpeta compartida".
+  1) ¿Qué ruta y qué mensaje exactos? 2) ¿En qué grupos está el usuario? (whoami /groups). 3)
+  Revisa los permisos de compartir y los NTFS: gana el más restrictivo. 4) Si lo agregaron hace
+  poco a un grupo, que cierre sesión y entre de nuevo.
+
+
+
+  CASO REAL
+  Caso 3 · "La PC está lentísima desde ayer".
+  1) ¿Qué cambió ayer? (actualización, programa nuevo). 2) Administrador de tareas: ¿qué recurso
+  está al 100%? 3) Programas de inicio. 4) Espacio libre y estado del disco. 5) Si hay procesos
+  raros, escanea con el antivirus y avisa a seguridad.
+
+
+
+  CASO REAL
+  Caso 4 · "No puedo instalar este programa".
+  El usuario es estándar y no tiene derechos de administrador. No le des permisos de
+  administrador para "salir del apuro". Revisa si el programa está aprobado, solicita la instalación
+  por el canal de la empresa o hazla tú con credenciales de soporte.
+
+
+
+  CASO REAL
+  Caso 5 · "Pantalla azul al iniciar".
+  1) Anota el código de parada que aparece. 2) Pregunta qué se instaló o actualizó antes. 3) Prueba
+  el modo seguro. 4) Si arranca, desinstala la actualización o driver reciente. 5) Si no, WinRE y
+  Restaurar sistema; si sigue, escala con el código anotado.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                      Página 31
+Módulo 3 · Método, tickets y
+comunicación
+En soporte no gana quien sabe más comandos, sino quien resuelve con orden y comunica
+claro. Este módulo es corto, pero es lo que más separa a un buen N1 de uno promedio.
+
+
+3.1 El método de 6 pasos (el que usa CompTIA)
+  IMAGINA QUE...
+  Un médico: pregunta qué te duele, piensa en las causas posibles, hace pruebas, aplica el
+  tratamiento, comprueba que mejoraste y lo anota en tu historial. No receta antes de preguntar.
+
+
+ Paso                            Qué haces                                Ejemplo: "no hay internet"
+
+ 1. Identificar el problema      Preguntas, revisas qué cambió,           ¿Desde cuándo? ¿Solo tú o todos?
+                                 reproduces el error                      ¿Cambió algo?
+
+ 2. Teoría de la causa           Piensas de lo simple a lo complejo       Cable, Wi-Fi, IP, DNS
+ probable
+
+ 3. Probar la teoría             Haces pruebas que confirmen o            ping al gateway, ipconfig /all
+                                 descarten
+
+ 4. Plan de acción y             Eliges la solución y la aplicas (con     Renovar IP, reiniciar adaptador
+ solución                        permiso)
+
+ 5. Verificar y prevenir         Compruebas que todo funciona y evitas    Que el usuario navegue, revisar
+                                 que se repita                            DHCP
+
+ 6. Documentar                   Anotas hallazgos, acciones y resultado   Ticket completo
+
+
+
+
+3.2 Cómo escribir un buen ticket
+El ticket es tu memoria y la de quien venga después. Un buen ticket se puede entender sin
+llamarte. Usa esta plantilla:
+
+  PLANTILLA DE TICKET
+
+  Usuario: [nombre y área]
+  Equipo: [nombre del PC o activo]
+  Síntoma: [qué ocurre, con el mensaje exacto]
+  Desde cuándo: [fecha y hora aproximada]
+  Impacto: [a cuántas personas afecta, si puede trabajar]
+  Qué probé: [pasos y resultado de cada uno]
+  Resultado: [resuelto / escalado a N2]
+  Causa: [si la conoces]
+
+
+  IMAGINA QUE...
+  Ticket malo: "No funciona la impresora." Ticket bueno: "Marcela (Contabilidad), PC-CONT-04. No
+  imprime en la impresora 192.168.1.50 desde las 9:10. Hace ping. Cola con 1 documento
+  atascado. Reinicié el spooler y limpié la cola. Imprime correctamente. Resuelto."
+
+
+
+
+3.3 Prioridad, SLA y cuándo escalar
+
+Fase 1 · Redes y Windows para Soporte N1                                                                   Página 32
+ Impacto \ Urgencia                Alta (no puede trabajar)   Media             Baja
+
+ Muchos usuarios                   Crítica                    Alta              Media
+
+ Un grupo                          Alta                       Media             Baja
+
+ Un solo usuario                   Media                      Baja              Baja
+
+• El SLA es el tiempo máximo acordado para responder o resolver según la prioridad.
+• Escala a N2 cuando: no tienes permisos, ya agotaste tu guía de pasos, afecta a muchos o es
+  un tema de seguridad.
+• Al escalar, entrega todo lo que ya hiciste. Escalar con buena información te hace ver
+  profesional, no débil.
+
+
+3.4 Trato con el usuario
+• Escucha primero. El usuario muchas veces llama estresado, y no es contra ti.
+• Habla sin jerga: "el programa que habla con internet" en vez de "el proxy".
+• Si no sabes algo, nunca inventes: "Voy a verificar y te devuelvo la respuesta".
+• Confirma al cerrar: "¿Quedó resuelto de tu lado? ¿Puedo cerrar el chamado?"
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                  Página 33
+Módulo 4 · Tu laboratorio y 8
+prácticas
+4.1 Qué instalar
+ Herramienta                       Para qué                               Nota
+
+ VirtualBox                        Crear máquinas virtuales gratis        Con VM puedes romper cosas sin
+                                                                          riesgo
+
+ Windows 10/11 (evaluación)        VM de práctica                         Microsoft ofrece versiones de
+                                                                          evaluación de 90 días de Enterprise
+
+ Wireshark                         Capturar y leer tráfico                Gratis
+
+ Cisco Packet Tracer               Simular redes con routers y switches   Gratis con cuenta de Cisco
+                                                                          Networking Academy
+
+ Kali o Linux (el que ya usas)     Comparar con comandos de Linux         Útil para Fase 3
+
+
+  CUIDADO
+  Si tu PC tiene 8 GB de RAM: asigna máximo 4 GB a la VM, cierra el navegador y corre una VM
+  a la vez. Toma una instantánea (snapshot) antes de cada práctica: si algo se rompe, vuelves
+  atrás en segundos.
+
+
+
+
+4.2 Las 8 prácticas
+  PRÁCTICA
+  Práctica 1 · Mapa de mi red. Con ipconfig /all, arp -a y tracert dibuja en papel tu red: tu PC, el
+  gateway, el DNS y un destino en internet. Pon IP y MAC en cada elemento.
+
+
+
+  PRÁCTICA
+  Práctica 2 · DHCP. En la VM, ejecuta el release y el renew (sección 1.6) con el adaptador
+  conectado en modo puente. Observa cómo cambia (o no) la IP y el tiempo de concesión.
+
+
+
+  PRÁCTICA
+  Práctica 3 · DNS y hosts. Haz nslookup de 3 sitios. Agrega al archivo hosts una línea con un
+  nombre inventado apuntando a 127.0.0.1, haz ping a ese nombre y observa que responde.
+  Después bórrala.
+
+
+
+  PRÁCTICA
+  Práctica 4 · Subnetting en Packet Tracer. Crea dos redes (192.168.1.0/24 y 192.168.2.0/24)
+  con un router en medio. Configura IP y gateway en 2 PCs de cada lado y comprueba el ping entre
+  ambas. Después pon mal un gateway y arréglalo.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                               Página 34
+  PRÁCTICA
+  Práctica 5 · Wireshark. Sigue los 5 pasos de la sección 1.13 y toma capturas de pantalla de la
+  consulta DNS y del handshake TCP.
+
+
+
+  PRÁCTICA
+  Práctica 6 · Usuarios y permisos. Con los comandos de la sección 2.3 crea un usuario
+  estándar y una carpeta de solo lectura. Entra con ese usuario y comprueba que no puede escribir
+  ni instalar programas.
+
+
+
+  PRÁCTICA
+  Práctica 7 · Visor de eventos. Genera 3 intentos fallidos y 1 exitoso y encuéntralos (sección
+  2.11). Anota hora, usuario y tipo de inicio de sesión.
+
+
+
+  PRÁCTICA
+  Práctica 8 · Romper y arreglar. Pide a alguien (o tú mismo en una VM con snapshot) que
+  ponga mal el gateway, el DNS o la máscara. Sin mirar qué cambió, diagnostica con los 4 pings y
+  la tabla del 1.12. Registra el tiempo que tardas: la meta es resolver cualquiera de las tres en
+  menos de 10 minutos.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                    Página 35
+Módulo 5 · Portugués técnico para
+soporte
+Las entrevistas y los chamados serán en portugués. No necesitas hablar perfecto: necesitas
+vocabulario técnico claro y frases fijas que repites con seguridad.
+
+
+5.1 Glosario español → portugués (Brasil)
+ Español                          Português                    Español                Português
+
+ ticket                           chamado                      contraseña             senha
+
+ usuario bloqueado                usuário bloqueado            red                    rede
+
+ impresora                        impressora                   cola de impresión      fila de impressão
+
+ actualización                    atualização                  reiniciar              reiniciar
+
+ acceso remoto                    acesso remoto                sin internet           sem internet
+
+ dirección IP                     endereço IP                  máscara de subred      máscara de sub-rede
+
+ puerta de enlace                 gateway                      servidor DNS           servidor DNS
+
+ carpeta compartida               pasta compartilhada          permiso                permissão
+
+ lento / se traba                 lento / travando             pantalla azul          tela azul
+
+ copia de seguridad               backup / cópia de            correo electrónico     e-mail
+                                  segurança
+
+ adjunto                          anexo                        nube                   nuvem
+
+ cable de red                     cabo de rede                 tarjeta de red         placa de rede
+
+ escalar el ticket                escalar o chamado            plazo (SLA)            prazo (SLA)
+
+ resuelto                         resolvido                    en curso               em andamento
+
+
+
+
+5.2 Frases para atender un chamado
+ Situación                    Frase en portugués
+
+ Saludar                      Olá, bom dia! Meu nome é [nome], do suporte de TI. Em que posso ajudar?
+
+ Pedir datos                  Poderia me informar seu nome completo e seu ramal?
+
+ Entender el problema         Desde quando o problema acontece? Aparece alguma mensagem de erro?
+
+ Pedir acceso remoto          Vou acessar seu computador remotamente. Posso prosseguir?
+
+ Pedir tiempo                 Só um momento, por favor. Vou verificar e já retorno.
+
+ Explicar lo que haces        Estou verificando a configuração de rede do seu computador.
+
+ Escalar                      Vou encaminhar seu chamado para o nível 2, que consegue resolver essa
+                              questão.
+
+ Cerrar                       Conseguimos resolver. Ficou tudo funcionando do seu lado? Posso encerrar o
+                              chamado?
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                              Página 36
+5.3 "Fale sobre você" (plantilla para adaptar)
+Cambia lo que está entre corchetes y practícala en voz alta hasta que dure unos 40 segundos:
+
+  PORTUGUÊS
+
+  Meu nome é [seu nome]. Sou [sua nacionalidade] e moro em Curitiba.
+  Estou me preparando para atuar em suporte técnico: estudo
+  redes, Windows e Active Directory e pratico em laboratório com
+  máquinas virtuais. Também tenho interesse em segurança da
+  informação e já realizei estudos práticos nessa área.
+  Busco minha primeira oportunidade em suporte N1 para crescer
+  em infraestrutura e segurança.
+
+
+  TIP
+  Si te trabas en una palabra en la entrevista, dilo con tranquilidad: "Desculpe, vou explicar de
+  outra forma." Un entrevistador de TI valora más que resuelvas la idea que el acento perfecto.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                       Página 37
+Módulo 6 · Preguntas de
+entrevista y cómo responder
+Basado en preguntas típicas de entrevistas de help desk y soporte. Responde en 20 a 30
+segundos: definición corta + ejemplo + cómo lo usas. Cuando puedas, cuenta algo que
+hiciste en tu laboratorio.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                            Página 38
+  EN LA ENTREVISTA
+  1. ¿Qué es una dirección IP y qué diferencia hay entre pública y privada?
+  Es el identificador de un equipo en la red. La privada se usa dentro de la red local y no sale a
+  internet (rangos 10, 172.16-31 y 192.168). La pública es la que ve Internet y la asigna el
+  proveedor. El router las une con NAT.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                        Página 39
+  EN LA ENTREVISTA
+  2. ¿Qué es DNS y qué haces si un usuario tiene conexión pero no abre páginas?
+  DNS traduce nombres a IP. Hago ping a 8.8.8.8: si responde y el nombre falla, es DNS. Uso
+  nslookup, reviso qué servidores DNS tiene, ejecuto ipconfig /flushdns y pruebo con otro DNS.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                     Página 40
+  EN LA ENTREVISTA
+  3. ¿Qué es DHCP y qué significa una IP 169.254?
+  DHCP asigna IP, máscara, gateway y DNS automáticamente. Una 169.254 significa que el equipo
+  no encontró DHCP y se asignó una IP automática (APIPA). Reviso cable, servidor DHCP y hago
+  ipconfig /renew.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                Página 41
+  EN LA ENTREVISTA
+  4. ¿Diferencia entre TCP y UDP?
+  TCP establece conexión, confirma y reenvía lo perdido (web, correo). UDP es más rápido pero sin
+  garantías (voz, video, DNS).
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                    Página 42
+  EN LA ENTREVISTA
+  5. ¿Diferencia entre switch y router?
+  El switch conecta equipos de la misma red y reenvía por MAC. El router conecta redes distintas y
+  reenvía por IP.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                     Página 43
+  EN LA ENTREVISTA
+  6. ¿Cuántos hosts tiene una red /24 y por qué?
+  254. Son 256 direcciones menos 2: la de red y la de broadcast.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                           Página 44
+  EN LA ENTREVISTA
+  7. Un usuario dice que no tiene internet. ¿Qué haces?
+  Sigo el método: pregunto si es solo él, reviso cable o Wi-Fi, ipconfig /all, y hago ping de adentro
+  hacia afuera: 127.0.0.1, gateway, 8.8.8.8 y un nombre. Donde falla primero me dice la causa.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                         Página 45
+  EN LA ENTREVISTA
+  8. ¿Qué es Active Directory y qué es una GPO?
+  AD es el directorio central de la empresa con usuarios, equipos y permisos. Una GPO (política de
+  grupo) es una regla que se aplica automáticamente a usuarios o equipos, por ejemplo bloquear
+  USB o exigir una contraseña mínima. (Lo practicarás en la Fase 2).
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                     Página 46
+  EN LA ENTREVISTA
+  9. ¿Cómo restableces una contraseña olvidada?
+  Depende de la cuenta: de dominio en AD, local con otro administrador, Microsoft con el proceso
+  en línea. Siempre verifico la identidad antes.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                    Página 47
+  EN LA ENTREVISTA
+  10. Un PC no arranca. ¿Qué haces?
+  Veo en qué fase falla: sin energía, pantalla del fabricante, logo de Windows en bucle o pantalla
+  azul. Pruebo el modo seguro y la reparación de inicio. Si no mejora, anoto el código de error y
+  escalo.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                      Página 48
+  EN LA ENTREVISTA
+  11. ¿Diferencia entre permisos NTFS y de compartir?
+  Los de compartir controlan el acceso por red y los NTFS el acceso al archivo. Si hay ambos, vale
+  el más restrictivo.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                     Página 49
+  EN LA ENTREVISTA
+  12. ¿Qué es UAC?
+  El aviso de Windows que pide confirmación antes de cambios que requieren permisos de
+  administrador. Aplica el mínimo privilegio.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                 Página 50
+  EN LA ENTREVISTA
+  13. Una PC está lenta, ¿cómo investigas?
+  Administrador de tareas para ver qué recurso está saturado, programas de inicio, espacio libre,
+  estado del disco y análisis de malware.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                     Página 51
+  EN LA ENTREVISTA
+  14. ¿Qué es RAID 0, 1 y 5?
+  RAID 0 reparte datos entre discos para velocidad, pero sin protección. RAID 1 los espeja y tolera
+  la falla de un disco. RAID 5 reparte con paridad, necesita 3 discos como mínimo y tolera un disco
+  caído.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                      Página 52
+  EN LA ENTREVISTA
+  15. Un usuario está molesto y dice que es urgente. ¿Cómo reaccionas?
+  Lo escucho sin interrumpir, confirmo el impacto, le explico qué voy a hacer y cuánto tardaré, y le
+  doy seguimiento. Si excede mi alcance o mi SLA, escalo con toda la información.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                      Página 53
+Módulo 7 · Autoevaluación y salida
+de la Fase 1
+7.1 Quiz de 20 preguntas
+Respóndelas sin mirar y compara con las respuestas. Menos de 15 aciertos: repasa la sección
+indicada.
+
+ #      Pregunta                                                     Respuesta
+
+ 1      ¿Qué comando muestra IP, máscara, gateway y DNS?             ipconfig /all
+
+ 2      ¿Qué significa una IP 169.254.x.x?                           No encontró DHCP (APIPA).
+
+ 3      ¿Qué puerto usa HTTPS?                                       443.
+
+ 4      ¿Qué puerto usa RDP?                                         3389.
+
+ 5      ¿Cuántos hosts útiles tiene un /26?                          62.
+
+ 6      ¿Cuál es la dirección de red de 192.168.10.77/26?            192.168.10.64.
+
+ 7      Si responde 8.8.8.8 pero no google.com, ¿qué falla?          El DNS.
+
+ 8      ¿Qué hace ipconfig /flushdns?                                Borra la caché de DNS.
+
+ 9      ¿Qué hace el handshake de TCP?                               SYN, SYN/ACK, ACK: establece la
+                                                                     conexión.
+
+ 10     ¿Qué capa OSI usa el router?                                 Capa 3 (red).
+
+ 11     ¿Qué comando muestra la ruta hasta un destino?               tracert
+
+ 12     ¿Qué permiso gana: Permitir o Denegar?                       Denegar.
+
+ 13     Compartir + NTFS: ¿cuál cuenta?                              El más restrictivo de los dos.
+
+ 14     ¿Para qué sirve sfc /scannow?                                Repara archivos de sistema dañados.
+
+ 15     ¿Qué hace gpupdate /force?                                   Aplica ahora las políticas de grupo.
+
+ 16     ¿Qué evento es un inicio de sesión fallido?                  4625.
+
+ 17     ¿Qué tipo de inicio de sesión es RDP?                        Tipo 10.
+
+ 18     ¿Qué servicio reinicias si la cola de impresión se atasca?   El spooler.
+
+ 19     ¿Qué regla de copias de seguridad debes conocer?             3-2-1.
+
+ 20     ¿Cuál es el primer paso del método de 6 pasos?               Identificar el problema.
+
+
+
+
+7.2 Checklist para dar la Fase 1 por terminada
+☐ Explico en portugués el método de diagnóstico de 4 pings sin mirar notas.
+
+☐ Resuelvo 10 ejercicios de subredes con el método, sin calculadora.
+
+☐ Identifico red, broadcast y hosts de cualquier IP con /24 a /30.
+
+☐ Conozco de memoria los 15 puertos de la tabla.
+
+☐ Hice las 8 prácticas del laboratorio y tengo capturas de pantalla.
+
+☐ Sé crear usuarios, grupos y permisos NTFS desde la VM.
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                              Página 54
+☐ Encuentro eventos 4624 y 4625 en el Visor de eventos.
+
+☐ Resuelvo "Romper y arreglar" en menos de 10 minutos.
+
+☐ Respondo las 15 preguntas de entrevista en 30 segundos cada una.
+
+☐ Tengo mi presentación "Fale sobre você" memorizada.
+
+
+7.3 Errores comunes de principiantes
+• Solo leer. Si no ejecutas el comando, no se queda.
+• Memorizar sin entender. Pregúntate siempre "¿qué pasaría si esto fallara?".
+• Saltar el binario. Sin él, el subnetting se vuelve memoria pura y se olvida.
+• Probar en producción. Practica en la VM o en tu casa, nunca en un equipo ajeno sin permiso.
+• Esperar a "estar listo" para postular. Postula desde la semana 1: las entrevistas también
+  enseñan.
+
+
+7.4 Recursos para profundizar
+• Professor Messer: videos gratuitos de CompTIA A+ Core 2 (220-1202) y Network+. En
+  inglés, pero con subtítulos.
+• Cisco Networking Academy: cursos de redes y Packet Tracer.
+• Microsoft Learn: rutas gratuitas de Windows, Microsoft 365 y Entra ID.
+• TryHackMe: ruta Pre Security para conectar redes y seguridad.
+• Objetivos oficiales de CompTIA A+ 220-1202: son la lista de temas que mide la
+  certificación; úsala como guía de estudio.
+
+  PUENTE A SOC
+  Lo que sigue (Fase 2): Active Directory, políticas de grupo, Microsoft 365, tickets y
+  herramientas de soporte. Es el módulo que más aparece en las vacantes y donde empiezas a
+  trabajar con cuentas, permisos y registros como lo hace un SOC.
+
+
+
+
+Fase 1 · Redes y Windows para Soporte N1                                                Página 55
+

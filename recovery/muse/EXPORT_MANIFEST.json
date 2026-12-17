@@ -1,0 +1,235 @@
+{
+  "package": "NExys-Muse-Full-Export",
+  "generated": "2026-12-17T03:15:42.894018+00:00",
+  "origin": "NExys web en Muse, slug nexora, v14",
+  "method": "C+E+F (web autónoma + exportación estructurada + paquete de transferencia)",
+  "original_source_code_recovered": false,
+  "blocker": "artifact.export rechazado: app fullstack interactiva, no web_static; lectura directa del fuente prohibida",
+  "pending": "JSON de Auditoría web (Maick debe descargarlo) para paridad de contenido íntegro",
+  "content_counts_web": {
+    "lessons": 41,
+    "sections": 117,
+    "lesson_questions": 189,
+    "cards": 163,
+    "glossary_terms": 142,
+    "camino_noc_modules": 12
+  },
+  "files": [
+    {
+      "path": "CODEX_HANDOFF.md",
+      "bytes": 1975,
+      "sha256": "d2098952269c821966cae4e47fd1dca03ae919027d29f054ec1bde231457f8fa"
+    },
+    {
+      "path": "DEPENDENCIES.md",
+      "bytes": 627,
+      "sha256": "9c7abf03fe14aaade9444ac4f52e61657e7d298dd83fe9925427f8f010192638"
+    },
+    {
+      "path": "MIGRATION_GUIDE.md",
+      "bytes": 1682,
+      "sha256": "fb72e1bc04c646687c1604a9dab416e3a11ee3d9cf587c9dfdfa03f9a03bb140"
+    },
+    {
+      "path": "MUSE_DEPENDENCIES.md",
+      "bytes": 1697,
+      "sha256": "e6958c179d241212db74ad7b1fc9aacf177daed959309917826eb13114e7036d"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1101,
+      "sha256": "e0def8b09181e193e3c9264edcf27bdde904dbf05abf8e7832e3bf68fafb2a4f"
+    },
+    {
+      "path": "VERIFICATION_REPORT.md",
+      "bytes": 2072,
+      "sha256": "e6f472b0debc7e267ecdd2ed0ae2a21580630f6f4c0846e32d24f91300fdaf2a"
+    },
+    {
+      "path": "academic-content/01-ESTADO-actual.md",
+      "bytes": 3183,
+      "sha256": "11d5dd90b0f27068dd0440614102c61216b9b781d4ef81adca6162edaca6b85d"
+    },
+    {
+      "path": "academic-content/02-AUDITORIA-y-mejoras.md",
+      "bytes": 3226,
+      "sha256": "590a3b67109afd40543d238b55e355add73429dd5d484f8c9a9f80a37a2dc34d"
+    },
+    {
+      "path": "academic-content/03-MAPA-curriculo-y-rutas.md",
+      "bytes": 2508,
+      "sha256": "53a871a84b245194d30adf8e7b6d3636833a52684da4f6344f8e08238a31b60e"
+    },
+    {
+      "path": "academic-content/04-CRITERIOS-listo-para-trabajo.md",
+      "bytes": 1916,
+      "sha256": "846dcf96ece50656afeeec8d65ed120fa1bdcf644cd38caa06cf56721a45dadd"
+    },
+    {
+      "path": "academic-content/exportacion-auditoria/LEEME.md",
+      "bytes": 967,
+      "sha256": "7cf9fdd48ccedf371261eaedd1a66f3e94a696e170287b9b7da9b6f5548cbf9f"
+    },
+    {
+      "path": "academic-content/pdf/Complemento_NOC_N1_Redes_y_Monitoreo.pdf",
+      "bytes": 115695,
+      "sha256": "6dc183838f1445447640299bcf89fcc531597146d32a13fb13e61a14b0870821"
+    },
+    {
+      "path": "academic-content/pdf/Fase1_Redes_y_Windows_Soporte_N1.pdf",
+      "bytes": 280671,
+      "sha256": "c33a8353481b791a7a6ef3f0ba5980fb3d85bd169a08fd0c24ccd638b4da16f5"
+    },
+    {
+      "path": "academic-content/pdf/Fase2_ActiveDirectory_y_M365_Soporte_N1.pdf",
+      "bytes": 206177,
+      "sha256": "a0c5764678af1d22f68476ac39acd5d31812bccf0e0812e6ba0a5a5bc590b474"
+    },
+    {
+      "path": "academic-content/pdf/Fase3_Linux_Logs_Zabbix_Scripting_SOC.pdf",
+      "bytes": 229950,
+      "sha256": "807e06133eba694e984aa304a601b707c9084e7f91fb528fe8c70e577354e9b7"
+    },
+    {
+      "path": "academic-content/pdf/Fase4_SIEM_Wazuh_y_SOC_N1.pdf",
+      "bytes": 156122,
+      "sha256": "97117cba5bce58f0af5e1001a6e494a397d4f9efd85b4c4a4a1e2e08915d5bbb"
+    },
+    {
+      "path": "academic-content/pdf/Portafolio_Laboratorios_Entrevistas_N1.pdf",
+      "bytes": 114403,
+      "sha256": "4e3c59da3362dcf1e5e54cfa394dec3c3ea251581aee26f221e220de466bda55"
+    },
+    {
+      "path": "academic-content/texto-pdf/Complemento_NOC_N1_Redes_y_Monitoreo.txt",
+      "bytes": 13200,
+      "sha256": "606c2a8b9d5414dbb35c69f6b5e9926be5a2013cf4a722d9aefa275e7d58f8e4"
+    },
+    {
+      "path": "academic-content/texto-pdf/Fase1_Redes_y_Windows_Soporte_N1.txt",
+      "bytes": 91879,
+      "sha256": "f66511823e7fe825fe7bf799422e924d09565cd8a794a256c22cab0e9f81ca04"
+    },
+    {
+      "path": "academic-content/texto-pdf/Fase2_ActiveDirectory_y_M365_Soporte_N1.txt",
+      "bytes": 64280,
+      "sha256": "f6ab9372ad9dceb70b6929f7b793332de15b3571653b7aa8c1c402198b01d278"
+    },
+    {
+      "path": "academic-content/texto-pdf/Fase3_Linux_Logs_Zabbix_Scripting_SOC.txt",
+      "bytes": 64708,
+      "sha256": "8e091c5a794a8d1b871324891ccf6ca42e6538c37a00c12069d9e900239cd485"
+    },
+    {
+      "path": "academic-content/texto-pdf/Fase4_SIEM_Wazuh_y_SOC_N1.txt",
+      "bytes": 35570,
+      "sha256": "c6a4ec479b55aea249ece5c47da6285ae2a8a4f2428f302f1b43d79a8b4811bd"
+    },
+    {
+      "path": "academic-content/texto-pdf/Portafolio_Laboratorios_Entrevistas_N1.txt",
+      "bytes": 13232,
+      "sha256": "731612cbc3f518254624039aaa071d8ef6f32801f79f92f70c2d00925e7f1eec"
+    },
+    {
+      "path": "assets/design-tokens.md",
+      "bytes": 1146,
+      "sha256": "195a8a016be877ecff9bec4f350938ef6cf69d5c95d3dc8ecd697b9f4fee38d2"
+    },
+    {
+      "path": "data/README.md",
+      "bytes": 307,
+      "sha256": "f2d4f07ef7ba3741cc6bdc37668516cf8709bb567e18d4bc701822c07c1d5936"
+    },
+    {
+      "path": "data/progreso-getstate.json",
+      "bytes": 1079,
+      "sha256": "aa723baef0940353bcdc37384971c419e17d2cf05ffe189d5b57207f41825497"
+    },
+    {
+      "path": "documentation/INVENTARIO.md",
+      "bytes": 2044,
+      "sha256": "07e468d4c053cd9103f0e793d000ef3bc8e9c8159aa3bd2a0c94a57397375f62"
+    },
+    {
+      "path": "documentation/OPCIONES-A-F.md",
+      "bytes": 1773,
+      "sha256": "68112f40da35e9b9eb819f48c9454ff845bb46657a9822f6707ed82b227033e4"
+    },
+    {
+      "path": "screenshots/lab-ad.png",
+      "bytes": 164252,
+      "sha256": "e0e1e3e6c526234c0df98ac1d5aa87f3fc760cac7f9377cc785f9c7aeb31e9d5"
+    },
+    {
+      "path": "screenshots/lab-cmd.png",
+      "bytes": 118876,
+      "sha256": "8715be3bc968103b883da51efd27f7d4e8f94f7637957e9de6d4d6d46590e5eb"
+    },
+    {
+      "path": "screenshots/lab-monitor.png",
+      "bytes": 166230,
+      "sha256": "bfd6e81fd354e71f19bcfedd618c5fd86e8e142af2b9bc9c7c9a01f44faa8883"
+    },
+    {
+      "path": "screenshots/lab-taskmgr.png",
+      "bytes": 157308,
+      "sha256": "7c7e412d857fb3a7533b33a731ecbc3672a9998c0a3122288e5b740de691aff9"
+    },
+    {
+      "path": "screenshots/panel.png",
+      "bytes": 198380,
+      "sha256": "6a86c68df6c2da396122910265945eee8aeaf92c6b1be76f7dabc102bf207243"
+    },
+    {
+      "path": "screenshots/referencia-original.png",
+      "bytes": 216790,
+      "sha256": "0a7cf3f65451307725253b6ab480532a4c6607d4f0723408f0f5162e0b149c6c"
+    },
+    {
+      "path": "screenshots/workshift.png",
+      "bytes": 150086,
+      "sha256": "b6a16ce6a6ccaff8d2454f89001d417d05156952cb1059ee4828fd495924626c"
+    },
+    {
+      "path": "simulations/ESPECIFICACIONES.md",
+      "bytes": 2129,
+      "sha256": "e83e0cc53dc91a8590fc8614789e23522445b7085ffecc2133a1220a9819accb"
+    },
+    {
+      "path": "source/README.md",
+      "bytes": 2099,
+      "sha256": "7cc5aa47014c9f7b6488704226948a50c2e39e0cb88487b636b3fa0cb64973a7"
+    },
+    {
+      "path": "source/index.html",
+      "bytes": 1127,
+      "sha256": "4638493aeac269d1897eddd49b5e9acd95f06a152f0b6223c43924d702807fc2"
+    },
+    {
+      "path": "source/js/app.js",
+      "bytes": 43955,
+      "sha256": "959b107bff5fbd52b03a0b4e54a6c105ba33efcd3441091783712d0cb213aeb7"
+    },
+    {
+      "path": "source/js/data.js",
+      "bytes": 41356,
+      "sha256": "b5a71bdde8b8ca0dc21ad843b068720133ec89a5e1418f931cef44d9f6bf451e"
+    },
+    {
+      "path": "source/js/labs.js",
+      "bytes": 52525,
+      "sha256": "36aff6df4e6c7b5bcff80fe8690265ddd64053e6f69c2adf3d5cae7dde4a9a58"
+    },
+    {
+      "path": "source/styles.css",
+      "bytes": 16665,
+      "sha256": "47a31e64fcc5434ebbdeb808368cd282804523e100d8bec32f9f6a9ea0d0c733"
+    },
+    {
+      "path": "tests/verificar.py",
+      "bytes": 984,
+      "sha256": "47d08a246d49f0d006f53d5b7aa09ada512823814c44b031320852e391348dda"
+    }
+  ],
+  "file_count": 44
+}

@@ -1,0 +1,1006 @@
+FASE 4 · SEMANAS 9 A 12
+
+
+
+SIEM, Wazuh y
+Operaciones SOC N1
+Detección, análisis, phishing, identidad, MITRE ATT&CK, respuesta y portafolio
+
+
+
+
+         BASE                    PRÁCTICA                    EVIDENCIA                EMPLEO
+      Fundamentos                Laboratorios                  Portafolio             Entrevista
+
+
+
+                                 Aprender, probar, documentar y demostrar
+
+
+
+ Elemento              Descripción
+
+ Objetivo              Prepararte para investigar alertas iniciales y comunicar evidencia.
+
+ Ritmo                 24 sesiones en 4 semanas; 2 horas al día, 6 días por semana.
+
+ Requisitos            Fases 1 a 3; Windows/Linux y conceptos de red.
+
+ Laboratorio           Ruta ligera para 8 GB de RAM y ruta Wazuh opcional.
+
+
+
+
+  IMAGINA QUE... · La idea central
+  Un SOC no adivina ataques: reúne pistas, compara contexto y documenta decisiones.
+
+
+NEXYS / PLAN DE ESTUDIO DE MAICK · CURITIBA · DICIEMBRE 2026
+Contenido y modo de uso
+ Pág.          Unidad
+
+ 3             01. Tu ruta y las 24 sesiones
+
+ 4             02. SOC, NOC y Service Desk
+
+ 5             03. Evento, alerta e incidente
+
+ 6             04. Cómo funciona un SIEM
+
+ 7             05. Telemetría y eventos Windows
+
+ 8             06. Linux y origen de los registros
+
+ 9             07. Laboratorio ligero: datos base
+
+ 10            08. Laboratorio: consulta y detección
+
+ 11            09. Wazuh: arquitectura y hardware
+
+ 12            10. Laboratorio Wazuh real (opcional)
+
+ 13            11. Reglas, filtros y ajuste
+
+ 14            12. MITRE ATT&CK aplicado
+
+ 15            13. Phishing: análisis sin abrir el enlace
+
+ 16            14. Identidad, MFA y eventos web/API
+
+ 17            15. Triage, prioridad y escalamiento
+
+ 18            16. Respuesta y preservación
+
+ 19            17. Simulación A: turno de alertas
+
+ 20            18. Simulación B: correo y acceso
+
+ 21            19. Proyecto final: NExys SOC Lab
+
+ 22            20. Evaluación y soluciones
+
+ 23            21. Entrevista, salida y recursos
+
+Estudia con la terminal abierta. Intenta resolver las actividades antes de consultar respuestas. Guarda evidencias
+sin datos personales. El índice corresponde a las unidades numeradas de esta edición.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                                      Página 2
+01. Tu ruta y las 24 sesiones
+La Fase 4 culmina la base de ocho semanas. Apunta a una competencia inicial de SOC
+N1, sin dejar de postular a Service Desk o NOC. No hace falta dominar pentesting para
+comenzar a analizar alertas.
+
+ Semana              Sesiones (6)                                                  Evidencia
+
+ 9                   1 SOC y roles; 2 eventos; 3 arquitectura SIEM; 4              Consulta y línea
+                     Windows; 5 Linux; 6 laboratorio CSV                           temporal
+
+ 10                  7 detección por umbral; 8 triage; 9 Wazuh; 10 agentes;        Regla explicada y
+                     11 reglas; 12 MITRE                                           checklist
+
+ 11                  13 phishing; 14 identidad/MFA; 15 web/API; 16                 Informe de incidente
+                     priorización; 17 respuesta; 18 evidencia
+
+ 12                  19 práctica A; 20 práctica B; 21 caso final; 22 portafolio;   Repositorio ficticio +
+                     23 entrevista PT; 24 evaluación                               simulacro
+
+
+
+Rutina realista: dos horas
+
+
+               60 min                               45 min                             15 min
+               Concepto                            Laboratorio                         Portugués
+
+
+
+                                        Domingo: repaso breve o descanso
+
+
+   TIP · Regla de avance
+   Si no puedes explicar el concepto y producir una evidencia mínima, repite esa sesión. No
+   necesitas cumplir las fechas si el trabajo o la salud te obligan a reducir el ritmo.
+
+
+   PRÁCTICA · Antes de seguir
+   Comprueba que sabes distinguir IP y DNS, leer un archivo con grep y encontrar un
+   evento 4625. Si no, vuelve a las Fases 1-3.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                                Página 3
+02. SOC, NOC y Service Desk
+Un SOC (Security Operations Center) protege mediante observación, análisis y
+coordinación de respuesta. Un NOC opera disponibilidad y rendimiento; Service Desk
+atiende solicitudes e incidentes de usuarios. Se solapan, pero ninguno es un requisito
+obligatorio para el siguiente.
+
+
+
+           Service Desk                              NOC                                     SOC
+            Usuario y ticket                      Salud técnica                        Riesgo y seguridad
+
+
+
+                                   Los tres intercambian evidencias y escalan.
+
+
+ Situación                           Primera ruta                 Qué aporta SOC
+
+ Outlook no abre                     Service Desk                 Descartar indicios de compromiso si
+                                                                  aparecen
+
+ Enlace o servicio caído             NOC                          Investigar si hay señales de ataque
+
+ Inicio de sesión anómalo            SOC                          Validar actividad, alcance e impacto
+
+ Alerta antivirus + proceso raro     SOC                          Correlacionar y escalar según runbook
+
+
+
+El turno de un SOC N1
+• Recibir alertas y revisar datos originales, no confiar solo en el título.
+• Identificar usuario, host, tiempo, fuente, acción e impacto.
+• Comparar actividad habitual; buscar casos relacionados.
+• Registrar decisión, prioridad, evidencias y escalamiento.
+• Hacer traspaso entre turnos con pendientes y responsables.
+
+   EN LA ENTREVISTA · Pregunta
+   ¿Qué haces si no tienes acceso a un dato? Solicitas evidencia al equipo autorizado,
+   documentas la limitación y escalas. No inventas resultados.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                                      Página 4
+03. Evento, alerta e incidente
+Un evento es un hecho registrado. Una alerta es una señal de una regla o sensor que
+merece revisión. Un incidente es una situación que compromete o amenaza activos o
+información y requiere gestión. Una alerta por sí sola no demuestra un incidente.
+
+
+
+      EVENTO             REGLA                   ALERTA                    TRIAGE          CASO
+       Registro          Condición                 Señal                   Contexto        Decisión
+
+
+
+                                La evidencia manda, no el color de la alerta.
+
+
+ Término                    Ejemplo
+
+ Verdadero positivo         La regla señala intentos de acceso no autorizados y se confirma con
+                            evidencia.
+
+ Falso positivo             La regla detecta una condición que resulta ser una actividad
+                            autorizada.
+
+ Falso negativo             Ocurre actividad maliciosa sin que se genere una alerta.
+
+ Evento legítimo            Usuario inicia sesión normalmente en un equipo conocido.
+
+
+   CONCEPTO CLAVE · Baseline
+   Describe lo habitual para una cuenta o host: horario, origen, aplicaciones y volumen. Una
+   desviación es una pista, no una acusación.
+
+
+
+Ejercicio
+• Clasifica: 12 fallos de autenticación de una tarea automatizada con clave vencida.
+• Clasifica: una cuenta privilegiada entra desde un origen nuevo y cambia permisos.
+• Escribe qué dato necesitas antes de declarar un incidente.
+
+   CUIDADO · No confundas ausencia de alerta con seguridad
+   Puede faltar cobertura, auditoría o conectividad. Verifica la fuente de datos antes de
+   cerrar.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                            Página 5
+04. Cómo funciona un SIEM
+El SIEM centraliza eventos de seguridad, los organiza, facilita consultas y permite
+correlacionar señales. Un EDR prioriza la visibilidad y respuesta en endpoints. Zabbix
+observa la salud operativa. Son herramientas complementarias, no equivalentes.
+
+
+
+      ORIGEN             INGESTA                 PARSER                   REGLAS      VISTA
+     Agente / log        Recepción                Campos                  Hallazgos   Analista
+
+
+
+                                     Pipeline simplificado de seguridad
+
+
+ Paso                       Ejemplo
+
+ Recolección                Windows Security, Linux auth, firewall, web/API
+
+ Normalización              Extraer fecha, usuario, origen, host y resultado
+
+ Correlación                Relacionar fallos seguidos de acceso exitoso
+
+ Almacenamiento             Buscar eventos históricos según retención
+
+ Análisis                   Verificar contexto y documentar la decisión
+
+
+
+Problemas de calidad de datos
+• Relojes desfasados: enlazan mal los eventos; usar UTC y anotar zona.
+• Campos vacíos: no significan que el hecho no ocurrió.
+• Un registro puede duplicarse o llegar tarde.
+• Los datos deben retenerse según política y acceso mínimo.
+
+   PRÁCTICA · Dibuja tu arquitectura
+   Marca dos endpoints, el recolector y el analista. Explica qué se pierde si un agente deja
+   de enviar datos.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                       Página 6
+05. Telemetría y eventos Windows
+La auditoría de Windows es una fuente esencial para identidad y procesos. Los eventos
+dependen de la configuración de auditoría y del proveedor; verifica el canal, host y
+campos originales.
+
+ ID (Security)           Qué representa                      Qué comprobar
+
+ 4624                    Inicio de sesión exitoso            Tipo, usuario, origen, host
+
+ 4625                    Inicio de sesión fallido            Estado/subestado, origen y usuario
+
+ 4688                    Creación de proceso                 Imagen, padre, cuenta; cmdline si se
+                                                             habilitó
+
+ 4720                    Creación de una cuenta              Quién la creó, dónde y autorización
+
+ 4740                    Cuenta bloqueada                    Origen y causa
+
+ 1102                    Borrado del registro de auditoría   Quién y evidencia de cambio autorizado
+
+
+
+Práctica local de solo lectura
+Abre PowerShell con permisos apropiados en tu Windows propio. El siguiente comando
+lee eventos existentes, sin cambiar políticas ni credenciales.
+  POWERSHELL
+
+  Get-WinEvent -FilterHashtable @{
+    LogName="Security"; Id=4624,4625
+  } -MaxEvents 20 |
+    Select-Object TimeCreated, Id, MachineName
+
+
+   CUIDADO · Si no hay eventos
+   El registro puede requerir permisos o una auditoría no habilitada. No desactives
+   protecciones; utiliza la muestra sintética de la unidad 7.
+
+
+   PRÁCTICA · Entrega
+   Selecciona dos eventos. Anota hora, ID, cuenta y resultado. Oculta nombres reales si
+   compartes la captura.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                              Página 7
+06. Linux y origen de los registros
+Los registros de autenticación permiten distinguir accesos exitosos, fallidos y actividad
+administrativa. En sistemas con systemd puedes usar journalctl; los servicios y rutas
+cambian entre distribuciones.
+  LINUX
+
+  journalctl --since "1 hour ago" --no-pager | head -n 30
+
+  LINUX
+
+  journalctl -u ssh --since today --no-pager
+  # En algunas distribuciones el servicio es sshd.
+
+  LINUX
+
+  ls -l /var/log/auth.log /var/log/secure 2>/dev/null
+
+
+
+Lectura de una línea sintética
+  EJEMPLO FICTICIO
+
+  Dec 16 10:02:03 lab sshd: Failed password for
+    study from 192.0.2.50 port 46320 ssh2
+
+ Campo                     Valor
+
+ Tiempo                    10:02:03 (zona por comprobar)
+
+ Host / servicio           lab / sshd
+
+ Cuenta                    study
+
+ Origen                    192.0.2.50 (IP reservada para documentación)
+
+ Resultado                 Failed password
+
+
+   PRÁCTICA · Reto
+   Explica por qué un login fallido aislado no prueba fuerza bruta. Propón una ventana
+   temporal para investigar repetición y correlación.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                   Página 8
+07. Laboratorio ligero: datos base
+Esta alternativa funciona sin instalar Wazuh. Copia este CSV en un archivo llamado
+soc_lab.csv en una carpeta de prácticas. Los nombres, tiempos e IP son ficticios. Las filas
+no son eventos Windows reales: son resúmenes normalizados para practicar correlación.
+  CSV · GUARDA EN UTF-8
+
+  time,host,user,src,action
+  09:00,pc01,ana,192.0.2.10,success
+  09:01,pc01,ana,192.0.2.10,fail
+  09:02,pc01,ana,192.0.2.10,success
+  09:10,srv01,svc,192.0.2.20,fail
+  09:11,srv01,svc,192.0.2.20,fail
+  09:12,srv01,svc,192.0.2.20,fail
+  10:01,srv02,admin,192.0.2.50,fail
+  10:02,srv02,admin,192.0.2.50,fail
+  10:03,srv02,admin,192.0.2.50,fail
+  10:04,srv02,admin,192.0.2.50,fail
+  10:05,srv02,admin,192.0.2.50,fail
+  10:06,srv02,admin,192.0.2.50,success
+  10:07,srv02,admin,192.0.2.50,account_created
+
+
+   CONCEPTO CLAVE · Contexto de negocio
+   pc01 es una estación habitual; svc es una cuenta de servicio con cambio de clave
+   programado a las 09:05; srv02 guarda información sensible. No hay cambio aprobado
+   para admin.
+
+
+
+Antes de ejecutar nada
+• Marca los tres grupos de actividad.
+• Calcula cuántos fallos hay por cuenta y host.
+• Identifica qué información falta para confirmar una intrusión.
+
+   TIP · Privacidad
+   No uses logs de tu empresa sin autorización. Publica únicamente conjuntos ficticios o
+   datos que puedas divulgar.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                 Página 9
+08. Laboratorio: consulta y
+detección
+Usa Python 3, ya sea en Windows o Linux. Guarda el siguiente script como analizar.py
+junto al CSV. No se conecta a Internet ni modifica el sistema.
+  PYTHON
+
+  import csv
+  from collections import Counter
+
+  with open("soc_lab.csv", encoding="utf-8") as f:
+      eventos = list(csv.DictReader(f))
+
+  fallos = Counter(
+      (e["host"],e["user"],e["src"])
+      for e in eventos if e["action"] == "fail"
+  )
+  for clave, cantidad in fallos.items():
+      print(clave, cantidad)
+      if cantidad >= 5:
+          print("REVISAR:", clave)
+
+  for e in eventos:
+      if e["host"] == "srv02":
+          print(e["time"], e["user"], e["action"])
+
+  TERMINAL
+
+  python analizar.py
+  # Linux si python no existe: python3 analizar.py
+
+
+
+Resultado esperado
+ Grupo                                                                      Fallos
+
+ pc01 / ana / 192.0.2.10                                                    1
+
+ srv01 / svc / 192.0.2.20                                                   3
+
+ srv02 / admin / 192.0.2.50                                                 5 (revisar)
+
+
+   CUIDADO · Limitación
+   El script cuenta todo el archivo, no una ventana móvil. En producción hay que controlar
+   tiempo, duplicados, origen, baseline y excepciones. El umbral 5 es didáctico, no
+   universal.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                    Página 10
+09. Wazuh: arquitectura y
+hardware
+Wazuh integra recolección, análisis y visualización. Sus componentes centrales son
+manager, indexer y dashboard. El agente recopila la telemetría del endpoint. No debes
+confundir el agente ligero con el conjunto de servidores.
+
+
+
+         AGENTE                         MANAGER                         INDEXER                       DASHBOARD
+           Captura                         Reglas                        Búsqueda                       Analista
+
+
+
+                         El agente se conecta al manager; el hallazgo se visualiza en el dashboard.
+
+
+ Componente                        Función
+
+ Agent                             Lee logs, inventario y cambios autorizados
+
+ Manager                           Recibe y analiza los eventos; aplica reglas
+
+ Indexer                           Almacena e indexa hallazgos para búsqueda
+
+ Dashboard                         Consulta, visualización y análisis
+
+
+   CUIDADO · Tu PC de 8 GB
+   La guía oficial actual recomienda 4 vCPU, 8 GB RAM y 120 GB de almacenamiento para
+   un all-in-one de 1-25 agentes con retención de 90 días. Son recursos del servidor, no del
+   sistema anfitrión completo. No intentes asignar toda tu RAM a una VM.
+
+
+
+Ruta A / Ruta B
+• A: usa los CSV y casos ficticios de esta guía mientras conserves 8 GB RAM.
+• B: con recursos suficientes o un laboratorio autorizado, usa Wazuh real, sin exponerlo
+   públicamente.
+• La competencia de análisis es la misma; registra honestamente cómo la practicaste.
+Fuente: documentación oficial de Wazuh, Quickstart, consultada el 16/12/2026.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                                             Página 11
+10. Laboratorio Wazuh real
+(opcional)
+Solo realiza esta unidad si tienes un servidor de laboratorio compatible y recursos
+suficientes. Mantén el entorno privado, con credenciales únicas, red aislada y snapshots.
+No abras el dashboard directamente a Internet.
+
+
+Secuencia verificable
+• 1. Consulta el Quickstart oficial y confirma distribución Linux, CPU, memoria y
+   almacenamiento.
+• 2. Instala los componentes siguiendo la guía de la versión elegida; no uses instaladores
+   de terceros ni contraseñas predeterminadas.
+• 3. Accede al dashboard desde la red privada, verifica estado de los componentes y
+   registra versión.
+• 4. Inscribe un agente propio según las instrucciones de despliegue oficiales; confirma
+   que aparece activo.
+• 5. Genera un evento benigno en el endpoint (por ejemplo, iniciar sesión en tu propio
+   equipo).
+• 6. Busca el evento por host, usuario, intervalo y categoría. Anota qué campos aparecen.
+
+
+
+        INSTALAR                   INSCRIBIR                       BUSCAR             VALIDAR
+         Guía oficial             Endpoint propio                Evento benigno        Prueba
+
+
+
+                              La consola y los campos pueden variar con la versión.
+
+
+   PRÁCTICA · Evidencias
+   Captura el estado del agente, una consulta con filtro temporal y un evento visible.
+   Redacta una limitación: que no aparezca una alerta no demuestra ausencia de registro.
+
+
+   CUIDADO · Si falla
+   Revisa conectividad privada, estado del agente, autenticación y tiempo. No desactives
+   TLS o el firewall como arreglo.
+
+Guía: https://documentation.wazuh.com/current/quickstart.html
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                          Página 12
+11. Reglas, filtros y ajuste
+Un hallazgo útil combina datos y lógica. Un umbral por sí solo es rudimentario. En un
+SIEM real la interfaz, campos y sintaxis cambian según la versión; practica estas
+consultas como pseudocódigo antes de trasladarlas a Discover.
+  PSEUDOCÓDIGO · NO EJECUTABLE
+
+  WHERE action = "fail"
+  GROUP BY host, user, src
+  WINDOW = 5 minutes
+  COUNT >= 5
+
+  PSEUDOCÓDIGO · NO EJECUTABLE
+
+  FIND success AFTER repeated_failures
+  MATCH same host AND user AND src
+  WITHIN 10 minutes
+
+
+
+Cómo evaluar una regla
+ Prueba                                               Esperado
+
+ Cinco fallos del mismo origen en la ventana          Alerta de revisión
+
+ Un fallo aislado                                     Sin alerta de umbral
+
+ Cinco fallos en cinco horas                          No debería disparar ventana de 5 min
+
+ Login válido después de fallos                       Elevar prioridad si contexto sospechoso
+
+
+   CONCEPTO CLAVE · Tuning
+   Ajustar severidad y excepciones con datos, dueño del servicio y caducidad. No silencies
+   todo un host solo para eliminar alertas.
+
+
+   PRÁCTICA · Reto
+   Usa la muestra de la unidad 7. Escribe tres casos de prueba y una condición de
+   excepción documentada para svc.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                  Página 13
+12. MITRE ATT&CK aplicado
+ATT&CK; cataloga comportamientos de adversarios. Táctica describe el objetivo; técnica
+describe la forma de actuar. Una etiqueta ATT&CK; expresa una hipótesis de detección,
+no confirma por sí misma un incidente ni atribuye autoría.
+
+ Técnica                   Comportamiento                  Evidencia posible
+
+ T1110                     Brute Force                     Repetición de intentos de credenciales
+
+ T1078                     Valid Accounts                  Uso anómalo de una cuenta válida
+
+ T1566                     Phishing                        Mensaje engañoso que busca acceso
+
+ T1059                     Command/Scripting Interpreter   Ejecución de intérprete en contexto
+                                                           sospechoso
+
+
+            09:48        Mensaje sospechoso recibido
+
+            10:01        Fallos de login repetidos
+
+            10:06        Acceso exitoso anómalo
+
+            10:07        Creación de cuenta
+
+
+
+
+   CUIDADO · Correlación no es causalidad
+   Que exista una secuencia temporal no prueba que el email causó el login. Busca
+   evidencia de interacción y relación entre cuentas y orígenes.
+
+
+   PRÁCTICA · Ficha MITRE
+   Selecciona dos técnicas de la tabla. Escribe: hipótesis, fuente de telemetría, resultado
+   observado y qué falta confirmar.
+
+Consulta: https://attack.mitre.org/techniques/
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                              Página 14
+13. Phishing: análisis sin abrir el
+enlace
+El objetivo del análisis inicial es decidir si el mensaje puede poner en riesgo al usuario o
+a la organización, sin ejecutar adjuntos ni interactuar con enlaces.
+  MENSAJE FICTICIO
+
+  From: Soporte <avisos@example.invalid>
+  Reply-To: pagos@example.invalid
+  Subject: Verificacion urgente de cuenta
+  URL (desactivada): hxxps://portal[.]example[.]invalid
+  Texto: Confirma tu acceso antes de las 12:00.
+
+
+
+Qué comprobar
+• Remitente visible, dirección real, Reply-To y dominio esperado.
+• Cabeceras y resultados SPF/DKIM/DMARC cuando estén disponibles: son señales de
+   autenticación de correo, no un veredicto de seguridad.
+• Urgencia, solicitud de credenciales, enlaces y archivos inesperados.
+• Verificación mediante un canal corporativo independiente.
+
+
+
+         RECIBIR             INSPECCIONAR                      CORRELAR               ESCALAR
+          No clicar              Cabeceras                      Otros casos            Ticket
+
+
+
+                         No subas correos o adjuntos privados a servicios públicos.
+
+
+   PRÁCTICA · Entrega
+   Clasifica este correo como sospechoso y explica tres indicios. Solicita cabeceras
+   completas y confirma si alguien interactuó. Describe el siguiente paso autorizado.
+
+
+   CUIDADO · Nada de ejecutar muestras
+   No uses tu equipo real para abrir adjuntos sospechosos. Una sandbox debe ser de la
+   organización y permitir ese análisis.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                          Página 15
+14. Identidad, MFA y eventos
+web/API
+Las aplicaciones registran resultados de autenticación y códigos HTTP. Una cuenta
+comprometida puede provocar actividad sin malware visible. El análisis debe relacionar
+usuario, sesión, dispositivo, origen, MFA y autorización.
+
+ Código HTTP             Interpretación inicial
+
+ 200                     Respuesta exitosa; no implica que la acción esté autorizada correctamente.
+
+ 401                     Autenticación requerida o inválida.
+
+ 403                     Solicitud rechazada por autorización o política.
+
+ 429                     Límite de solicitudes; puede ser legítimo o abuso.
+
+ 500/503                 Error del servicio; investiga disponibilidad y contexto.
+
+  LOG FICTICIO
+
+  10:00 api GET /profile 200 user=study
+  10:01 api GET /admin   403 user=study
+  10:02 api GET /admin   403 user=study
+  10:03 api GET /admin   403 user=study
+
+
+   CONCEPTO CLAVE · MFA
+   Una aprobación no demuestra legitimidad: comprueba contexto y métodos de
+   autenticación. Si existe duda sobre compromiso, escalamiento y revocación de sesión
+   deben seguir autorización.
+
+
+   PRÁCTICA · Reto
+   Enumera dos explicaciones benignas y dos datos adicionales que solicitarías de la
+   muestra. No realices solicitudes contra sistemas ajenos.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                      Página 16
+15. Triage, prioridad y
+escalamiento
+Triage es la evaluación inicial de una alerta. Decide si hay evidencia, el alcance, el
+impacto y a quién corresponde actuar. La prioridad no se define solo por la severidad de
+una regla.
+
+
+
+         VALIDAR              CONTEXTAR                      CORRELAR                   DECIDIR
+        Fuente y hora           Usuario/host                 Otros eventos             Escalar/cerrar
+
+
+
+                               Documenta cada decisión y sus limitaciones.
+
+
+ Prioridad didáctica     Criterio                               Ejemplo
+
+ Baja                    Sin indicio de compromiso, bajo        Error aislado
+                         impacto
+
+ Media                   Sospecha razonable, requiere           Fallos repetidos
+                         contexto
+
+ Alta                    Indicios de acceso no autorizado       Login anómalo + cambios
+                         o activo sensible
+
+ Crítica                 Compromiso confirmado con              Activar proceso de incidentes
+                         impacto grave o en curso
+
+
+
+Ticket mínimo
+• Fecha/hora y zona; fuente y regla; activos; usuario/origen.
+• Evidencias reproducibles; hipótesis y alternativas; impacto conocido/desconocido.
+• Prioridad razonada, acciones ya realizadas, responsable y siguiente paso.
+
+   CUIDADO · No extralimitarse
+   Un SOC N1 no debería aislar servidores, bloquear usuarios o borrar archivos fuera de
+   autorización y procedimientos.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                             Página 17
+16. Respuesta y preservación
+La respuesta a incidentes coordina preparación, detección, respuesta y recuperación con
+el resto de gestión del riesgo. El marco NIST SP 800-61 Rev. 3 integra la respuesta con
+CSF 2.0; este flujo es una versión didáctica, no una copia literal del estándar.
+
+
+
+       PREPARAR                      DETECTAR                      RESPONDER           RECUPERAR
+         Runbooks                      Evidencia                     Autorización        Verificar
+
+
+
+                                  Lecciones aprendidas alimentan el siguiente ciclo.
+
+
+
+
+Evidencia y cadena de custodia
+• Conservar original según política; trabajar sobre copia; minimizar exposición de datos.
+• Anotar origen, fecha/hora, quién recopiló, método y almacenamiento.
+• Verificar integridad de archivos exportados mediante hash; registrar toda transferencia.
+• No alterar ni borrar registros de producción para probar una hipótesis.
+  LINUX · INTEGRIDAD DE TU MUESTRA
+
+  sha256sum soc_lab.csv
+
+  POWERSHELL
+
+  Get-FileHash .\soc_lab.csv -Algorithm SHA256
+
+
+   PRÁCTICA · Reto
+   Calcula hash del CSV y de una copia idéntica. Modifica únicamente la copia y repite.
+   Explica por qué un hash no demuestra por sí solo quién creó el archivo.
+
+Fuente: https://csrc.nist.gov/Projects/incident-response
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                               Página 18
+17. Simulación A: turno de alertas
+Trabaja como SOC N1. Tienes 25 minutos. No leas todavía la solución. Tu tarea es
+priorizar, justificar y escalar, no atribuir un ataque definitivo.
+
+ Alerta                  Datos disponibles
+
+ A01                     pc01; fallo y luego acceso correcto desde origen habitual; usuario confirma error
+                         de contraseña.
+
+ A02                     srv01; 3 fallos de svc; cambio de clave programado; tarea aún usa la contraseña
+                         anterior.
+
+ A03                     srv02; 5 fallos y éxito posterior de admin desde origen nuevo; creación de cuenta;
+                         cambio no aprobado.
+
+ A04                     Agente de srv03 dejó de reportar; NOC investiga red; sin otros indicios.
+
+
+
+Entrega antes de comparar
+• Ordena las alertas por prioridad.
+• Para cada alerta, registra hecho observado, hipótesis, evidencia adicional y siguiente
+   responsable.
+• Escribe un resumen de 5 líneas para el traspaso de turno.
+
+   TIP · Formato
+   Usa un documento o issues locales ficticios. Nunca incluyas datos de trabajo real.
+
+
+   EN LA ENTREVISTA · Pregunta
+   ¿Cómo sabes que A02 es legítima? La ventana de cambio ayuda, pero todavía necesitas
+   confirmar con el dueño de la tarea y validar origen y actividad posterior.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                               Página 19
+18. Simulación B: correo y acceso
+Un usuario recibe un correo urgente sobre una supuesta renovación de cuenta. Minutos
+después aparece un inicio de sesión exitoso desde un origen no habitual. El usuario dice
+que abrió el correo, pero no recuerda si escribió credenciales.
+
+            14:00        Recepción de mensaje sospechoso
+
+            14:04        Usuario reporta que abrió el correo
+
+            14:08        Acceso válido desde origen nuevo
+
+            14:12        Cambio de regla del buzón
+
+
+
+
+Análisis solicitado
+• 1. Define una hipótesis y una alternativa legítima.
+• 2. Solicita cabeceras, registros de autenticación, MFA, dispositivo y actividad del buzón.
+• 3. Diferencia lo confirmado de lo no confirmado.
+• 4. Propón prioridad y escalamiento a identidad/correo según runbook.
+• 5. Redacta una recomendación de contención, sin ejecutarla.
+
+   PRÁCTICA · Entregable
+   Un informe de una página, con tabla de evidencias y próximos pasos. Especifica que la
+   interacción con el enlace no se ha confirmado.
+
+
+   CUIDADO · No hagas atribución excesiva
+   La secuencia puede coincidir con actividad legítima. No hagas clic, no respondas al
+   remitente ni subas archivos privados a herramientas públicas.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                   Página 20
+19. Proyecto final: NExys SOC Lab
+Objetivo: demostrar que puedes recibir datos, analizarlos, detectar un patrón, decidir
+prioridad y entregar documentación profesional. No necesitas pagar una plataforma ni
+disponer de múltiples máquinas virtuales.
+
+
+
+          DATOS                ANÁLISIS                        TRIAGE          REPORTE
+         CSV ficticio            Python                          Tickets        Markdown
+
+
+
+                               Portafolio reproducible para un reclutador.
+
+  ESTRUCTURA
+
+  nexys-soc-lab/
+    README.md
+    data/soc_lab.csv
+    scripts/analizar.py
+    reports/caso-a03.md
+    reports/caso-phishing.md
+    evidence/diagrama.png
+
+
+
+Criterios de aceptación
+• El README identifica que son datos sintéticos, requisitos y comandos de reproducción.
+• El script funciona sin servicios externos y muestra los grupos correctos.
+• Los informes distinguen certeza, hipótesis, límite y siguiente paso.
+• La evidencia no contiene cuentas personales, hostnames reales ni credenciales.
+• Incluye una captura de Wazuh únicamente si lo montaste realmente; si no, explica la
+   simulación.
+
+   TIP · Para una entrevista
+   Presenta el proyecto en 2 minutos: contexto, detección, decisión y lección. Evita afirmar
+   experiencia profesional no adquirida.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                     Página 21
+20. Evaluación y soluciones
+Responde primero sin mirar tus notas. Da un punto por cada respuesta correcta y
+razonada; 8/10 es el objetivo mínimo de este repaso.
+
+ #      Pregunta                                Respuesta breve de referencia
+
+ 1      ¿Alerta equivale a incidente?           No; requiere validación.
+
+ 2      ¿Qué hace un SIEM?                      Centraliza, consulta y correlaciona eventos.
+
+ 3      ¿Qué es 4625?                           Inicio de sesión fallido en Security.
+
+ 4      ¿Qué es T1110?                          Brute Force.
+
+ 5      ¿Por qué normalizar el tiempo?          Para correlacionar fuentes.
+
+ 6      ¿Qué significa HTTP 403?                Solicitud rechazada por autorización/política.
+
+ 7      ¿Un EDR es igual a Zabbix?              No, seguridad del endpoint vs monitoreo.
+
+ 8      ¿Cómo se verifica integridad?           Comparar hashes de copias bajo procedimiento.
+
+ 9      ¿Qué haces con un adjunto sospechoso?   No abrir; reportar y preservar conforme a política.
+
+ 10     ¿Qué significa agente inactivo?         Pérdida potencial de visibilidad, no intrusión
+                                                probada.
+
+
+
+Soluciones orientativas de las simulaciones
+A03 primero (alta): cuenta sensible, patrón y cambio sin aprobación; escalar. A04
+requiere verificar pérdida de visibilidad y coordinar NOC. A02 probablemente operativa,
+confirmar cambio con propietario antes de cerrar. A01 baja, documentar contexto. B:
+escalar con prioridad alta por cuenta posiblemente comprometida y cambio de buzón; no
+afirmar phishing confirmado hasta reunir evidencia.
+
+   PRÁCTICA · Ahora repite
+   Si te equivocaste, explica por qué y qué información te faltó. No memorices solo el
+   resultado.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                           Página 22
+21. Entrevista, salida y recursos
+Portugués técnico
+ Español                                                    Português
+
+ Alerta sospechosa                                          Alerta suspeito
+
+ Inicio de sesión fallido                                   Falha de autenticação
+
+ Registro de eventos                                        Registro de eventos / log
+
+ Escalamiento                                               Escalonamento
+
+ Evidencia y alcance                                        Evidência e escopo
+
+ Falso positivo                                             Falso positivo
+
+
+   EN LA ENTREVISTA · Respuesta de 30 segundos
+   “Ao receber um alerta, verifico a origem e o horário, identifico o usuário e ativo,
+   correlaciono eventos, documento as evidências e escalo conforme o procedimento. Não
+   concluo um incidente sem contexto.”
+
+
+
+Checklist para terminar
+• Explico SOC, NOC y Service Desk sin confundirlos.
+• Analizo registros de Windows y Linux, consulto el CSV y justifico una alerta.
+• Explico el flujo Wazuh y reconozco mis límites de laboratorio.
+• Priorizo los dos casos, documento uno completo y explico MITRE.
+• Puedo demostrar el portafolio y responder preguntas técnicas en portugués.
+
+
+Fuentes oficiales (consultadas 16/12/2026)
+Wazuh: documentation.wazuh.com/current/quickstart.html y /current/user-manual/capabilities/log-data-collection/
+
+Microsoft Learn: learn.microsoft.com/azure/sentinel/windows-security-event-id-reference
+
+MITRE: attack.mitre.org/techniques/ (T1110, T1078, T1566, T1059). NIST: csrc.nist.gov/Projects/incident-response
+
+Siguiente: práctica de entrevistas y proyectos; postular sin esperar perfección.
+
+
+
+
+Fase 4 · SIEM y SOC N1                                                                                   Página 23
+

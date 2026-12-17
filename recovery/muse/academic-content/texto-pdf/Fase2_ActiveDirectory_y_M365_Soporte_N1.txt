@@ -1,0 +1,1505 @@
+FASE 2 · SEMANAS 4 A 6
+
+
+
+Active Directory
+y Microsoft 365
+para Soporte N1
+Cuentas, permisos, políticas de grupo, correo en la nube y procesos de
+soporte, con analogías, laboratorios y casos reales
+
+
+
+ Objetivo        Hacer lo que más piden las vacantes N1: gestionar usuarios y permisos en Active
+                 Directory, resolver tickets de Microsoft 365 y trabajar con procesos ITIL.
+
+ Ritmo           18 sesiones (6 días por semana) de 2 a 3 horas. Requiere haber hecho la Fase 1.
+
+ Laboratorio     Un dominio propio (lab.local) con un servidor y un cliente en máquinas virtuales.
+
+ Extra           Cada módulo trae su recuadro "Puente a SOC": los mismos eventos y cuentas que revisa
+                 un analista de seguridad.
+
+
+
+
+Imagina que en la Fase 1 aprendiste a moverte por las calles y los edificios. Ahora te toca
+ser quien administra las llaves: quién entra, adónde y con qué permisos.
+Contenido
+Cómo usar esta guía . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+   Mapa de las 3 semanas . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+
+
+Módulo 1 · Active Directory                  . . . . . . . . . . . . . . . . . . . . . . . . . . . .5
+   1.1 ¿Qué es Active Directory?        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .5
+
+   1.2 Estructura, OU y grupos        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .7
+
+   1.3 Herramientas de administración . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+
+   1.4 Las tareas diarias de un N1 con AD . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+
+   1.5 Laboratorio: tu propio dominio lab.local . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+
+   1.6 Fallas típicas de inicio de sesión en el dominio . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+
+   1.7 Puente a SOC: eventos de Active Directory . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+
+
+Módulo 2 · Directivas de grupo (GPO)                          . . . . . . . . . . . . . . . . . . . . . . 14
+   2.1 ¿Qué es una GPO? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+
+   2.2 GPO que verás en la vida real . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+
+   2.3 Diagnóstico: "la GPO no se aplica"         . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+
+   2.4 Laboratorio de GPO . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+
+
+Módulo 3 · DNS y DHCP en Windows Server                             . . . . . . . . . . . . . . . . . . . 17
+   3.1 DNS en Active Directory . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+
+   3.2 DHCP en Windows Server . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+
+
+Módulo 4 · Microsoft 365 y Entra ID                         . . . . . . . . . . . . . . . . . . . . . . . 18
+   4.1 ¿Qué es Microsoft 365? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+
+   4.2 Identidad y roles      . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+
+   4.3 Tareas diarias en el centro de administración . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19
+
+   4.4 Outlook, Exchange y correo sospechoso            . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19
+
+   4.5 Teams, OneDrive y SharePoint . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21
+
+   4.6 Licencias y acceso condicional        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22
+
+   4.7 Casos reales de Microsoft 365 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22
+
+
+Módulo 5 · Procesos de soporte y Excel                          . . . . . . . . . . . . . . . . . . . . . 23
+   5.1 ITIL en 10 minutos . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23
+
+   5.2 Excel para soporte       . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23
+
+   5.3 Cómo escribir un artículo de base de conocimiento . . . . . . . . . . . . . . . . . . . . . . . . . . . 24
+
+
+Módulo 6 · Portugués y preguntas de entrevista . . . . . . . . . . . . . . . . . 25
+   6.1 Vocabulario de la Fase 2        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 25
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                                         Página 2
+   6.2 Preguntas de entrevista de la Fase 2 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 25
+
+
+Módulo 7 · Autoevaluación y salida de la Fase 2 . . . . . . . . . . . . . . . . . 28
+   7.1 Quiz de 20 preguntas . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 28
+
+   7.2 Checklist para dar la Fase 2 por terminada . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29
+
+   7.3 Recursos para profundizar         . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                                        Página 3
+Cómo usar esta guía
+Sigue el mismo formato de la Fase 1: primero una analogía, luego el concepto, después un
+ejemplo y al final una práctica. Los colores significan lo mismo: ámbar para "Imagina que...", azul
+para conceptos, verde para prácticas, rojo para cuidado, naranja para entrevistas y morado para
+el puente a SOC.
+
+
+
+Mapa de las 3 semanas
+ Semana                    Día       Tema                                        Sección
+
+ 4 · Active Directory      1         Qué es AD, estructura y grupos              1.1 y 1.2
+
+                           2         Montar el laboratorio (dominio y cliente)   1.5
+
+                           3         Usuarios, grupos y OU en la consola         1.3 y 1.4
+
+                           4         Lo mismo con PowerShell                     1.4
+
+                           5         Unir equipos al dominio y fallas típicas    1.6
+
+                           6         Repaso y eventos de AD                      1.7
+
+ 5 · GPO y servicios       1         Qué son las directivas de grupo             2.1
+
+                           2         GPO que se usan en la vida real             2.2
+
+                           3         Laboratorio de GPO                          2.4
+
+                           4         Diagnosticar una GPO que no aplica          2.3
+
+                           5         DNS y DHCP en Windows Server                Módulo 3
+
+                           6         Repaso y casos                              1.6, 2.3
+
+ 6 · Nube y                1         Microsoft 365 y Entra ID                    4.1 a 4.3
+ procesos
+
+                           2         Outlook, correo y phishing                  4.4
+
+                           3         Teams, OneDrive y SharePoint                4.5
+
+                           4         Licencias, acceso condicional y casos       4.6 y 4.7
+
+                           5         ITIL, herramientas de tickets y Excel       Módulo 5
+
+                           6         Simulacro de entrevista y quiz              Módulos 6 y 7
+
+
+   CUIDADO
+   Todo el laboratorio de Active Directory se hace en tus propias máquinas virtuales. Nunca
+   pruebes cambios de usuarios, grupos o GPO en el dominio de una empresa real sin autorización:
+   un error afecta a todos.
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                        Página 4
+Módulo 1 · Active Directory
+Casi todas las empresas medianas y grandes usan Active Directory. En las vacantes aparece
+como "AD", "Active Directory" o "gestión de usuarios". Es lo que más separa a un N1 con base de
+uno sin ella.
+
+
+
+1.1 ¿Qué es Active Directory?
+   IMAGINA QUE...
+   Un edificio corporativo con recepción central. Allí está el registro de todas las personas
+   (usuarios), todos los equipos, a qué piso puede subir cada quien y qué reglas se aplican en cada
+   área. Sin pasar por la recepción, nadie recibe una tarjeta de acceso. Esa recepción es el
+   controlador de dominio, y el registro completo es Active Directory.
+
+
+ Término                        Significado                                      Analogía
+
+ AD DS                          Active Directory Domain Services: el servicio    El libro de registro de la
+                                que guarda usuarios, equipos y grupos            empresa
+
+ Controlador de dominio         Servidor que tiene AD y verifica quién eres al   La recepción central
+ (DC)                           iniciar sesión
+
+ Dominio                        Límite administrativo, por ejemplo               El edificio completo
+                                empresa.local
+
+ OU (unidad                     Carpeta para ordenar objetos y aplicarles        Un piso o un área del edificio
+ organizativa)                  reglas
+
+ Objeto                         Usuario, equipo, grupo, impresora...             Cada persona o cosa registrada
+
+ Bosque (forest)                Conjunto de dominios que comparten               Un campus con varios edificios
+                                estructura
+
+
+
+Cómo te reconoce AD: Kerberos
+
+   IMAGINA QUE...
+   Un parque de diversiones. Pagas una vez en la taquilla (el controlador de dominio) y te dan un
+   brazalete (el TGT). Para subir a cada juego (una carpeta, una impresora) pides en la taquilla un
+   boleto específico mostrando tu brazalete. Así nunca tienes que pagar de nuevo ni mostrar tu
+   contraseña en cada atracción.
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                                     Página 5
+       TU PC (usuario)                               CONTROLADOR (KDC)                        SERVIDOR / CARPETA
+
+
+                    1 Me identifico (inicio de sesión)
+
+
+
+                   2 Recibo mi boleto maestro (TGT)
+
+
+
+                      3 Pido boleto para la carpeta
+
+
+
+                     4 Recibo el boleto del servicio
+
+
+
+                                               5 Presento el boleto y entro
+
+
+
+
+   CONCEPTO CLAVE
+   Kerberos exige que los relojes coincidan. Si la hora del equipo difiere más de 5 minutos de
+   la del controlador de dominio (valor por defecto), los boletos se rechazan y el inicio de sesión
+   falla. Por eso la hora (NTP) y el DNS son críticos en AD.
+
+
+
+Puertos que usa Active Directory
+ Puerto                  Servicio                             Para qué
+
+ 53                      DNS                                  Encontrar los controladores de dominio
+
+ 88                      Kerberos                             Autenticación (los boletos)
+
+ 123                     NTP                                  Sincronizar la hora
+
+ 135                     RPC                                  Comunicación entre servicios de Windows
+
+ 389 y 636               LDAP y LDAPS                         Consultar el directorio (636 va cifrado)
+
+ 445                     SMB                                  Carpetas compartidas, políticas de grupo
+
+ 464                     Kerberos (cambio de clave)           Cambiar contraseñas
+
+ 3268 y 3269             Catálogo global                      Buscar objetos en todo el bosque
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                                   Página 6
+1.2 Estructura, OU y grupos
+
+                                                 lab.local (el dominio)
+
+
+
+
+               OU Ventas                                OU Finanzas                            OU Equipos
+
+
+
+
+          ana.perez · luis.gomez                            maria.silva                             PC-VEN-01
+
+              grupo G-Ventas                           grupo G-Finanzas                             PC-FIN-01
+
+
+Las directivas de grupo (GPO) se enlazan al dominio o a una OU, y bajan a todo lo que hay dentro.
+
+Una OU sirve para dos cosas: ordenar y aplicar reglas (GPO). Los usuarios y equipos nuevos
+caen por defecto en los contenedores "Users" y "Computers", donde no se pueden enlazar GPO,
+así que lo habitual es moverlos a una OU propia.
+
+ Tipo de grupo                          Para qué se usa
+
+ Seguridad (Security)                   Dar permisos a carpetas, impresoras y recursos. Es el que más usarás.
+
+ Distribución (Distribution)            Solo listas de correo. No sirve para permisos.
+
+
+ Ámbito                 Quién puede ser miembro                           Uso típico
+
+ Global                 Usuarios del mismo dominio                        Agrupar personas por área (G-Ventas)
+
+ Domain Local           Cuentas y grupos de cualquier dominio             Dar permisos sobre un recurso (carpeta)
+
+ Universal              Cuentas y grupos de cualquier dominio             Entornos con varios dominios
+                        del bosque
+
+
+   CONCEPTO CLAVE
+   La regla de oro de los permisos: nunca des permisos a personas sueltas; mete a las personas
+   en grupos y da el permiso al grupo. Es la idea detrás de la fórmula AGDLP: Accounts → Global
+   groups → Domain Local groups → Permissions. Cuando alguien cambia de área, solo lo cambias
+   de grupo.
+
+
+
+   IMAGINA QUE...
+   Es como repartir tarjetas de acceso por piso. En vez de decidir puerta por puerta para cada
+   empleado, decides "el piso de Finanzas abre estas puertas" y a cada nuevo empleado de
+   Finanzas solo le entregas esa tarjeta.
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                                        Página 7
+1.3 Herramientas de administración
+ Herramienta                                 Cómo abrirla              Para qué
+
+ Usuarios y equipos de Active                dsa.msc                   Crear, buscar y modificar usuarios, equipos,
+ Directory (ADUC)                                                      grupos y OU
+
+ Administración de directivas de             gpmc.msc                  Crear y enlazar GPO
+ grupo (GPMC)
+
+ Administrador DNS                           dnsmgmt.msc               Zonas y registros DNS
+
+ Administrador DHCP                          dhcpmgmt.msc              Ámbitos y reservas
+
+ Centro de administración de AD              dsac.exe                  Versión moderna de ADUC
+
+ PowerShell con módulo AD                    Get-ADUser y similares    Automatizar y consultar rápido
+
+Estas herramientas vienen con RSAT (Remote Server Administration Tools). En un cliente de
+Windows 10 u 11 se instalan como característica opcional. Ejecuta como administrador para
+instalar el módulo de Active Directory:
+
+  POWERSHELL (ADMINISTRADOR)
+
+  Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0
+
+
+   IMAGINA QUE...
+   ADUC es la ventanilla de atención de la recepción: ahí buscas a una persona, le cambias la
+   contraseña o le das acceso a un área. Las pruebas se hacen buscando primero al usuario por su
+   nombre de inicio de sesión (sAMAccountName), por ejemplo maria.silva.
+
+
+
+
+1.4 Las tareas diarias de un N1 con AD
+Esto es lo que verás en el 70% de los tickets relacionados con cuentas. Primero, siempre
+verifica la identidad de quien llama según el procedimiento de la empresa.
+
+ Situación                      Qué significa                              Qué haces
+
+ Cuenta bloqueada               Demasiados intentos fallidos de            Desbloquear y buscar la causa
+                                contraseña
+
+ Cuenta deshabilitada           Un administrador la apagó (baja,           No la habilites sin autorización de RR.
+                                licencia, seguridad)                       HH. o del jefe
+
+ Contraseña expirada            Pasó el tiempo máximo de la                Restablecer y pedir cambio en el
+                                contraseña                                 siguiente inicio
+
+ Cuenta expirada                La cuenta tiene fecha de vencimiento       Solo se extiende con autorización
+                                (temporal)
+
+ Horario de inicio              La cuenta solo puede entrar en ciertos     Revisar con el responsable
+ restringido                    horarios
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                                      Página 8
+   PRÁCTICA
+   En la consola dsa.msc: busca al usuario (lupa o Buscar) → clic derecho:
+   • Restablecer contraseña... → escribe una contraseña temporal y marca El usuario debe
+   cambiar la contraseña en el siguiente inicio de sesión. Marca también Desbloquear la cuenta si
+   hace falta.
+   • Propiedades → pestaña Cuenta → casilla de desbloqueo si está bloqueada.
+   • Propiedades → Miembro de → agregar el usuario a un grupo.
+   • Mover... → cambiarlo de OU (por ejemplo, cuando cambia de área).
+
+
+
+Lo mismo con PowerShell
+Consulta el estado de una cuenta. -Identity es el usuario y -Properties pide campos extra
+(bloqueada, fecha de contraseña, habilitada):
+
+  POWERSHELL
+
+  Get-ADUser -Identity maria.silva -Properties LockedOut,PasswordLastSet,Enabled
+
+Lista todas las cuentas bloqueadas del dominio:
+
+  POWERSHELL
+
+  Search-ADAccount -LockedOut | Select-Object Name,SamAccountName
+
+Desbloquea la cuenta:
+
+  POWERSHELL
+
+  Unlock-ADAccount -Identity maria.silva
+
+Restablece la contraseña sin escribirla en el comando (Read-Host -AsSecureString te la pide
+oculta) y obliga al cambio en el siguiente inicio de sesión:
+
+  POWERSHELL
+
+  Set-ADAccountPassword -Identity maria.silva -Reset `
+    -NewPassword (Read-Host -AsSecureString "Nueva")
+
+  POWERSHELL
+
+  Set-ADUser -Identity maria.silva -ChangePasswordAtLogon $true
+
+Agrega al usuario a un grupo y comprueba quiénes lo integran:
+
+  POWERSHELL
+
+  Add-ADGroupMember -Identity "Finanzas" -Members maria.silva
+
+  POWERSHELL
+
+  Get-ADGroupMember -Identity "Finanzas" | Select-Object Name,SamAccountName
+
+Ve todos los grupos de un usuario:
+
+  POWERSHELL
+
+  Get-ADUser -Identity maria.silva -Properties MemberOf |
+    Select-Object -ExpandProperty MemberOf
+
+Crea un usuario nuevo. El acento grave al final de la línea (`) hace que el comando continúe en la
+siguiente. -Path dice en qué OU nace:
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                     Página 9
+  POWERSHELL
+
+  New-ADUser -Name "Ana Pérez" -SamAccountName ana.perez `
+    -UserPrincipalName ana.perez@lab.local `
+    -Path "OU=Ventas,DC=lab,DC=local" `
+    -AccountPassword (Read-Host -AsSecureString "Clave inicial") `
+    -Enabled $true
+
+Cuando alguien deja la empresa, el N1 no borra la cuenta: la deshabilita (el borrado lo decide
+otra área):
+
+  POWERSHELL
+
+  Disable-ADAccount -Identity maria.silva
+
+
+   CUIDADO
+   Nunca restablezcas una contraseña por solo una llamada o un chat sin verificar la
+   identidad. Es la técnica favorita de la ingeniería social: alguien llama diciendo ser el director,
+   con prisa, y pide cambiar su clave. Sigue siempre el procedimiento, aunque el usuario se
+   moleste.
+
+
+
+   EN LA ENTREVISTA
+   "¿Cómo desbloqueas una cuenta de usuario?" Verifico la identidad, abro Usuarios y equipos
+   de Active Directory, busco la cuenta, la desbloqueo y reviso por qué se bloqueó: una contraseña
+   vieja guardada en un teléfono, una unidad de red o un servicio. Si se repite, escalo con el nombre
+   del equipo que genera los intentos.
+
+
+
+
+1.5 Laboratorio: tu propio dominio lab.local
+   IMAGINA QUE...
+   Vas a construir tu propia recepción central en una máquina virtual y registrar en ella a tus
+   empleados de mentira. Después harás que una segunda computadora se "inscriba" en la
+   recepción para obedecerla.
+
+
+ Máquina                Sistema                              RAM              Función
+ virtual                                                     sugerida
+
+ SERVIDOR               Windows Server (evaluación de 180    2 a 3 GB         Controlador de dominio +
+                        días)                                                 DNS
+
+ CLIENTE                Windows 10 u 11 (evaluación)         3 a 4 GB         El equipo de un empleado
+
+
+   CUIDADO
+   Si tu PC tiene 8 GB de RAM, no podrás tener las dos VM con comodidad junto a tu sistema.
+   Enciende el servidor con 2 GB y el cliente solo cuando lo necesites, cierra el navegador y toma
+   una instantánea (snapshot) antes de cada práctica. Puedes hacer casi todo el Módulo 1 solo con
+   el servidor y PowerShell.
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                         Página 10
+Pasos
+1. Instala Windows Server en la VM de SERVIDOR. Ponle una IP fija (por ejemplo 192.168.56.10
+   con máscara 255.255.255.0) y como DNS su propia IP.
+2. Instala el rol de AD DS. Este comando agrega el rol y sus herramientas de administración:
+
+  POWERSHELL (ADMINISTRADOR)
+
+  Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
+
+Luego conviértelo en controlador de dominio de un bosque nuevo. -DomainName es el nombre del
+dominio e -InstallDns instala el servicio DNS. Te pedirá una contraseña de modo de
+restauración; guárdala. Al terminar se reinicia:
+
+  POWERSHELL (ADMINISTRADOR)
+
+  Install-ADDSForest -DomainName "lab.local" -InstallDns
+
+3. Crea tu estructura: tres OU (Ventas, Finanzas, Equipos), dos usuarios en cada OU de personas
+   y un grupo por área (G-Ventas, G-Finanzas). Usa ADUC o los comandos de la sección 1.4.
+4. En la VM CLIENTE, ponle IP en la misma red y como DNS la IP del servidor (esto es clave: si
+   no, no encuentra el dominio).
+5. Comprueba que el cliente encuentra el dominio con nslookup lab.local y entonces únelo:
+
+  POWERSHELL (CLIENTE, ADMINISTRADOR)
+
+  Add-Computer -DomainName lab.local -Credential lab\Administrator -Restart
+
+6. Al reiniciar, inicia sesión con un usuario del dominio con el formato LAB\ana.perez o
+   ana.perez@lab.local.
+
+   PRÁCTICA
+   Meta del laboratorio: (1) iniciar sesión en el cliente con un usuario de dominio, (2) bloquearlo a
+   propósito con contraseñas erróneas, (3) desbloquearlo desde el servidor, (4) agregarlo a un
+   grupo y (5) moverlo de OU. Haz cada paso primero con la consola y luego con PowerShell.
+
+
+
+
+1.6 Fallas típicas de inicio de sesión en el dominio
+ Síntoma o mensaje                         Causa probable                  Qué haces
+
+ "No se puede contactar con el             DNS mal configurado o sin red   Ver que el DNS es el del controlador de
+ dominio"                                                                  dominio y hacer ping a él
+
+ "Relación de confianza entre              El equipo perdió su "canal      Reparar el canal seguro o reunir el
+ esta estación de trabajo y el             seguro" con AD                  equipo al dominio
+ dominio ha fallado"
+
+ "El usuario o la contraseña no es         Hora desfasada (Kerberos),      Revisar hora, estado de la cuenta y
+ correcta" (y sí lo es)                    caps lock, cuenta bloqueada     teclado
+
+ Inicia con perfil temporal                Perfil local dañado             Revisar perfil, copiar datos
+
+ Funciona con Wi-Fi de casa pero           No ve el controlador de         Revisar VPN o red, DNS
+ no en la oficina (o al revés)             dominio
+
+Comprueba si el equipo localiza un controlador de dominio:
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                                  Página 11
+  CMD
+
+  nltest /dsgetdc:lab.local
+
+Revisa el estado de la hora y fuerza una resincronización:
+
+  CMD
+
+  w32tm /query /status
+
+  CMD (ADMINISTRADOR)
+
+  w32tm /resync
+
+Verifica la relación de confianza y repárala con una cuenta de administrador de dominio:
+
+  POWERSHELL (ADMINISTRADOR)
+
+  Test-ComputerSecureChannel -Verbose
+
+  POWERSHELL (ADMINISTRADOR)
+
+  Test-ComputerSecureChannel -Repair -Credential lab\Administrator
+
+Ve los boletos de Kerberos que tiene tu sesión y bórralos para pedir unos nuevos:
+
+  CMD
+
+  klist
+
+  CMD
+
+  klist purge
+
+Muestra las reglas de contraseña y bloqueo del dominio (umbral de bloqueo, duración, edad
+máxima):
+
+  CMD
+
+  net accounts /domain
+
+
+   CASO REAL
+   Caso · "Me bloqueo cada hora". Imagina que Luis cambió su contraseña ayer y desde
+   entonces su cuenta se bloquea sola.
+   La causa casi siempre es un dispositivo con la clave vieja intentando entrar: su celular con el
+   correo, una unidad de red mapeada, una tarea programada o una sesión abierta en otro PC. En el
+   controlador de dominio busca el evento 4740: te dice desde qué equipo ("Caller Computer
+   Name") llegan los intentos. Actualiza la clave en ese dispositivo.
+
+
+
+
+1.7 Puente a SOC: eventos de Active Directory
+   IMAGINA QUE...
+   Los controladores de dominio son la recepción del edificio, y guardan un libro con cada
+   entrada, cada tarjeta nueva y cada cambio de permisos. Un analista SOC lee ese libro buscando
+   conductas extrañas.
+
+
+ ID                             Qué registra                       Qué buscar
+
+ 4768                           Se pidió un boleto maestro (TGT)   Inicios de sesión; volumen anormal
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                       Página 12
+ ID                             Qué registra                                  Qué buscar
+
+ 4769                           Se pidió un boleto de servicio                Muchos boletos de servicio en poco
+                                                                              tiempo
+
+ 4771                           Falló la verificación previa de Kerberos      Contraseñas incorrectas en AD
+
+ 4776                           Validación de credenciales por NTLM           Intentos fallidos con NTLM
+
+ 4720 · 4722 · 4725 ·           Cuenta creada · habilitada · deshabilitada    Cuentas nuevas inesperadas o bajas
+ 4726                           · eliminada                                   sin ticket
+
+ 4723 · 4724                    Cambio · restablecimiento de contraseña       Restablecimientos fuera de horario
+
+ 4728 · 4732 · 4756             Miembro agregado a un grupo (global,          Alguien se agregó a Domain Admins
+                                local, universal)                             o Administrators
+
+ 4740 · 4767                    Cuenta bloqueada · desbloqueada               Bloqueos masivos
+
+ 5136 · 5137                    Se modificó · creó un objeto del directorio   Cambios en GPO o grupos críticos
+
+
+   IMAGINA QUE...
+   Fuerza bruta contra rociado de contraseñas (password spraying). Fuerza bruta es probar
+   mil llaves distintas en una sola puerta: verás muchos fallos de una cuenta. El rociado es probar
+   la misma llave (por ejemplo "Verano2026!") en todas las puertas del edificio: verás un fallo
+   por cada cuenta, desde la misma IP. El segundo es más difícil de notar y por eso se busca por
+   origen y no por cuenta.
+
+
+
+   PUENTE A SOC
+   El grupo más vigilado es Domain Admins. Quien está ahí controla todo el dominio. Cualquier
+   evento 4728 o 4732 que agregue a alguien a un grupo privilegiado debe tener un ticket que lo
+   respalde; si no lo tiene, se investiga de inmediato.
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                                  Página 13
+Módulo 2 · Directivas de grupo
+(GPO)
+2.1 ¿Qué es una GPO?
+   IMAGINA QUE...
+   El reglamento interno del edificio, que se imprime y se cuelga solo en cada piso: "en Finanzas
+   está prohibido usar memorias USB", "todos los computadores se bloquean tras 10 minutos", "la
+   impresora del piso 2 es esta". En vez de ir computador por computador, escribes la regla una vez
+   y se aplica a toda un área.
+
+
+ Concepto                            Qué es
+
+ GPO                                 Un conjunto de reglas (política de grupo) que se guarda en AD
+
+ Configuración del equipo            Reglas que aplican al equipo, sin importar quién inicia sesión (arranque)
+
+ Configuración del usuario           Reglas que siguen al usuario, en el equipo que use (inicio de sesión)
+
+ Enlace (link)                       Conectar la GPO a un dominio o a una OU para que se aplique ahí
+
+ Herencia                            Lo que se aplica en un nivel superior baja a los niveles de abajo
+
+
+
+
+        1 Local                            2 Sitio                       3 Dominio                            4 OU
+      del propio PC                    ubicación física                 toda la empresa                  el área concreta
+
+
+
+            Se aplican en este orden. Si dos reglas chocan, gana la última en aplicarse (la más cercana al objeto).
+
+
+
+   CONCEPTO CLAVE
+   Orden de aplicación (LSDOU): Local, Sitio, Dominio, OU. Gana la última. Dos excepciones que
+   te preguntarán: Exigido (Enforced) en una GPO hace que gane aunque más abajo haya otra
+   distinta; Bloquear herencia en una OU impide que bajen las GPO de los niveles superiores
+   (excepto las exigidas).
+   Actualización: los equipos y usuarios refrescan sus GPO cada 90 minutos con un margen
+   aleatorio de hasta 30, y los controladores de dominio cada 5 minutos. También se aplican al
+   reiniciar o al iniciar sesión.
+
+
+
+   CUIDADO
+   La causa nº 1 de "mi GPO no se aplica": la regla es de usuario pero el objeto de usuario no
+   está en la OU enlazada (o es de equipo y el equipo está en otra OU). Revisa siempre en qué OU
+   está el objeto al que quieres aplicarla.
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                                             Página 14
+2.2 GPO que verás en la vida real
+ Objetivo                          Dónde se configura (en el editor de GPO)
+
+ Bloquear memorias USB             Configuración del equipo → Plantillas administrativas → Sistema → Acceso de
+                                   almacenamiento extraíble → "Todas las clases de almacenamiento extraíble:
+                                   denegar todo el acceso"
+
+ Bloquear pantalla por             Configuración del usuario → Plantillas administrativas → Panel de control →
+ inactividad                       Personalización → Habilitar protector, tiempo de espera y proteger con
+                                   contraseña
+
+ Mapear una unidad de red          Configuración del usuario → Preferencias → Configuración de Windows →
+                                   Asignaciones de unidades
+
+ Impedir el Panel de               Configuración del usuario → Plantillas administrativas → Panel de control →
+ control                           "Prohibir el acceso al Panel de control y a la configuración del equipo"
+
+ Política de contraseñas           Configuración del equipo → Directivas → Configuración de Windows →
+                                   Configuración de seguridad → Directivas de cuenta → Directiva de contraseñas
+                                   (se aplica a nivel de dominio)
+
+ Reglas del firewall               Configuración del equipo → Directivas → Configuración de Windows →
+                                   Configuración de seguridad → Firewall de Windows con seguridad avanzada
+
+
+   PUENTE A SOC
+   Las GPO son una herramienta de endurecimiento (bloquear USB, forzar bloqueo de pantalla,
+   exigir contraseñas fuertes). Pero también son una arma: un atacante con permisos sobre una
+   GPO puede ejecutar un programa malicioso en todos los equipos de una OU. Por eso los eventos
+   5136 y 5137 sobre objetos de GPO se vigilan.
+
+
+
+
+2.3 Diagnóstico: "la GPO no se aplica"
+Muestra un resumen de las políticas aplicadas al equipo y al usuario actual:
+
+  CMD
+
+  gpresult /r
+
+Genera un informe visual en HTML (/h indica el archivo y /f sobrescribe si existe). Ábrelo con el
+navegador:
+
+  CMD
+
+  gpresult /h C:\Temp\gpo.html /f
+
+Fuerza la actualización de las políticas del equipo y del usuario al momento:
+
+  CMD
+
+  gpupdate /force
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                                  Página 15
+ Revisa                                         Qué buscar
+
+ ¿Está enlazada la GPO?                         En gpmc.msc, que el enlace exista y esté habilitado (no atenuado)
+
+ ¿El objeto está en la OU correcta?             Usuario o equipo, según el tipo de regla
+
+ ¿Filtrado de seguridad?                        Que el usuario o equipo tenga permiso "Leer" y "Aplicar directiva de
+                                                grupo"
+
+ ¿Otra GPO la anula?                            Orden LSDOU, "Exigido" o "Bloquear herencia"
+
+ ¿Llega al controlador de dominio?              DNS correcto, ping al DC, hora sincronizada
+
+ ¿Ya se actualizó?                              Ejecutar gpupdate /force y reiniciar o volver a iniciar sesión
+
+
+   TIP
+   En gpmc.msc existe "Resultados de directiva de grupo": se conecta a un equipo y te dice qué
+   GPO se aplicaron, cuáles se rechazaron y por qué. Es la herramienta más rápida para depurar.
+   Los errores también quedan en el Visor de eventos, en Registros de aplicaciones y servicios →
+   Microsoft → Windows → GroupPolicy.
+
+
+
+
+2.4 Laboratorio de GPO
+   PRÁCTICA
+   GPO "Bloquear USB" en tu dominio lab.local.
+   1) Abre gpmc.msc en el SERVIDOR. 2) Clic derecho en la OU Ventas → "Crear una GPO en este
+   dominio y vincularla aquí..." → nómbrala "Bloquear USB". 3) Clic derecho → Editar → ruta de la
+   tabla de 2.2. 4) En el CLIENTE, con un usuario de Ventas, ejecuta gpupdate /force y reinicia
+   sesión. 5) Comprueba con gpresult /r que aparece. 6) Cambia al usuario de OU y vuelve a
+   ejecutar gpupdate para ver que deja de aplicar.
+   Pista: si el cliente es una VM sin USB real, valida con gpresult y con la pestaña Configuración del
+   informe HTML.
+
+
+
+   PRÁCTICA
+   GPO "Bloqueo de pantalla". Crea otra GPO de usuario con protector de pantalla de 10 minutos
+   protegido con contraseña, enlazada a la OU Finanzas. Prueba que en Ventas no aplica y en
+   Finanzas sí.
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                                        Página 16
+Módulo 3 · DNS y DHCP en
+Windows Server
+En la Fase 1 viste DNS y DHCP como usuario. En una empresa, esos servicios corren en servidores
+Windows y el N1 los revisa a menudo.
+
+
+
+3.1 DNS en Active Directory
+   IMAGINA QUE...
+   En AD, el DNS es la guía telefónica interna. Además de los nombres de equipos, tiene un
+   directorio de servicios: responde a la pregunta "¿dónde está el controlador de dominio?". Sin esa
+   guía, ni siquiera sabes a quién preguntar.
+
+
+• Zona de búsqueda directa: nombre a IP (registros A). Zona inversa: IP a nombre (registros
+  PTR).
+• Registros SRV: localizan servicios, por ejemplo _ldap._tcp.lab.local apunta a los
+  controladores de dominio.
+• Actualizaciones dinámicas: los equipos registran su propia IP en el DNS al iniciar.
+• Cada cliente del dominio debe usar como DNS el controlador de dominio (o los servidores
+  DNS internos), nunca uno público como único DNS.
+Pregunta al DNS qué controladores de dominio ofrece el servicio LDAP:
+
+  CMD
+
+  nslookup -type=SRV _ldap._tcp.lab.local
+
+Si el resultado viene vacío, el cliente no puede ubicar el dominio y por eso falla el inicio de sesión.
+
+
+
+3.2 DHCP en Windows Server
+• Ámbito (scope): el rango de IP que se reparte, por ejemplo 192.168.1.100 a 192.168.1.200.
+• Exclusiones: direcciones dentro del rango que no se reparten.
+• Reservas: asignar siempre la misma IP a una MAC (impresoras, servidores).
+• Opciones: el gateway (opción 003), los servidores DNS (opción 006) y el nombre del dominio
+  (opción 015).
+• Concesión (lease): cuánto tiempo conserva la IP un equipo antes de renovarla.
+
+   CASO REAL
+   Caso · "Varios equipos no reciben IP". Imagina que el DHCP reparte el rango 100 a 150 y ya
+   hay 51 equipos conectados.
+   Es el clásico ámbito agotado (hotel lleno). Abre dhcpmgmt.msc → Ámbito → Concesiones de
+   direcciones y revisa cuántas hay. Soluciones: ampliar el rango, reducir el tiempo de concesión o
+   liberar IP de equipos que ya no están. Si no tienes permisos, escalas con el dato.
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                      Página 17
+Módulo 4 · Microsoft 365 y Entra
+ID
+Hoy muchas empresas tienen el correo, los archivos y las reuniones en la nube de Microsoft. Es la
+fuente de una gran parte de los tickets y aparece en casi todas las vacantes N1.
+
+
+
+4.1 ¿Qué es Microsoft 365?
+   IMAGINA QUE...
+   Antes la empresa tenía su propio servidor de correo en el sótano. Ahora alquila el servicio:
+   Microsoft mantiene el edificio, la electricidad y la seguridad física, y tú administras solo a los
+   inquilinos (usuarios, licencias y permisos).
+
+
+ Servicio                       Para qué sirve                               Analogía
+
+ Exchange Online                Correo y calendario (Outlook)                La oficina de correos de la empresa
+
+ Teams                          Chat, llamadas y reuniones                   La sala de reuniones y el pasillo
+
+ OneDrive                       Archivos personales en la nube               Tu casillero personal
+
+ SharePoint                     Sitios y archivos del equipo                 El archivo compartido del área
+
+ Aplicaciones de Office         Word, Excel, PowerPoint                      Las herramientas de oficina
+
+ Entra ID (antes Azure          Identidad y acceso: usuarios, MFA, inicios   La recepción, pero en la nube
+ AD)                            de sesión
+
+
+   CONCEPTO CLAVE
+   Modelo híbrido: muchas empresas tienen Active Directory local y Microsoft 365. Una
+   herramienta llamada Entra Connect sincroniza las cuentas del AD local hacia Entra ID, para que
+   el usuario use la misma identidad en el PC y en la nube. Por eso a veces un cambio en AD tarda
+   unos minutos en verse en Microsoft 365.
+
+
+
+
+4.2 Identidad y roles
+• El usuario se identifica con su UPN, que parece un correo: ana.perez@empresa.com.
+• Cada empresa en Microsoft tiene un tenant: su espacio dentro de la nube de Microsoft.
+• Los administradores tienen roles. Los comunes en soporte son Help Desk Administrator
+  (restablecer contraseñas de usuarios normales), Authentication Administrator (gestionar
+  métodos de MFA), User Administrator (crear y editar usuarios) y License Administrator
+  (licencias). El rol de Global Administrator es el más poderoso y un N1 no debería tenerlo.
+
+   PUENTE A SOC
+   El principio de mínimo privilegio aplica a la nube: un técnico de soporte con rol de
+   administrador global es un riesgo enorme. Los analistas vigilan los cambios de roles de
+   administración, igual que los grupos privilegiados en AD.
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                                    Página 18
+4.3 Tareas diarias en el centro de administración
+ Tarea                                  Dónde
+
+ Restablecer contraseña                 Centro de administración de Microsoft 365 → Usuarios → Usuarios activos →
+                                        seleccionar usuario → Restablecer contraseña
+
+ Restablecer MFA (perdió el             Centro de administración de Entra → Usuarios → el usuario → Métodos de
+ teléfono)                              autenticación → "Requerir nuevo registro de la autenticación multifactor"
+
+ Asignar o quitar licencia              Usuarios activos → el usuario → Licencias y aplicaciones
+
+ Crear usuario                          Usuarios activos → Agregar un usuario (con licencia al mismo tiempo)
+
+ Restaurar un usuario                   Usuarios → Usuarios eliminados (se pueden restaurar durante 30 días)
+ eliminado
+
+ Ver quién inició sesión y desde        Entra → Supervisión y estado → Registros de inicio de sesión
+ dónde
+
+ Buscar un correo que no llega          Centro de administración de Exchange → Flujo de correo → Seguimiento de
+                                        mensajes
+
+
+   CUIDADO
+   Los portales cambian de nombre y de menú con frecuencia. Si no encuentras una opción donde lo
+   indica la guía, usa el buscador del portal. Aprende la lógica (identidad en Entra, licencias y
+   usuarios en el centro de Microsoft 365, correo en Exchange), no solo el clic.
+
+
+
+   IMAGINA QUE...
+   MFA (autenticación multifactor) es como pedir dos llaves para abrir la puerta: algo que sabes
+   (la contraseña) y algo que tienes (tu teléfono con la app). Si pierdes el teléfono, la segunda llave
+   desaparece y un administrador debe "reiniciar" tu registro para que registres una nueva. Verifica
+   siempre la identidad antes: quitar el MFA a la persona equivocada anula la protección de esa
+   cuenta.
+
+
+• SSPR (restablecimiento de contraseña de autoservicio): el usuario restablece su
+  contraseña sin ayuda de soporte, pero antes debe haber registrado sus métodos de
+  verificación. Según Microsoft, el SSPR básico está incluido desde Microsoft 365 Business
+  Standard; la escritura de contraseñas de vuelta al AD local requiere Entra ID P1 o P2 o
+  Business Premium.
+• Microsoft ha ido exigiendo MFA en sus portales de administración, y los despliegues de MFA
+  suelen aumentar los tickets de cambios de teléfono.
+
+
+4.4 Outlook, Exchange y correo sospechoso
+   IMAGINA QUE...
+   El correo funciona como una oficina de correos: tú escribes en tu ventanilla (Outlook, el cliente)
+   y el correo sale por la central (Exchange Online, el servidor). Si una carta no llega, hay que saber
+   si el problema está en tu ventanilla o en la central.
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                                   Página 19
+   CONCEPTO CLAVE
+   El truco de oro: abre el correo del usuario en Outlook en la web (outlook.office.com). Si
+   funciona en la web, el problema está en el programa Outlook del equipo (perfil, caché,
+   complementos). Si también falla en la web, el problema está en la cuenta o el servicio
+   (licencia, bloqueo, contraseña, MFA, estado del servicio).
+
+
+ Síntoma                             Causas probables                           Qué haces
+
+ Outlook pide contraseña en          Credenciales guardadas viejas, MFA,        Borrar credenciales de Office, probar
+ bucle                               perfil dañado                              la web, nuevo perfil
+
+ Outlook no abre o se cierra         Complemento dañado, perfil                 Abrir en modo seguro, reparar Office,
+                                     corrupto                                   nuevo perfil
+
+ No recibo correos                   Regla, cuota llena, cuarentena, filtro     Revisar spam y cuarentena, reglas y
+                                     de spam, remitente bloqueado               seguimiento del mensaje
+
+ No puedo enviar                     Licencia, límite, destinatario inválido,   Leer el rechazo (NDR) y revisar la
+                                     bloqueo por seguridad                      licencia
+
+ No veo el buzón compartido          Falta permiso o tiempo de                  Verificar permisos y esperar unos
+                                     propagación                                minutos
+
+Abre Outlook en modo seguro (sin complementos) para aislar fallas:
+
+  EJECUTAR (WINDOWS + R)
+
+  outlook.exe /safe
+
+Abre el panel de perfiles de correo (Mostrar perfiles para crear uno nuevo):
+
+  EJECUTAR (WINDOWS + R)
+
+  control mlcfg32.cpl
+
+Abre el Administrador de credenciales para borrar contraseñas viejas de Office o Microsoft:
+
+  EJECUTAR (WINDOWS + R)
+
+  control /name Microsoft.CredentialManager
+
+
+Cómo analizar un correo sospechoso (phishing)
+ Señal                               Qué mirar
+
+ Remitente                           Compara el nombre que se ve con la dirección real. Fíjate en letras
+                                     cambiadas (rnicrosoft.com).
+
+ Responder a (Reply-To)              Si responde a una dirección distinta de la del remitente
+
+ Enlaces                             Pasa el cursor sin hacer clic y compara el destino real con lo que dice el
+                                     texto
+
+ Urgencia o amenaza                  "Su cuenta será cerrada", "pago pendiente", "actúe ahora"
+
+ Archivos adjuntos                   Extensiones raras o documentos que piden "habilitar macros"
+
+ SPF, DKIM y DMARC                   En las cabeceras: si dicen fail o none, el remitente pudo ser falsificado
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                                        Página 20
+   IMAGINA QUE...
+   SPF, DKIM y DMARC son el sello y la firma de una carta. SPF dice qué carteros están autorizados
+   a entregar cartas de esa empresa; DKIM es la firma del remitente que prueba que nadie alteró la
+   carta; DMARC es la regla que indica qué hacer con las cartas que no pasan esas verificaciones.
+
+
+
+   PUENTE A SOC
+   El phishing es el primer vector de ataque. Un analista SOC lee cabeceras, revisa los enlaces en
+   servicios como VirusTotal y busca si otros usuarios recibieron el mismo correo. Como N1 de
+   soporte, tu tarea es no hacer clic, no reenviar el correo y reportarlo con el procedimiento
+   de la empresa.
+
+
+
+
+4.5 Teams, OneDrive y SharePoint
+   IMAGINA QUE...
+   OneDrive es tu casillero personal en la nube: lo que guardas ahí es tuyo salvo que lo compartas.
+   SharePoint es el archivo del área: los documentos pertenecen al equipo y los permisos se
+   manejan por grupos. Teams es la sala de reuniones, y por debajo guarda sus archivos en
+   SharePoint.
+
+
+ Problema                       Revisa                                     Soluciones habituales
+
+ OneDrive no sincroniza         Icono de la nube (error, pausa), sesión    Reanudar, cerrar y abrir sesión,
+                                iniciada, espacio, nombres de archivo      renombrar archivos, reiniciar la
+                                con caracteres no válidos                  sincronización
+
+ Teams lento o con              Versión, caché, estado del servicio, red   Cerrar sesión, reparar o restablecer la
+ errores                                                                   app, actualizar
+
+ No ve un equipo o canal        Si es miembro, si es canal privado         Que un propietario del equipo lo
+                                                                           agregue
+
+ Acceso denegado en             Grupo de permisos del sitio, tipo de       Dar acceso al grupo correcto, no al
+ SharePoint                     enlace                                     usuario suelto
+
+ Sin cámara o micrófono         Permisos de Windows, dispositivo           Configuración de privacidad y de
+ en reuniones                   seleccionado                               dispositivo en Teams
+
+Reinicia la sincronización de OneDrive. Esto cierra y vuelve a abrir el cliente y vuelve a
+sincronizar todo, así que úsalo solo cuando ya probaste lo demás:
+
+  EJECUTAR (WINDOWS + R)
+
+  %localappdata%\Microsoft\OneDrive\onedrive.exe /reset
+
+
+   CUIDADO
+   Un enlace de SharePoint u OneDrive compartido con "cualquier persona" puede reenviarse sin
+   control. Para información sensible, comparte solo con personas concretas. Si un usuario cree
+   haber compartido algo por error, avisa a seguridad: puede ser una fuga de datos.
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                                     Página 21
+4.6 Licencias y acceso condicional
+• Sin licencia no hay servicio: si un usuario nuevo no recibe correo ni Teams, lo primero que
+  se mira es si tiene licencia asignada.
+• Cada usuario necesita una ubicación de uso configurada para poder asignarle una licencia.
+• Los cambios de licencia pueden tardar unos minutos en aplicarse.
+
+   IMAGINA QUE...
+   Acceso condicional es el guardia con reglas del tipo "si... entonces...": si inicias sesión desde
+   otro país, pide MFA o bloquea; si usas un equipo no registrado, no te deja entrar a ciertos
+   archivos. El usuario lo vive como "estoy en otro lugar y ya no me deja entrar".
+
+
+
+   PUENTE A SOC
+   Los registros de inicio de sesión de Entra son el equivalente en la nube a los eventos 4624 y
+   4625 de Windows: te muestran quién entró, desde qué IP, país, aplicación y si pasó el MFA. Los
+   analistas los usan para detectar viajes imposibles (la misma cuenta en dos países en minutos) y
+   bloqueos de autenticación heredada (IMAP, POP3), que es una forma de evitar el MFA.
+
+
+
+
+4.7 Casos reales de Microsoft 365
+   CASO REAL
+   Caso 1 · "Cambié de teléfono y no me llega el código".
+   1) Verifica la identidad con el procedimiento. 2) En Entra → Usuarios → Métodos de autenticación,
+   pide el nuevo registro de MFA. 3) Guía al usuario para que, en el siguiente inicio de sesión,
+   registre el nuevo teléfono. 4) Documenta en el ticket quién autorizó y cómo verificaste.
+
+
+
+   CASO REAL
+   Caso 2 · "Outlook me pide la contraseña todo el tiempo".
+   1) Prueba en Outlook web. Si funciona, el problema es del equipo. 2) Borra credenciales de Office
+   en el Administrador de credenciales. 3) Abre Outlook en modo seguro. 4) Crea un perfil nuevo. 5)
+   Si en la web también falla, revisa contraseña, bloqueo, licencia y MFA.
+
+
+
+   CASO REAL
+   Caso 3 · "No me llegan los correos de un cliente".
+   Revisa spam y cuarentena, reglas de la bandeja y cuota. Si no aparece, haz el seguimiento de
+   mensajes en Exchange para ver si el correo llegó a la empresa y qué pasó. Si el remitente es
+   externo, puede ser un problema de SPF o DKIM de su lado: escala con el resultado.
+
+
+
+   CASO REAL
+   Caso 4 · "Alguien de mi equipo recibió un correo raro".
+   Indica que no abra el enlace ni el adjunto. Pídele que no lo borre, que lo reenvíe como archivo
+   adjunto al buzón de seguridad si existe, o que te dé una captura. Escala a seguridad con
+   remitente, hora, asunto y a quiénes más llegó. Si ya hizo clic o escribió su contraseña, es
+   incidente: avisa de inmediato y se debe restablecer su contraseña y revisar sus inicios de sesión.
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                        Página 22
+Módulo 5 · Procesos de soporte y
+Excel
+5.1 ITIL en 10 minutos
+   IMAGINA QUE...
+   Un hospital. El incidente es la persona que llega con un dolor y se trata para que vuelva a
+   funcionar. La solicitud es pedir un certificado o una cita. El problema es el médico que
+   descubre que el agua contaminada enferma a muchos y busca la causa raíz. El cambio es una
+   cirugía programada que se aprueba antes.
+
+
+ Tipo                      Qué es                                       Ejemplo
+
+ Incidente                 Algo dejó de funcionar o funciona mal        "No puedo imprimir"
+
+ Solicitud de              Pedir algo estándar                          "Necesito acceso a la carpeta de Ventas"
+ servicio
+
+ Problema                  La causa raíz de uno o varios                Cada lunes se cae la VPN porque se llena
+                           incidentes                                   una tabla de sesiones
+
+ Cambio                    Modificación planeada y aprobada             Actualizar el servidor de archivos el sábado
+
+• Base de conocimiento (KB): artículos con soluciones ya probadas. Un buen N1 consulta la
+  KB antes de improvisar y la mejora después.
+• SLA: el compromiso de tiempo con el cliente. OLA: el compromiso entre equipos internos.
+• CMDB: el inventario de los equipos y sus relaciones.
+• Herramientas de tickets que verás: ServiceNow, Jira Service Management, GLPI (muy
+  usada en Brasil y gratuita), Zendesk, Freshservice y ManageEngine ServiceDesk Plus.
+
+
+5.2 Excel para soporte
+Excel aparece en varias vacantes. Con unas pocas funciones resuelves el 80% de las tareas. Ojo:
+en Excel en portugués las funciones tienen otro nombre, y debes conocer los tres.
+
+ Función                                Español                    Português (BR)             Inglés
+
+ Buscar un valor en una tabla           BUSCARV / BUSCARX          PROCV / PROCX              VLOOKUP / XLOOKUP
+
+ Contar según condición                 CONTAR.SI                  CONT.SE                    COUNTIF
+
+ Sumar según condición                  SUMAR.SI                   SOMASE                     SUMIF
+
+ Condicional                            SI                         SE                         IF
+
+ Eliminar duplicados                    Datos → Quitar             Dados → Remover            Data → Remove
+                                        duplicados                 Duplicatas                 Duplicates
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                                    Página 23
+   PRÁCTICA
+   Mini práctica: crea una hoja con 20 tickets inventados (fecha, usuario, categoría, prioridad,
+   estado). 1) Haz una tabla dinámica que cuente tickets por categoría. 2) Con CONT.SE o
+   CONTAR.SI cuenta los de prioridad "Alta". 3) Con formato condicional pinta de rojo los que llevan
+   más de 3 días abiertos. 4) Filtra por estado "En curso". Así practicas lo mismo que hace un
+   analista con un reporte.
+
+
+
+
+5.3 Cómo escribir un artículo de base de conocimiento
+  PLANTILLA DE ARTÍCULO
+
+  Título: [Síntoma en palabras del usuario]
+  Aplica a: [Windows 11, Outlook clásico, etc.]
+  Causa: [por qué ocurre]
+  Solución: [pasos numerados y cortos]
+  Verificación: [cómo comprobar que quedó resuelto]
+  Si no funciona: [a quién escalar y con qué datos]
+
+
+   TIP
+   Un buen artículo se entiende sin tu ayuda y usa las palabras del usuario en el título ("Outlook
+   pide contraseña en bucle"), no la jerga técnica. Es lo que más rápido te hace ver como alguien
+   que aporta al equipo.
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                      Página 24
+Módulo 6 · Portugués y preguntas
+de entrevista
+6.1 Vocabulario de la Fase 2
+ Español                            Português                    Español                 Português
+
+ controlador de dominio             controlador de domínio       unidad organizativa     unidade
+                                                                                         organizacional (OU)
+
+ directiva de grupo                 política de grupo (GPO)      cuenta bloqueada        conta bloqueada
+
+ cuenta deshabilitada               conta desabilitada           contraseña expirada     senha expirada
+
+ restablecer contraseña             redefinir a senha            grupo de seguridad      grupo de segurança
+
+ autenticación multifactor          autenticação multifator      licencia                licença
+                                    (MFA)
+
+ buzón compartido                   caixa de e-mail              sincronización          sincronização
+                                    compartilhada
+
+ permiso de acceso                  permissão de acesso          iniciar sesión          fazer login / entrar
+
+ correo sospechoso                  e-mail suspeito (phishing)   base de conocimiento    base de conhecimento
+
+
+ Situación                      Frase en portugués
+
+ Verificar identidad            Por segurança, preciso confirmar alguns dados antes de continuar.
+
+ Cuenta bloqueada               Sua conta estava bloqueada e eu já a desbloqueei. Pode tentar acessar
+                                novamente?
+
+ Contraseña temporal            Defini uma senha temporária. No próximo acesso, o sistema vai pedir para você
+                                alterá-la.
+
+ Correo sospechoso              Por favor, não clique no link nem abra o anexo. Vou encaminhar para a equipe de
+                                segurança.
+
+ Acceso pendiente               Sua solicitação de acesso está aguardando aprovação do gestor.
+
+
+
+
+6.2 Preguntas de entrevista de la Fase 2
+   EN LA ENTREVISTA
+   1. ¿Qué es Active Directory y qué es un controlador de dominio?
+   AD es el directorio central con usuarios, equipos y grupos. El controlador de dominio es el
+   servidor que lo aloja y autentica los inicios de sesión.
+
+
+
+   EN LA ENTREVISTA
+   2. ¿Qué es una OU y para qué sirve?
+   Una unidad organizativa es una carpeta dentro de AD para ordenar objetos y poder aplicarles
+   GPO o delegar tareas.
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                                 Página 25
+   EN LA ENTREVISTA
+   3. ¿Diferencia entre cuenta bloqueada, deshabilitada y contraseña expirada?
+   Bloqueada: demasiados intentos fallidos, se desbloquea. Deshabilitada: un administrador la
+   apagó, requiere autorización. Expirada: venció la contraseña, se restablece y se pide cambio.
+
+
+
+   EN LA ENTREVISTA
+   4. ¿Qué es una GPO y en qué orden se aplican?
+   Es un conjunto de reglas que se enlazan a dominio, sitio u OU. Se aplican en orden Local, Sitio,
+   Dominio, OU y gana la última, salvo "Exigido".
+
+
+
+   EN LA ENTREVISTA
+   5. Una GPO no se aplica. ¿Qué revisas?
+   Que esté enlazada y habilitada, que el objeto esté en la OU correcta, el filtrado de seguridad y
+   gpresult. Luego gpupdate /force.
+
+
+
+   EN LA ENTREVISTA
+   6. ¿Qué es Kerberos y qué pasa si la hora está desfasada?
+   Es el protocolo de autenticación de AD basado en boletos. Si la hora difiere más de 5 minutos del
+   controlador, los boletos se rechazan y falla el inicio de sesión.
+
+
+
+   EN LA ENTREVISTA
+   7. Un equipo dice "la relación de confianza con el dominio ha fallado".
+   Hay que reparar el canal seguro del equipo (Test-ComputerSecureChannel -Repair) o reunir el
+   equipo al dominio, con credenciales autorizadas.
+
+
+
+   EN LA ENTREVISTA
+   8. ¿Qué es Entra ID y qué hace Entra Connect?
+   Entra ID (antes Azure AD) es la identidad en la nube de Microsoft. Entra Connect sincroniza las
+   cuentas del AD local hacia Entra ID.
+
+
+
+   EN LA ENTREVISTA
+   9. ¿Qué haces si un usuario perdió su teléfono con el MFA?
+   Verifico su identidad y pido el nuevo registro de MFA en Entra, para que registre otro método. Lo
+   documento en el ticket.
+
+
+
+   EN LA ENTREVISTA
+   10. Outlook falla. ¿Cómo aíslas el problema?
+   Pruebo Outlook en la web. Si funciona, es el cliente (perfil, caché, complementos). Si no, es la
+   cuenta o el servicio (licencia, bloqueo, MFA).
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                        Página 26
+   EN LA ENTREVISTA
+   11. ¿Diferencia entre OneDrive y SharePoint?
+   OneDrive son los archivos personales del usuario. SharePoint es el espacio del equipo y los
+   permisos se dan por grupos.
+
+
+
+   EN LA ENTREVISTA
+   12. ¿Diferencia entre incidente y problema?
+   Incidente es un fallo puntual que hay que restaurar. Problema es la causa raíz que genera uno o
+   varios incidentes.
+
+
+
+   EN LA ENTREVISTA
+   13. Recibes un correo sospechoso de un usuario. ¿Qué haces?
+   Le pido que no haga clic ni abra adjuntos, recojo remitente, hora y asunto, lo escalo a seguridad
+   y, si ya interactuó, se restablece su contraseña y se revisan sus inicios de sesión.
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                        Página 27
+Módulo 7 · Autoevaluación y salida
+de la Fase 2
+7.1 Quiz de 20 preguntas
+ #       Pregunta                                                   Respuesta
+
+ 1       ¿Qué puerto usa Kerberos?                                  88.
+
+ 2       ¿Qué puertos usa LDAP y LDAPS?                             389 y 636.
+
+ 3       ¿Cuánta diferencia de hora tolera Kerberos por defecto?    5 minutos.
+
+ 4       ¿Qué comando de PowerShell desbloquea una cuenta?          Unlock-ADAccount
+
+ 5       ¿Qué evento indica una cuenta bloqueada?                   4740.
+
+ 6       ¿Qué evento indica que se agregó un miembro a un grupo     4732.
+         local?
+
+ 7       ¿Qué significa LSDOU?                                      Local, Sitio, Dominio, OU: el orden de
+                                                                    aplicación de las GPO.
+
+ 8       ¿Qué hace "Exigido" (Enforced) en una GPO?                 Hace que prevalezca sobre las GPO
+                                                                    de niveles inferiores.
+
+ 9       ¿Qué comando fuerza la actualización de las GPO?           gpupdate /force
+
+ 10      ¿Qué comando muestra las GPO aplicadas?                    gpresult /r
+
+ 11      ¿Dónde NO se pueden enlazar GPO por defecto?               En los contenedores Users y
+                                                                    Computers.
+
+ 12      ¿Qué DNS debe usar un equipo del dominio?                  El del controlador de dominio.
+
+ 13      ¿Qué registro DNS ubica los servicios de AD?               SRV.
+
+ 14      ¿Qué hace Entra Connect?                                   Sincroniza el AD local con Entra ID.
+
+ 15      ¿Cómo reinicias el MFA de un usuario?                      En Entra, métodos de autenticación,
+                                                                    nuevo registro de MFA.
+
+ 16      Si Outlook falla pero funciona en la web, ¿qué es?         Un problema del cliente (perfil,
+                                                                    caché, complementos).
+
+ 17      ¿Qué es SPF?                                               Define qué servidores pueden enviar
+                                                                    correo en nombre de un dominio.
+
+ 18      ¿Qué tipo de ticket describe la causa raíz de varios       Un problema.
+         incidentes?
+
+ 19      ¿Cómo se llama la función BUSCARV en Excel en portugués?   PROCV.
+
+ 20      ¿Para qué sirve la regla AGDLP?                            Dar permisos por grupos en vez de
+                                                                    por personas.
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                            Página 28
+7.2 Checklist para dar la Fase 2 por terminada
+☐ Tengo un dominio lab.local funcionando con un servidor y un cliente unido.
+
+☐ Creo usuarios, grupos y OU con la consola y con PowerShell.
+
+☐ Desbloqueo cuentas y restablezco contraseñas con verificación de identidad.
+
+☐ Explico Kerberos con la analogía del parque de diversiones.
+
+☐ Creé y probé 2 GPO (bloquear USB y bloqueo de pantalla).
+
+☐ Sé usar gpresult y gpupdate para depurar una GPO.
+
+☐ Resuelvo un "relación de confianza fallida" en mi laboratorio.
+
+☐ Distingo si una falla de Outlook es del cliente o de la cuenta.
+
+☐ Sé restablecer contraseña y MFA en los portales de Microsoft (en un tenant de prueba o con
+una guía).
+
+☐ Puedo explicar incidente, solicitud, problema y cambio con ejemplos.
+
+☐ Respondo las 13 preguntas de entrevista en 30 segundos.
+
+
+
+7.3 Recursos para profundizar
+• Microsoft Learn: rutas gratuitas de Microsoft 365 Fundamentals (MS-900) y Seguridad,
+  Cumplimiento e Identidad (SC-900).
+• Entorno de pruebas: Microsoft ofrece un tenant de desarrollo para el programa de
+  desarrolladores de Microsoft 365, útil para practicar sin tocar uno real.
+• TryHackMe: salas sobre Windows y Active Directory para ver el lado de seguridad de lo que
+  acabas de aprender.
+• Professor Messer: sigue con los videos de CompTIA A+ Core 2 (220-1202) y luego Security+.
+• GLPI: instala una instancia de prueba para practicar el trabajo con tickets.
+
+   PUENTE A SOC
+   Lo que sigue (Fase 3): Linux, scripting básico, monitoreo con Zabbix y lectura de logs. Ahí
+   empiezas a pensar como analista: ya conoces cómo se crean las cuentas y qué dejan en los
+   registros; ahora aprenderás a vigilarlas.
+
+
+
+
+Fase 2 · Active Directory y Microsoft 365 para Soporte N1                                    Página 29
+

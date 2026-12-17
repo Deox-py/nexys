@@ -1,0 +1,396 @@
+COMPLEMENTO · NOC N1
+
+
+
+Operaciones de red
+y monitoreo
+Guía práctica de disponibilidad, diagnóstico y escalamiento para Maick
+
+
+
+
+         BASE                    PRÁCTICA                    EVIDENCIA                  EMPLEO
+      Fundamentos                Laboratorios                  Portafolio               Entrevista
+
+
+
+                                 Aprender, probar, documentar y demostrar
+
+
+
+ Elemento              Descripción
+
+ Objetivo              Prepararte para roles NOC iniciales y mejorar diagnóstico.
+
+ Ritmo                 6 sesiones de 2 horas; se puede intercalar al concluir Fase 3.
+
+ Requisitos            Redes de Fase 1 y monitoreo de Fase 3.
+
+ Evidencia             Diagrama, incidente y registro de monitoreo.
+
+
+
+
+  IMAGINA QUE... · La idea central
+  Un NOC convierte una luz roja en un diagnóstico útil y una acción coordinada.
+
+
+NEXYS / PLAN DE ESTUDIO DE MAICK · CURITIBA · DICIEMBRE 2026
+Contenido y modo de uso
+ Pág.         Unidad
+
+ 3            01. Qué hace un NOC N1
+
+ 4            02. Del host al servicio
+
+ 5            03. VLAN, switching y routing
+
+ 6            04. Métricas, umbrales y baseline
+
+ 7            05. Zabbix: operación diaria
+
+ 8            06. SLA, incidentes y comunicación
+
+ 9            07. Incidente práctico: sede sin conexión
+
+ 10           08. Salida de NOC y próximos pasos
+
+Estudia con la terminal abierta. Intenta resolver las actividades antes de consultar respuestas. Guarda evidencias
+sin datos personales. El índice corresponde a las unidades numeradas de esta edición.
+
+
+
+
+Complemento NOC · Redes y monitoreo                                                                         Página 2
+01. Qué hace un NOC N1
+El NOC observa infraestructura, disponibilidad, latencia, utilización y estado de servicios.
+Gestiona alertas y coordina escalamiento. La ruta es especialmente útil si disfrutas
+redes, Linux, servidores y monitoreo.
+
+
+
+        SENSOR                         TRIGGER                           NOC             EQUIPO
+          Métrica                       Condición                     Diagnóstico        Resolución
+
+
+
+                                           Del monitoreo al cierre del ticket
+
+
+ Indicador                            Qué te dice
+
+ Disponibilidad                       Si el servicio responde a la prueba definida
+
+ Latencia                             Tiempo de respuesta entre puntos; no es ancho de banda
+
+ Pérdida de paquetes                  Porcentaje sin respuesta en una prueba
+
+ Utilización                          Carga respecto a capacidad disponible
+
+ Errores/descartes                    Indicios de problemas físicos o congestión
+
+
+  PRÁCTICA · Plan de 6 sesiones
+  1 métricas; 2 diagnóstico IP/DNS; 3 switching/routing; 4 monitoreo y alertas; 5 incidentes
+  y SLA; 6 laboratorio final. Hazlo al terminar la Fase 3, como refuerzo paralelo, no como
+  requisito para SOC.
+
+
+  EN LA ENTREVISTA · En portugués
+  “Monitoro a disponibilidade, verifico o impacto, coleto evidências e escalo conforme o
+  SLA.”
+
+
+
+
+Complemento NOC · Redes y monitoreo                                                                   Página 3
+02. Del host al servicio
+Si un usuario no puede acceder a una aplicación, pregunta primero si el fallo afecta a un
+host, una sede o todos. Separa resolución DNS, conectividad IP, transporte y respuesta
+de la aplicación.
+
+
+
+       HOST                    RED                     DNS                   TCP/TLS      HTTP
+     IP y gateway               Ruta                  Nombre                  Conexión    Servicio
+
+
+
+                             Una prueba correcta en una capa no garantiza la siguiente.
+
+
+
+
+Diagnóstico seguro en tus propios equipos
+  WINDOWS · IP 192.0.2.1 ES ILUSTRATIVA
+
+  ipconfig /all
+  ping 192.0.2.1
+  nslookup example.com
+  tracert example.com
+
+  LINUX
+
+  ip addr
+  ip route
+  getent hosts example.com
+  curl -I https://example.com
+
+
+  CUIDADO · ICMP
+  Un ping fallido puede significar política de filtrado, no necesariamente caída. Un ping
+  exitoso tampoco prueba que HTTP funcione. Consulta un endpoint autorizado.
+
+
+  PRÁCTICA · Mini reto
+  Dibuja tu propia red con host, router, proveedor y servicio. Si solo falla el nombre del
+  servicio y el endpoint por IP responde según la prueba autorizada, ¿qué capa revisas?
+
+
+
+
+Complemento NOC · Redes y monitoreo                                                              Página 4
+03. VLAN, switching y routing
+Un switch conecta dispositivos dentro de una red de capa 2. Una VLAN separa dominios
+de broadcast lógicos; un router o switch capa 3 permite comunicación entre redes si las
+rutas, ACL y políticas lo autorizan.
+
+
+
+        VLAN 10                       SWITCH                       ROUTER                   VLAN 20
+          Soporte                      Capa 2                       Capa 3                  Servidores
+
+
+
+                            La comunicación entre VLAN requiere enrutamiento y reglas.
+
+
+ Caso                                     Hipótesis / comprobación
+
+ Solo un puerto no conecta                Cable, estado de interfaz, errores, configuración del puerto
+
+ Todos en VLAN 10 sin salida              Gateway, enlace, ruta, VLAN, DHCP
+
+ Un host no recibe IP                     DHCP, enlace físico, VLAN o configuración local
+
+ Dos sedes incomunicadas                  Enlace WAN, rutas, cambios y proveedor
+
+
+  PRÁCTICA · Laboratorio de papel
+  Con 192.168.10.0/24 para usuarios y 192.168.20.0/24 para servidores, dibuja gateways
+  .1 en cada red. Explica qué dato debe tener la tabla de rutas para enviar tráfico entre
+  ellas.
+
+
+  CUIDADO · Cambios de red
+  No modifiques VLAN, rutas, DHCP ni firewalls de producción. NOC N1 registra evidencia y
+  aplica solo acciones autorizadas.
+
+
+
+
+Complemento NOC · Redes y monitoreo                                                                      Página 5
+04. Métricas, umbrales y baseline
+Una gráfica cuenta una historia. Distingue picos breves de degradación sostenida y
+relaciona los cambios con hora, carga, despliegues y alcance. Los umbrales son acuerdos
+técnicos ajustados al servicio.
+          Latencia (ms) · Umbral ilustrativo: 100 ms
+    200
+
+    150
+
+    100
+
+     50
+
+      0
+       08:00               08:05            08:10        08:15        08:20          08:25
+
+
+ Hora                         Latencia ms           Pérdida %          CPU %
+
+ 08:00                        22                    0                  34
+
+ 08:05                        24                    0                  36
+
+ 08:10                        85                    2                  70
+
+ 08:15                        170                   8                  92
+
+ 08:20                        160                   7                  90
+
+ 08:25                        27                    0                  40
+
+
+
+Interpretación
+• 08:10-08:20 hay degradación concurrente, pero correlación no prueba que la CPU sea
+   la causa.
+• Investiga qué parte del trayecto se midió y si la carga afecta al servicio.
+• Comprueba si hubo un cambio aprobado y si otro sitio tuvo el mismo cuadro.
+• Registra hora de inicio y resolución, incluyendo zona horaria.
+
+  PRÁCTICA · Reto
+  Con los datos simulados, redacta una alerta didáctica: latencia > 100 ms durante dos
+  muestras consecutivas. ¿En qué muestra se dispara? ¿Cuándo debería recuperarse?
+
+
+  CUIDADO · No generalices
+  El servicio puede tener un SLA de latencia completamente diferente. Un umbral ejemplo
+  no constituye una política real.
+
+
+
+
+Complemento NOC · Redes y monitoreo                                                  Página 6
+05. Zabbix: operación diaria
+En la Fase 3 ya aprendiste Zabbix. Aquí nos centramos en el trabajo operativo, no en
+repetir la instalación. Un item es una medición; un trigger define condición; el
+evento/problem permite iniciar seguimiento.
+
+
+
+       HOST                    ITEM               TRIGGER               PROBLEM     TICKET
+      Servidor               CPU/disco              Umbral                Alerta     Acción
+
+
+
+                                          Ruta operativa simplificada
+
+
+
+
+Secuencia NOC
+• Abre el problema y confirma host, métrica, inicio y severidad.
+• Mira Latest data / gráficas y compara con el historial disponible.
+• Verifica si existe mantenimiento programado, dependencia o alerta raíz.
+• Identifica el alcance: una estación, servidor, sede o servicio.
+• Crea o actualiza ticket, asocia alertas relacionadas y asigna responsable.
+• Tras recuperación valida desde el punto de monitoreo y desde el servicio.
+
+  PRÁCTICA · Laboratorio
+  Si tienes Zabbix instalado, observa tu propio host. En un entorno de prueba, crea un
+  trigger sobre un valor inocuo, verifica que se abre y se recupera, luego retira el trigger
+  de prueba. Si no, usa datos de Unidad 4 para simular el ciclo.
+
+Consulta de referencia: https://www.zabbix.com/documentation/current/en/manual
+
+
+
+
+Complemento NOC · Redes y monitoreo                                                           Página 7
+06. SLA, incidentes y
+comunicación
+El SLA es el compromiso de servicio. Revisa si mide disponibilidad, respuesta o
+resolución, y las exclusiones pactadas. El SLO es el objetivo medible interno; el SLI es el
+indicador observado.
+
+ Dato                                 Ejemplo ficticio
+
+ Detección                            14:05 BRT
+
+ Reconocimiento                       14:08 BRT
+
+ Recuperación                         14:35 BRT
+
+ Tiempo al reconocimiento             3 min desde detección
+
+ Tiempo hasta recuperación            30 min desde detección; inicio real aún por confirmar
+
+
+  CONCEPTO CLAVE · Disponibilidad
+  En 30 días (43.200 min), 99,9 % de disponibilidad equivale a 43,2 min de indisponibilidad
+  permitida, si se mide todo el periodo y no hay exclusiones.
+
+
+
+Mensaje al equipo
+  EN LA ENTREVISTA · Ejemplo PT-BR
+  “Detectamos degradação no serviço às 14h05. O impacto está em investigação. Após
+  validar os testes, escalonamos para a equipe responsável e manteremos o chamado
+  atualizado.”
+
+
+  PRÁCTICA · Reto
+  Calcula disponibilidad si hubo 60 minutos de caída en 30 días. Solución: (43.200 -
+  60)/43.200 = 99,861 %. No confundas tiempo de detección con inicio real.
+
+
+
+
+Complemento NOC · Redes y monitoreo                                                           Página 8
+07. Incidente práctico: sede sin
+conexión
+A las 08:40 una sede informa que no puede alcanzar el sistema. Otra sede sí accede.
+Zabbix muestra pérdida de conectividad con el gateway remoto. No conoces la causa.
+
+           08:40      Usuario reporta error
+
+           08:41      NOC confirma segunda sede operativa
+
+           08:43      Gateway remoto sin respuesta
+
+           08:49      Equipo de red investiga proveedor
+
+           09:12      Prueba del servicio exitosa
+
+
+
+
+Entrega requerida (25 minutos)
+• Clasifica impacto y alcance conocido; no declares caída global.
+• Anota qué comprobaciones locales/remotas necesitas y qué permisos intervienen.
+• Redacta un ticket con línea de tiempo, evidencia, hipótesis y escalamiento.
+• Define condición de cierre, confirmación del usuario y verificación de métricas.
+
+  TIP · Solución orientativa
+  Posible problema de conectividad de una sede. Coordinar equipo de red/proveedor;
+  considerar filtrado ICMP y pruebas de servicio. Confirmar recuperación de la aplicación y
+  registrar limitaciones.
+
+
+  CUIDADO · Evita un diagnóstico impulsivo
+  No reinicies routers ni declares causa raíz solo porque el gateway no responde.
+
+
+
+
+Complemento NOC · Redes y monitoreo                                                    Página 9
+08. Salida de NOC y próximos
+pasos
+Checklist de competencia
+• Distingo latencia, pérdida, capacidad, throughput y disponibilidad.
+• Explico VLAN, gateway, DNS, DHCP y ruta con un esquema.
+• Identifico alcance y hago pruebas de servicio sin alterar producción.
+• Leo un gráfico, explico un trigger y manejo una alerta.
+• Escribo un ticket con SLA, evidencia, escalamiento y traspaso de turno.
+
+
+Preguntas para simular en entrevista
+ Pregunta                              Pista de respuesta
+
+ ¿Ping responde pero no abre web?      Comprobar DNS, TCP/TLS, HTTP y servicio.
+
+ ¿Todas las sedes fallan?              Confirmar alcance, dependencia común y
+                                       mantenimiento.
+
+ ¿Qué es una VLAN?                     Segmentación lógica de capa 2.
+
+ ¿Cómo demuestras recuperación?        Pruebas desde monitoreo y servicio, no solo alerta
+                                       cerrada.
+
+
+  EN LA ENTREVISTA · Presentación
+  “Tenho base em redes, Windows, Linux e monitoramento com Zabbix. Consigo fazer
+  diagnóstico por camadas, documentar incidentes e escalonar com evidências.”
+
+
+  PUENTE A SOC · Enlace a SOC
+  Si la caída incluye accesos anómalos, alerta EDR o cambios no autorizados, coordina
+  seguridad. Evita tratar todo problema operativo como ataque.
+
+
+
+
+Complemento NOC · Redes y monitoreo                                                         Página 10
+

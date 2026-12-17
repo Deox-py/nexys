@@ -1,0 +1,396 @@
+COMPLEMENTO · EMPLEABILIDAD
+
+
+
+Portafolio y
+entrevistas N1
+Casos reales simulados, documentación, portugués técnico y plan de búsqueda
+
+
+
+
+         BASE                    PRÁCTICA                    EVIDENCIA             EMPLEO
+      Fundamentos                Laboratorios                  Portafolio          Entrevista
+
+
+
+                                 Aprender, probar, documentar y demostrar
+
+
+
+ Elemento              Descripción
+
+ Objetivo              Convertir lo que aprendes en evidencias para entrevistas.
+
+ Ritmo                 Una sesión por unidad, en paralelo al estudio.
+
+ Tres roles            Service Desk N1, NOC N1 y SOC N1.
+
+ Regla                 No hacer afirmaciones que no puedas demostrar.
+
+
+
+
+  IMAGINA QUE... · La idea central
+  Lo importante no es sumar herramientas al CV: es demostrar cómo piensas cuando algo
+  falla.
+
+
+NEXYS / PLAN DE ESTUDIO DE MAICK · CURITIBA · DICIEMBRE 2026
+Contenido y modo de uso
+ Pág.          Unidad
+
+ 3             01. Tres puertas, una base
+
+ 4             02. Tu portafolio mínimo
+
+ 5             03. Caso Service Desk: DNS y Windows
+
+ 6             04. Caso NOC: degradación de servicio
+
+ 7             05. Caso SOC: acceso sospechoso
+
+ 8             06. Tickets y comunicación en PT-BR
+
+ 9             07. Entrevistas: 15 preguntas rápidas
+
+ 10            08. Plan de búsqueda y control semanal
+
+Estudia con la terminal abierta. Intenta resolver las actividades antes de consultar respuestas. Guarda evidencias
+sin datos personales. El índice corresponde a las unidades numeradas de esta edición.
+
+
+
+
+Portafolio · Empleo N1                                                                                      Página 2
+01. Tres puertas, una base
+Tu objetivo principal es conseguir un primer trabajo tecnológico y construir experiencia
+hacia ciberseguridad. La ruta compartida evita estudiar tres profesiones completas a la
+vez.
+
+ Rol                      Enfatiza                                      Evidencia
+
+ Service Desk N1          Windows, AD, M365, tickets, trato             Laboratorio de cuentas,
+                          al usuario                                    diagnóstico y ticket
+
+ NOC N1                   Redes, Linux, Zabbix, SLA                     Diagrama y alerta con
+                                                                        recuperación
+
+ SOC N1                   Logs, SIEM, identidad, triage                 Informe y análisis de eventos con
+                                                                        MITRE
+
+
+
+
+        POSTULAR               PRACTICAR                          MEDIR                    MEJORAR
+        Desde el inicio            2 h/día                       Evidencias                 Entrevistas
+
+
+
+                          No esperar a terminar los tres itinerarios para postular.
+
+
+
+
+Prioridad de Maick
+• 1. Empleo N1 compatible con tu situación; enfócate en soporte y monitoreo a la vez.
+• 2. Estudia SOC como especialización. Postula a SOC junior cuando puedas demostrar
+   triage.
+• 3. Pentesting especializado queda para después de dominar la base; no es requisito
+   para SOC.
+
+   CUIDADO · Título no garantiza funciones
+   Lee cada descripción. Algunos NOC incluyen seguridad y algunos Service Desk incluyen
+   infraestructura. No afirmes dominio de herramientas que solo has leído.
+
+
+
+
+Portafolio · Empleo N1                                                                                    Página 3
+02. Tu portafolio mínimo
+El objetivo es demostrar un proceso técnico reproducible. Tres proyectos breves bien
+documentados suelen ser mejores que muchos repositorios vacíos.
+
+ Proyecto                            Prueba de trabajo
+
+ SD-01 · Redes/Windows               Ticket de DNS y prueba por capas, con resultados
+                                     antes/después.
+
+ NOC-01 · Monitoreo                  Monitoreo real propio o datos sintéticos, alerta, diagnóstico
+                                     y recuperación.
+
+ SOC-01 · Autenticación              CSV ficticio, análisis reproducible y reporte de escalamiento.
+
+  ESTRUCTURA SUGERIDA
+
+  portfolio-ti/
+    README.md
+    service-desk/
+    noc-monitoramento/
+    soc-triage/
+
+
+
+README de cada proyecto
+• Problema y objetivo; entorno de laboratorio; datos y herramientas.
+• Pasos para reproducir; resultado esperado y observado; errores y límites.
+• Evidencia visual (anonimizada), decisión, documentación y próximos pasos.
+
+   PRÁCTICA · Entrega
+   Publica solo cuando revises que ningún archivo contiene direcciones privadas, tokens,
+   credenciales, emails reales o información de la empresa. Si no puedes montar Wazuh,
+   declara que usaste datos sintéticos.
+
+
+
+
+Portafolio · Empleo N1                                                                       Página 4
+03. Caso Service Desk: DNS y
+Windows
+Escenario: una usuaria dice que no abre el portal interno. El resto del equipo tiene
+acceso. El dispositivo está en tu entorno de laboratorio. La PC tiene configuración
+automática.
+
+ Comprobación                                       Resultado ficticio
+
+ IP y máscara                                       192.168.10.25 /24
+
+ Gateway                                            192.168.10.1
+
+ DNS                                                192.168.10.8
+
+ Acceso a servicio por prueba autorizada            Funciona
+
+ Consulta del nombre del portal                     Falla
+
+
+
+Tareas
+• Identifica qué capa revisar primero y qué verificar después.
+• Documenta alcance, hora, impacto, comandos y resultados.
+• Confirma configuración DNS con fuente aprobada; no adivines direcciones.
+• Valida la solución en el entorno de prueba y registra prevención.
+  WINDOWS
+
+  ipconfig /all
+  nslookup portal.example.invalid
+  # Sustituye con el nombre autorizado de tu laboratorio.
+
+
+   EN LA ENTREVISTA · Solución orientativa
+   El patrón sugiere resolución de nombres; verificar DNS asignado, respuesta, sufijo,
+   acceso y alcance. No cambiar DNS corporativo sin autorización. Confirmar acceso final y
+   documentar.
+
+
+
+
+Portafolio · Empleo N1                                                                 Página 5
+04. Caso NOC: degradación de
+servicio
+Escenario: el monitoreo muestra una subida de latencia durante 10 min y algunos
+usuarios reportan lentitud. No tienes acceso administrativo al router de producción.
+
+            11:00        Latencia 24 ms en baseline
+
+            11:05        Latencia 160 ms y 5% pérdida
+
+            11:10        Otro nodo confirma degradación
+
+            11:15        Retorno de métricas a baseline
+
+
+
+
+Tu respuesta
+• Confirma qué segmentos y servicios fueron afectados.
+• Investiga otras métricas: utilización, errores y cambios recientes.
+• Documenta el incidente; solicita al equipo autorizado validar enlace y capacidad.
+• Comprueba recuperación de la aplicación y estabilidad durante periodo acordado.
+
+   CUIDADO · Causa raíz
+   No afirmar saturación, fallo físico o ataque sin métricas. Describe latencia y pérdida
+   observadas, no una causa no probada.
+
+
+   PRÁCTICA · Entrega
+   README con línea temporal, gráfica o tabla, ticket PT y checklist de cierre.
+
+
+
+
+Portafolio · Empleo N1                                                                      Página 6
+05. Caso SOC: acceso sospechoso
+Escenario: un administrador de un servidor ficticio registra cinco fallos de login, un éxito
+desde origen nuevo y creación de cuenta. No existe cambio autorizado en la ventana.
+
+
+
+          FALLOS                     ÉXITO                         CAMBIO                   TRIAGE
+              5                   Origen nuevo                   Cuenta creada             Alta prioridad
+
+
+
+                         Este patrón es sospechoso: necesita investigación y validación.
+
+
+
+
+Informe mínimo
+ Campo                     Contenido orientativo
+
+ Resumen                   Actividad de autenticación y creación de cuenta anómalas.
+
+ Evidencia                 Hora, host, usuario, origen, tipo de evento y fuente.
+
+ Hipótesis                 Uso no autorizado de cuenta; validar contexto.
+
+ Impacto                   No confirmado; activo sensible, alcance por investigar.
+
+ Prioridad                 Alta, por combinación de señales y criticidad.
+
+ Próximo paso              Escalar a respuesta/identidad y preservar registros.
+
+
+   PRÁCTICA · Entrega
+   Reproduce el CSV de Fase 4, ejecuta analizar.py y adjunta el resultado de ejemplo.
+   Añade mapa MITRE T1110/T1078 como hipótesis, no como prueba.
+
+
+   CUIDADO · No te atribuyas experiencia profesional
+   Explícalo claramente como proyecto personal de laboratorio.
+
+
+
+
+Portafolio · Empleo N1                                                                                      Página 7
+06. Tickets y comunicación en
+PT-BR
+Plantilla de ticket
+  TEMPLATE
+
+  Titulo:
+  Data/hora e fuso:
+  Origem e impacto:
+  Sintomas observados:
+  Testes realizados e resultados:
+  Evidencias (sem dados sensiveis):
+  Hipotese e limitacoes:
+  Prioridade e justificativa:
+  Acao / escalonamento:
+  Proximo passo e responsavel:
+
+
+
+Frases útiles
+ Situación                   Português
+
+ Confirmar impacto           “O problema afeta apenas você ou outras pessoas?”
+
+ Solicitar datos             “Pode informar quando começou e qual mensagem aparece?”
+
+ Comunicar escalamiento      “Vou escalonar com as evidências coletadas.”
+
+ No saber                    “Ainda não confirmei a causa; preciso validar os registros.”
+
+ Confirmar cierre            “Consegue testar novamente e confirmar se normalizou?”
+
+
+   PRÁCTICA · Ensayo
+   Graba dos notas de voz de 30 segundos: una actualizando al usuario, otra pasando el
+   incidente al siguiente turno.
+
+
+
+
+Portafolio · Empleo N1                                                                      Página 8
+07. Entrevistas: 15 preguntas
+rápidas
+Responde en voz alta, 30 a 60 segundos cada una. Intenta dar definición, ejemplo y
+diagnóstico cuando aplique.
+
+ Rol             Pregunta                     Aspecto clave
+
+ SD              ¿Qué es DNS?                 Traducción de nombres; diagnóstico y caché.
+
+ SD              IP 169.254.x.x               APIPA; investigar DHCP y enlace.
+
+ SD              Cuenta bloqueada en AD       Validar identidad, causa, política.
+
+ SD              ¿Qué hace GPO?               Políticas centralizadas y alcance.
+
+ SD              Usuario enfadado             Escucha, impacto y seguimiento.
+
+ NOC             Latencia vs ancho de banda   Tiempo vs capacidad.
+
+ NOC             ¿Qué es un trigger?          Condición de alerta sobre métricas.
+
+ NOC             ¿Qué es SLA?                 Compromiso medible de servicio.
+
+ NOC             Ping OK, HTTP falla          Probar capas y servicio.
+
+ NOC             Alerta duplicada             Correlacionar y evitar tickets redundantes.
+
+ SOC             ¿Qué es SIEM?                Centralizar y correlacionar.
+
+ SOC             Falso positivo               Alerta sobre actividad legítima; evidencia.
+
+ SOC             ¿Qué significa 4625?         Autenticación fallida.
+
+ SOC             Phishing reportado           No abrir; analizar y escalar.
+
+ SOC             ¿Qué es MITRE ATT&CK?        Catálogo de técnicas y tácticas.
+
+
+   EN LA ENTREVISTA · Presentación honesta
+   “Estou me preparando para atuar em TI, com laboratórios de redes, Windows, Linux,
+   monitoramento e análise de logs. Tenho experiência de trabalho em equipe e estou
+   construindo um portfólio técnico.”
+
+
+
+
+Portafolio · Empleo N1                                                                      Página 9
+08. Plan de búsqueda y control
+semanal
+Comienza a buscar desde la Fase 1. No hay que esperar a completar las doce semanas.
+Adapta el CV a las tareas de cada vacante y prioriza aprendizaje y sostenibilidad.
+
+ Día                     Acción corta
+
+ Lunes                   Revisar 3-5 vacantes y extraer requisitos repetidos
+
+ Martes                  Mejorar una evidencia del portafolio
+
+ Miércoles               Enviar candidaturas adaptadas y registrar fecha
+
+ Jueves                  Ensayar entrevista en portugués
+
+ Viernes                 Revisar seguimiento y brechas
+
+ Sábado                  Laboratorio pendiente y repaso
+
+
+
+Búsquedas sugeridas en portugués
+• Analista de Suporte N1 / Assistente de TI / Service Desk / Help Desk remoto.
+• Analista de NOC Junior / Monitoramento de Redes / Operador NOC.
+• Analista de SOC Junior / Analista de Segurança da Informação Junior.
+• Soporte técnico de aplicaciones/APIs junior (ruta opcional si aparecen oportunidades
+   afines).
+
+   TIP · Meta de salario
+   Usa tu objetivo personal de R$2.600 o más y evalúa ofertas desde aproximadamente
+   R$2.300 según beneficios, horario, transporte, crecimiento y salario neto. No son
+   estimaciones del mercado actual.
+
+
+   PRÁCTICA · Evidencia semanal
+   Registra candidaturas, respuestas, entrevistas y brechas observadas. Ajusta el plan
+   según datos reales.
+
+
+
+
+Portafolio · Empleo N1                                                                   Página 10
+
