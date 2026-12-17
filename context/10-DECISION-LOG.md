@@ -1,0 +1,2 @@
+# Decisiones
+2026-12-17: prioridad estudiar cuanto antes; auditorías avanzadas no bloquean salvo impacto educativo o funcional real. Preservar main y exportación original. Kit visual en rama independiente; HTML solo referencia. Preferencia nativa sin migración inmediata. Nuevas decisiones: fecha, responsable, contexto, alternativas, decisión, consecuencias y estado; no inventar aprobaciones.
