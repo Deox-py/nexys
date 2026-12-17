@@ -1,0 +1,2 @@
+# Coordinación
+Maick decide; Violet supervisa calidad educativa; Muse, Codex y Copilot implementan o revisan según misión vigente. Trabajar en rama propia, no modificar main ni ramas ajenas sin permiso. Registrar SHA, alcance, pruebas reales y pendientes. Resolver conflictos con Maick. No duplicar trabajo ni detener implementación por documentación secundaria.

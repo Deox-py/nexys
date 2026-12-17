@@ -1,0 +1,2 @@
+# Antipatrones
+No crear demos que nunca llegan a la app; no sustituir lecciones por resúmenes; no botones inertes ni progreso ficticio; no revelar causa en práctica autónoma; no duplicar motores; no reescrituras por moda; no auditorías interminables; no inventar pruebas, fechas o porcentajes; no confundir compilación con integración; no bloquear estudio por cosmética.

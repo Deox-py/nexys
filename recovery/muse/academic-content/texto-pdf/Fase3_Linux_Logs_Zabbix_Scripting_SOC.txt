@@ -1,0 +1,1755 @@
+FASE 3 · SEMANAS 7 Y 8
+
+
+
+Linux, logs,
+monitoreo y scripting
+para Soporte y SOC
+Terminal, permisos, lectura de registros, Zabbix y automatización, con
+analogías, laboratorios y un mini caso de incidente
+
+
+
+ Objetivo         Moverte con soltura en Linux, leer logs para encontrar problemas y ataques, montar
+                  monitoreo con Zabbix y automatizar tareas con scripts.
+
+ Ritmo            12 sesiones (6 días por semana) de 2 a 3 horas. Requiere haber hecho las Fases 1 y 2.
+
+ Laboratorio      Tu Kali o Fedora, una VM Linux para Zabbix y un log de práctica que se incluye aquí.
+
+ Con NotebookLM   Cada módulo termina con preguntas para pedirle a NotebookLM un quiz, flashcards o
+                  una explicación distinta.
+
+
+
+
+Imagina que ya conoces la recepción y las oficinas del edificio. Ahora vas a la sala de
+máquinas, donde corre todo sin que nadie lo vea, y a la sala de cámaras, donde se
+vigila que todo siga funcionando.
+Contenido
+Cómo usar esta guía . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+   Mapa de las 2 semanas . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+
+   Cómo sacarle provecho con NotebookLM              . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .4
+
+
+Módulo 1 · Linux básico                  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .5
+   1.1 ¿Qué es Linux y cómo se usa? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+
+   1.2 El sistema de archivos: un árbol . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+
+   1.3 Comandos para moverte y manejar archivos . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+
+   1.4 Permisos y propietarios . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+
+   1.5 Usuarios, grupos y sudo          . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .9
+
+   1.6 Procesos y servicios . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+
+   1.7 Instalar y actualizar programas . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+
+   1.8 Red en Linux: de Windows a Linux           . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+
+   1.9 SSH: entrar a otro equipo de forma segura . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+
+
+Módulo 2 · Leer logs en Linux                    . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+   2.1 Dónde están los logs y cómo se leen . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+
+   2.2 Las herramientas de lectura y la tubería . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+
+   2.3 journalctl: el diario de systemd . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+
+   2.4 Windows y Linux: el mismo diario, otro idioma . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+
+   2.5 Mini caso: ¿qué pasó en el servidor?         . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+
+   2.6 Puente a SOC: patrones que se buscan en un log . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+
+
+Módulo 3 · Monitoreo con Zabbix . . . . . . . . . . . . . . . . . . . . . . . . . 20
+   3.1 Qué es monitorear y para qué sirve . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20
+
+   3.2 Conceptos de Zabbix . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20
+
+   3.3 Versiones y requisitos . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21
+
+   3.4 Laboratorio: tu primer monitoreo . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21
+
+   3.5 Cómo reaccionar a una alerta . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23
+
+
+Módulo 4 · Scripting para soporte y SOC . . . . . . . . . . . . . . . . . . . . . 25
+   4.1 Por qué automatizar . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 25
+
+   4.2 Bash: tu primer script . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 25
+
+   4.3 Python: el mismo análisis, más flexible . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27
+
+   4.4 Buenas prácticas y retos         . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 28
+
+
+Módulo 5 · Portugués, entrevista y salida de la Fase 3 . . . . . . . . . . . . . . 29
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                                       Página 2
+   5.1 Vocabulario . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29
+
+   5.2 Preguntas de entrevista . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29
+
+   5.3 Quiz de 20 preguntas . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 31
+
+   5.4 Checklist para dar la Fase 3 por terminada . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32
+
+   5.5 Recursos para profundizar              . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                                           Página 3
+Cómo usar esta guía
+Mismo formato de las fases anteriores: analogía, concepto, ejemplo y práctica. Esta fase
+tiene más comandos que las otras, y cada uno va en su propio bloque para que lo copies fácil.
+Una regla: escríbelos tú en lugar de pegarlos. Tus dedos aprenden más que tus ojos.
+
+
+
+Mapa de las 2 semanas
+ Semana                        Día        Tema                                              Sección
+
+ 7 · Linux y logs              1          Qué es Linux, archivos y comandos básicos         1.1 a 1.3
+
+                               2          Permisos, usuarios y grupos                       1.4 y 1.5
+
+                               3          Procesos, servicios y paquetes                    1.6 y 1.7
+
+                               4          Red en Linux y SSH                                1.8 y 1.9
+
+                               5          Leer logs: herramientas y tubería                 2.1 y 2.2
+
+                               6          journalctl, comparación con Windows y mini caso   2.3 a 2.6
+
+ 8 · Zabbix y scripting        1          Qué es monitoreo y conceptos de Zabbix            3.1 a 3.3
+
+                               2          Laboratorio de Zabbix (instalación)               3.4
+
+                               3          Agente, alertas y cómo reaccionar                 3.4 y 3.5
+
+                               4          Bash: tu primer script                            4.1 y 4.2
+
+                               5          Python y ejercicios                               4.3 a 4.5
+
+                               6          Simulacro de entrevista, quiz y checklist         Módulo 5
+
+
+
+
+Cómo sacarle provecho con NotebookLM
+   TIP · NotebookLM
+   NotebookLM responde con base en los documentos que subes, así que este PDF funciona
+   bien como fuente. Úsalo después de leer cada módulo, no antes.
+   1) Sube el PDF como fuente. 2) Pídele un quiz del módulo que acabas de leer y que te corrija. 3)
+   Pídele que te explique con otra analogía lo que no entendiste. 4) Genera tarjetas (flashcards) con
+   los comandos y sus parámetros. 5) Si algo no está en el PDF, te lo dirá: ahí es donde debes
+   investigar o preguntarme a mí.
+   Importante: NotebookLM sirve para repasar, pero no ejecuta comandos ni reemplaza el
+   laboratorio. Lo que no practicas en tu terminal, no lo sabes todavía.
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                             Página 4
+Módulo 1 · Linux básico
+Linux mueve casi todos los servidores, la nube y las herramientas de seguridad. Un analista SOC
+pasa buena parte del día en una terminal. Ya usas Kali y Fedora, así que esta parte consiste en
+ordenar lo que ya tocaste y entender el porqué.
+
+
+
+1.1 ¿Qué es Linux y cómo se usa?
+   IMAGINA QUE...
+   Windows es la recepción y las oficinas del edificio: ventanas, botones, todo a la vista. Linux en
+   un servidor es la sala de máquinas: sin ventanas, todo se maneja con órdenes escritas. No es
+   más difícil, solo es otro idioma.
+
+
+ Concepto                         Qué es
+
+ Kernel                           El núcleo del sistema. Linux es técnicamente solo el kernel.
+
+ Distribución                     Linux + herramientas + instalador. Ejemplos: Ubuntu, Debian, Kali, Fedora, Red
+                                  Hat.
+
+ Familia Debian                   Ubuntu, Debian y Kali. Instalan programas con apt.
+
+ Familia Red Hat                  Fedora, RHEL, Rocky y AlmaLinux. Instalan programas con dnf.
+
+ Shell (Bash)                     El programa que interpreta lo que escribes en la terminal.
+
+El prompt de la terminal te dice quién eres y dónde estás: usuario@equipo:~$. El ~ es tu carpeta
+personal y el $ indica que eres un usuario normal. Si ves #, eres root (administrador total), y ahí
+un error cuesta caro.
+
+
+
+1.2 El sistema de archivos: un árbol
+   IMAGINA QUE...
+   Un árbol que empieza en una sola raíz ("/"). No existen C: ni D:; todo, incluso un USB, cuelga de
+   ese árbol en alguna rama.
+
+
+
+                                                           / (raíz)
+
+
+
+
+        /home                  /etc               /var                  /tmp             /usr                    /root
+
+  carpetas de usuarios      configuración     datos variables         temporales      programas            carpeta del admin
+
+
+
+                         /home/ana/                  /etc/ssh/sshd_config             /var/log/auth.log
+                  Documentos, Descargas                configuración de SSH          quién entró y quién falló
+
+
+
+
+En Linux no hay C: ni D:. Todo cuelga de un solo árbol que empieza en "/".
+Los directorios que más vas a usar como analista: /etc (configuración) y /var/log (registros).
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                                            Página 5
+ Directorio                    Qué hay ahí                             Por qué te importa
+
+ /home                         Carpeta personal de cada usuario        Donde trabajas y donde quedan los
+                                                                       archivos de las personas
+
+ /root                         Carpeta personal del administrador      Solo accesible con permisos de admin
+
+ /etc                          Archivos de configuración del sistema   Aquí se cambia casi todo (SSH, usuarios,
+                                                                       servicios)
+
+ /var/log                      Registros (logs)                        Lo primero que miras en una
+                                                                       investigación
+
+ /tmp                          Archivos temporales                     Lugar favorito del malware para
+                                                                       esconderse
+
+ /usr y /bin                   Programas y comandos                    Que alguien los modifique es una alarma
+
+ /proc y /dev                  Información viva del sistema y          No son archivos reales, el sistema los
+                               dispositivos                            genera
+
+Ruta absoluta empieza en "/" (/etc/ssh/sshd_config) y funciona desde cualquier lugar. Ruta
+relativa parte de donde estás (../ana/Documentos). Atajos: . es aquí, .. es la carpeta de arriba
+y ~ es tu carpeta personal.
+
+
+
+1.3 Comandos para moverte y manejar archivos
+Dónde estoy:
+
+  BASH
+
+  pwd
+
+Lista el contenido. -l da el detalle (permisos, dueño, tamaño) y -a incluye los archivos ocultos
+(los que empiezan con punto):
+
+  BASH
+
+  ls -la
+
+Entra a una carpeta, vuelve a la anterior y vuelve a tu carpeta personal:
+
+  BASH
+
+  cd /var/log
+
+  BASH
+
+  cd ..
+
+  BASH
+
+  cd ~
+
+Crea carpetas. -p crea también las carpetas intermedias si no existen. Crea un archivo vacío:
+
+  BASH
+
+  mkdir -p ~/lab/logs
+
+  BASH
+
+  touch ~/lab/notas.txt
+
+Copia, mueve o renombra. -r copia carpetas completas:
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                                Página 6
+  BASH
+
+  cp -r ~/lab ~/lab_copia
+
+  BASH
+
+  mv ~/lab/notas.txt ~/lab/notas_viejas.txt
+
+Borra. -r permite borrar carpetas. No hay papelera: lo que borras se pierde.
+
+  BASH
+
+  rm -r ~/lab_copia
+
+
+   CUIDADO
+   Nunca ejecutes rm -rf / ni comandos de internet que no entiendas. -f fuerza el borrado sin
+   preguntar. Si alguien te pasa un comando con sudo y no sabes qué hace cada parte, no lo
+   corras.
+
+
+Lee archivos. cat muestra todo, less permite desplazarte (sales con la tecla q), head y tail
+muestran el inicio y el final. -n 20 indica 20 líneas:
+
+  BASH
+
+  cat ~/lab/notas_viejas.txt
+
+  BASH
+
+  less /var/log/syslog
+
+  BASH
+
+  tail -n 20 /var/log/syslog
+
+Sigue un log en vivo, mientras se va escribiendo (-f = follow). Sales con Ctrl + C:
+
+  BASH
+
+  tail -f /var/log/syslog
+
+Cuenta las líneas de un archivo y busca archivos por nombre (-name admite comodines):
+
+  BASH
+
+  wc -l /var/log/syslog
+
+  BASH
+
+  find /var/log -name "*.log"
+
+
+   TIP
+   Tres atajos que ahorran horas: Tab autocompleta nombres, la flecha arriba recupera
+   comandos anteriores y man comando (o comando --help) muestra el manual. Si no sabes cómo
+   se usa algo, pregunta primero a la propia terminal.
+
+
+
+   PRÁCTICA
+   Crea esta estructura sin copiar y pegar: ~/lab/logs y dentro un archivo prueba.txt. Cópiala,
+   renómbrala, bórrala. Luego vuelve a tu carpeta personal con un solo comando y comprueba
+   dónde estás con pwd.
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                  Página 7
+1.4 Permisos y propietarios
+     IMAGINA QUE...
+     La llave de tu casa tiene tres juegos: una para ti (dueño), otra para tu familia (grupo) y otra
+     para las visitas (otros). Para cada juego decides si pueden mirar (r), escribir (w) o entrar y
+     ejecutar (x).
+
+
+Mira los permisos de un archivo con ls -l. Una línea se lee así:
+
+     CÓMO LEERLO
+
+     -rwxr-xr-- 1 ana devs 2048 nov 18 10:00               script.sh
+     │└┬┘└┬┘└┬┘     │    │
+     │ │ │ │        │    └ grupo dueño
+     │ │ │ │        └ usuario dueño
+     │ │ │ └ otros: solo lectura (r--)
+     │ │ └ grupo: leer y ejecutar (r-x)
+     │ └ dueño: leer, escribir y ejecutar (rwx)
+     └ tipo: - archivo, d carpeta, l enlace
+
+
+ Letra           Valor            Significa en un archivo                  En una carpeta
+
+ r               4                Leer                                     Listar su contenido
+
+ w               2                Modificar                                Crear y borrar archivos dentro
+
+ x               1                Ejecutar como programa                   Entrar en ella
+
+Se suman: rwx = 4 + 2 + 1 = 7, r-x = 4 + 1 = 5, r-- = 4. Con tres números defines dueño,
+grupo y otros.
+
+ Modo                Significa                                         Uso típico
+
+ 755                 Dueño todo, los demás leen y ejecutan             Programas y scripts
+
+ 644                 Dueño lee y escribe, los demás solo leen          Archivos normales
+
+ 600                 Solo el dueño lee y escribe                       Claves privadas SSH, archivos secretos
+
+ 700                 Solo el dueño, con acceso total                   Carpetas privadas (como ~/.ssh)
+
+ 777                 Todos pueden todo                                 Casi nunca. Es una bandera roja
+
+Cambia los permisos con chmod. Con números, o con letras (u dueño, g grupo, o otros, + agrega, -
+quita):
+
+     BASH
+
+     chmod 640 ~/lab/notas_viejas.txt
+
+     BASH
+
+     chmod u+x ~/lab/script.sh
+
+Cambia el dueño y el grupo (necesita sudo):
+
+     BASH
+
+     sudo chown ana:devs ~/lab/notas_viejas.txt
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                                 Página 8
+   PUENTE A SOC
+   Los permisos SUID hacen que un programa corra con los permisos de su dueño (root, por
+   ejemplo). Un SUID inesperado es una forma clásica de escalar privilegios. Los analistas listan los
+   archivos SUID y buscan alguno fuera de lo normal:
+       BASH
+
+       find / -perm -4000 -type f 2>/dev/null
+
+
+   -perm -4000 busca el permiso SUID, -type f solo archivos y 2>/dev/null descarta los mensajes
+   de error.
+
+
+
+
+1.5 Usuarios, grupos y sudo
+• /etc/passwd lista las cuentas (no guarda contraseñas, aunque el nombre engañe).
+• /etc/shadow guarda los hashes de las contraseñas. Solo root puede leerlo. Que alguien lo lea
+  es una alerta.
+• /etc/group lista los grupos y sus miembros.
+• sudo te da permisos de administrador solo para un comando. Es mejor que trabajar como
+  root: deja registro y limita el daño.
+Quién eres, a qué grupos perteneces y quién está conectado:
+
+  BASH
+
+  id
+
+  BASH
+
+  who
+
+Los últimos inicios de sesión (-n 10 limita a 10):
+
+  BASH
+
+  last -n 10
+
+Practica con un usuario de laboratorio. -m crea su carpeta personal y -s define su shell:
+
+  BASH
+
+  sudo useradd -m -s /bin/bash prueba1
+
+  BASH
+
+  sudo passwd prueba1
+
+Agrégalo al grupo de administradores. El grupo se llama sudo en Debian, Ubuntu y Kali, y wheel
+en Fedora y Red Hat. -aG agrega sin quitar los demás grupos (sin la -a los reemplaza):
+
+  BASH (FEDORA)
+
+  sudo usermod -aG wheel prueba1
+
+  BASH (KALI, DEBIAN, UBUNTU)
+
+  sudo usermod -aG sudo prueba1
+
+Al terminar, bórralo con su carpeta (-r):
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                      Página 9
+  BASH
+
+  sudo userdel -r prueba1
+
+
+   IMAGINA QUE...
+   sudo es como pedirle al guardia que te abra una sola puerta y anote quién la pidió. Ser root
+   es llevar el llavero maestro del edificio todo el día: práctico, pero si lo pierdes o alguien te lo roba,
+   el desastre es total.
+
+
+
+
+1.6 Procesos y servicios
+   IMAGINA QUE...
+   Un proceso es una persona trabajando ahora mismo. Un servicio es el personal de
+   mantenimiento que siempre está de turno aunque nadie lo llame (el servidor web, SSH).
+   systemd es el jefe de personal: decide quién arranca, quién se detiene y quién se reinicia si se
+   cae.
+
+
+Lista los procesos. a todos los usuarios, u formato con dueño y consumo y x los que no tienen
+terminal. Con | head ves solo las primeras líneas:
+
+  BASH
+
+  ps aux | head
+
+Monitor en vivo de procesos (sales con q):
+
+  BASH
+
+  top
+
+Cierra un proceso por su número (PID). Primero con amabilidad, y solo si no responde, a la fuerza:
+
+  BASH
+
+  kill 1234
+
+  BASH
+
+  kill -9 1234
+
+Gestiona servicios con systemctl. En Fedora el servicio SSH se llama sshd; en Debian y Kali, ssh:
+
+  BASH
+
+  systemctl status ssh
+
+  BASH
+
+  sudo systemctl restart ssh
+
+  BASH
+
+  sudo systemctl enable --now ssh
+
+enable hace que arranque solo al encender y --now lo inicia de una vez. Y para ver todos los
+servicios activos:
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                          Página 10
+  BASH
+
+  systemctl list-units --type=service --state=running
+
+
+   PUENTE A SOC
+   Un servicio nuevo que nadie instaló, o un proceso con nombre raro corriendo desde /tmp, es un
+   indicio típico de compromiso. Saber qué servicios son normales te permite notar el que no lo es.
+
+
+
+
+1.7 Instalar y actualizar programas
+Cada familia tiene su gestor de paquetes. Actualiza primero la lista de programas disponibles y
+luego instala:
+
+  KALI, DEBIAN, UBUNTU
+
+  sudo apt update
+
+  KALI, DEBIAN, UBUNTU
+
+  sudo apt install htop
+
+  FEDORA
+
+  sudo dnf install htop
+
+
+   CUIDADO
+   Instala solo desde los repositorios oficiales de tu distribución o del fabricante. Las
+   instrucciones que dicen descargar un script y ejecutarlo directamente con permisos de
+   administrador son una vía común para instalar malware.
+
+
+
+
+1.8 Red en Linux: de Windows a Linux
+ En Windows                            En Linux                 Para qué
+
+ ipconfig /all                         ip a y ip route          Ver IP, interfaces y gateway
+
+ ping                                  ping -c 4 destino        -c indica cuántos paquetes (en Linux
+                                                                ping no se detiene solo)
+
+ tracert                               traceroute               Ruta hasta el destino
+
+ nslookup                              dig o nslookup           Consultar DNS
+
+ arp -a                                ip neigh                 Ver las MAC vecinas
+
+ netstat -ano                          ss -tulpn                Puertos y conexiones
+
+ tasklist                              ps aux                   Procesos
+
+ findstr                               grep                     Buscar texto
+
+ type                                  cat                      Mostrar un archivo
+
+ dir                                   ls -la                   Listar archivos
+
+Muestra tus direcciones y tu tabla de rutas:
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                    Página 11
+  BASH
+
+  ip a
+
+  BASH
+
+  ip route
+
+Ve qué puertos están escuchando en tu equipo y qué programa los abrió. -t TCP, -u UDP, -l
+solo los que escuchan, -p muestra el proceso y -n usa números. Con sudo ves los procesos de
+todos los usuarios:
+
+  BASH
+
+  sudo ss -tulpn
+
+Consulta DNS (+short deja solo la respuesta) y mira las cabeceras de una web (-I):
+
+  BASH
+
+  dig google.com +short
+
+  BASH
+
+  curl -I https://example.com
+
+
+   PUENTE A SOC
+   Revisar qué puertos escuchan es auditoría básica: si en un servidor aparece un puerto abierto
+   que nadie reconoce, hay que averiguar qué proceso lo abrió y por qué.
+
+
+
+
+1.9 SSH: entrar a otro equipo de forma segura
+   IMAGINA QUE...
+   SSH con claves funciona como una cerradura y su llave. Colocas la cerradura (clave pública) en
+   el servidor y guardas la llave (clave privada) solo tú. Nadie necesita conocer tu contraseña; basta
+   con que la llave abra la cerradura. Si alguien copia tu llave privada, entra como tú, así que la
+   tratas como un secreto.
+
+
+Conéctate a otro equipo (usuario e IP; el puerto por defecto es el 22):
+
+  BASH
+
+  ssh usuario@192.168.1.50
+
+Crea un par de claves. -t ed25519 elige el tipo moderno y -C es un comentario para identificarla:
+
+  BASH
+
+  ssh-keygen -t ed25519 -C "laboratorio"
+
+Copia la clave pública al servidor (te pedirá la contraseña una vez):
+
+  BASH
+
+  ssh-copy-id usuario@192.168.1.50
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                     Página 12
+ Buena práctica                                     Dónde se configura
+
+ No permitir entrar como root directamente          En /etc/ssh/sshd_config: PermitRootLogin no
+
+ Desactivar contraseñas y usar solo claves          En /etc/ssh/sshd_config: PasswordAuthentication no
+
+ Permisos correctos en las claves                   Carpeta ~/.ssh en 700 y claves privadas en 600
+
+ Reiniciar SSH tras los cambios                     sudo systemctl restart ssh
+
+
+   CUIDADO
+   Antes de desactivar las contraseñas en un servidor, comprueba que tu clave funciona desde
+   otra sesión abierta. Si la desactivas sin probar, puedes dejarte fuera.
+
+
+
+   PUENTE A SOC
+   Los servidores con SSH expuesto a Internet reciben intentos de fuerza bruta constantemente. En
+   la siguiente sección verás cómo se ven esos intentos en el log y cómo contarlos.
+
+
+
+   TIP · NotebookLM
+   Después de leer este módulo, súbelo como fuente y pídele a NotebookLM, por ejemplo:
+   • "Hazme un quiz de 10 preguntas sobre permisos de Linux y corrígeme."
+   • "Explícame chmod 755 con una analogía distinta a la de las llaves."
+   • "Crea flashcards con los comandos del Módulo 1: el comando de un lado y qué hace del otro."
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                       Página 13
+Módulo 2 · Leer logs en Linux
+Esta es la habilidad más importante de la fase y la base del trabajo de un analista SOC: abrir
+un registro con miles de líneas y encontrar en minutos lo que importa.
+
+
+
+2.1 Dónde están los logs y cómo se leen
+   IMAGINA QUE...
+   Los logs son el diario del servidor. Cada vez que alguien entra, falla una contraseña, instala
+   algo o se reinicia un servicio, el sistema lo anota con fecha, hora y quién lo hizo. Un analista es el
+   que lee ese diario buscando algo extraño.
+
+
+ Archivo                                      Qué guarda                                   En qué distribuciones
+
+ /var/log/auth.log                            Autenticación: SSH, sudo, inicios de         Debian, Ubuntu, Kali
+                                              sesión
+
+ /var/log/secure                              Lo mismo que auth.log                        Red Hat, RHEL, algunas
+                                                                                           Fedora
+
+ /var/log/syslog o                            Mensajes generales del sistema               Debian/Ubuntu y Red Hat
+ /var/log/messages                                                                         respectivamente
+
+ /var/log/kern.log                            Mensajes del kernel y hardware               Debian y derivadas
+
+ /var/log/apache2/,                           Accesos y errores de servidores web          Donde esté instalado el
+ /var/log/nginx/                                                                           servidor web
+
+ journald (journalctl)                        Diario centralizado de systemd               Casi todas. En Fedora
+                                                                                           moderna es la fuente
+                                                                                           principal
+
+
+   CUIDADO
+   En Fedora es normal que no exista /var/log/auth.log. Ahí los eventos de SSH y sudo se
+   consultan con journalctl (sección 2.3). Si el archivo no existe, no es que no haya registros:
+   están en otro lado.
+
+
+
+Anatomía de una línea de log
+  UNA LÍNEA DE AUTH.LOG
+
+  Nov 19 03:12:45 srv sshd[2212]: Failed password for root from 203.0.113.45 port 51141 ssh2
+
+
+ Parte                                    Qué es
+
+ Nov 19 03:12:45                          Cuándo: fecha y hora del evento
+
+ srv                                      Dónde: el nombre del equipo que lo registró
+
+ sshd[2212]                               Quién lo escribió: el programa (sshd, el servicio SSH) y su número de
+                                          proceso (PID)
+
+ Failed password for root                 Qué pasó: contraseña fallida del usuario root, desde la IP 203.0.113.45,
+ from 203.0.113.45 port                   puerto de origen 51141, protocolo SSH
+ 51141 ssh2
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                                   Página 14
+Todo log sigue la misma lógica: cuándo, dónde, quién lo escribió y qué pasó. Aquí: el 19 de
+noviembre a las 3:12, el equipo "srv", el servicio SSH, anotó una contraseña fallida del usuario
+root desde la IP 203.0.113.45.
+
+
+
+2.2 Las herramientas de lectura y la tubería
+   IMAGINA QUE...
+   Una cadena de montaje. Cada estación hace una sola tarea (filtrar, extraer, ordenar, contar) y
+   le pasa el producto a la siguiente. La cinta transportadora entre estaciones es el símbolo |, que se
+   llama tubería (pipe).
+
+
+
+
+       log                   grep                awk                 sort                uniq -c              sort -nr
+    el archivo             solo líneas         saca la IP            agrupa               cuenta               ordena
+
+
+
+
+                 Cada herramienta hace una sola cosa y le pasa el resultado a la siguiente con la tubería |
+
+
+
+ Herramienta             Qué hace                              Parámetros que debes conocer
+
+ grep                    Filtra líneas que contienen un        -i ignora mayúsculas · -v excluye · -c cuenta · -n
+                         texto                                 numera líneas · -E expresiones regulares · -A 2 / -B 2
+                                                               líneas después o antes
+
+ awk                     Extrae columnas (campos               '{print $1}' primer campo · $NF último · $(NF-3) tres
+                         separados por espacio)                antes del último
+
+ cut                     Corta columnas por un                 -d' ' delimitador · -f3 campo 3
+                         delimitador
+
+ sort                    Ordena líneas                         -n numérico · -r inverso · -u elimina duplicados
+
+ uniq                    Colapsa líneas repetidas              -c cuenta cuántas veces. Se usa después de sort
+                         consecutivas
+
+ wc                      Cuenta líneas, palabras o bytes       -l solo líneas
+
+ head y tail             Primeras o últimas líneas             -n 10 cantidad · tail -f en vivo
+
+
+   PRÁCTICA
+   Crea tu log de práctica. Este comando guarda en un archivo un log de ejemplo con datos
+   ficticios (las IP son de rangos reservados para documentación). Pega el bloque completo; todo lo
+   que va entre las dos líneas EOF se escribe en el archivo:
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                                      Página 15
+  BASH
+
+  cat > ~/muestra.log << 'EOF'
+  Nov 19 03:12:41 srv sshd[2210]: Failed password for invalid user admin from 203.0.113.45 port 51122 ssh2
+  Nov 19 03:12:43 srv sshd[2210]: Failed password for invalid user test from 203.0.113.45 port 51130 ssh2
+  Nov 19 03:12:45 srv sshd[2212]: Failed password for root from 203.0.113.45 port 51141 ssh2
+  Nov 19 03:12:47 srv sshd[2212]: Failed password for root from 203.0.113.45 port 51150 ssh2
+  Nov 19 03:13:02 srv sshd[2220]: Failed password for invalid user oracle from 198.51.100.7 port 40022 ssh2
+  Nov 19 03:13:09 srv sshd[2224]: Failed password for ana from 192.0.2.15 port 49210 ssh2
+  Nov 19 03:13:15 srv sshd[2224]: Accepted password for ana from 192.0.2.15 port 49212 ssh2
+  Nov 19 03:14:00 srv sshd[2230]: Accepted publickey for deploy from 192.0.2.88 port 50200 ssh2
+  Nov 19 03:20:31 srv sudo: ana : TTY=pts/0 ; PWD=/home/ana ; USER=root ; COMMAND=/bin/cat /etc/shadow
+  Nov 19 03:21:10 srv useradd[2301]: new user: name=backup2, UID=1002, GID=1002
+  Nov 19 03:21:30 srv usermod[2310]: add 'backup2' to group 'sudo'
+  Nov 19 03:25:02 srv sshd[2330]: Failed password for root from 203.0.113.45 port 51300 ssh2
+  EOF
+
+
+Comprueba que quedó bien (debe decir 12 líneas):
+
+  BASH
+
+  wc -l ~/muestra.log
+
+
+Preguntas guiadas
+Pregunta 1: ¿cuántas contraseñas fallidas hay? -c cuenta las líneas que coinciden:
+
+  BASH
+
+  grep -c "Failed password" ~/muestra.log
+
+Pregunta 2: ¿qué IP originó los fallos y cuántos cada una? Esta es la tubería del diagrama:
+
+  BASH
+
+  grep "Failed password" ~/muestra.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -nr
+
+Qué hace cada parte: grep se queda solo con los fallos; awk imprime el campo que está 3
+posiciones antes del final (la IP, porque la línea termina en "from IP port N ssh2"); sort junta las IP
+iguales; uniq -c las cuenta; y sort -nr las ordena de mayor a menor número.
+
+Pregunta 3: ¿quién consiguió entrar?
+
+  BASH
+
+  grep "Accepted" ~/muestra.log
+
+Pregunta 4: ¿pasó algo más allá del SSH? Filtra los eventos de sudo y de cuentas:
+
+  BASH
+
+  grep -E "sudo|useradd|usermod" ~/muestra.log
+
+-E activa expresiones regulares y el símbolo | dentro de las comillas significa "o": busca
+cualquiera de las tres palabras.
+
+   TIP
+   Respuestas: 1) 7 fallos. 2) 203.0.113.45 con 5; 198.51.100.7 y 192.0.2.15 con 1 cada una. 3)
+   Entró ana con contraseña y deploy con clave pública. 4) ana usó sudo para leer /etc/shadow y
+   luego se creó el usuario backup2 y se le dio acceso a sudo. Fíjate: la pregunta 4 es mucho más
+   importante que las otras tres.
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                             Página 16
+2.3 journalctl: el diario de systemd
+Los eventos de un servicio. -u indica la unidad (servicio) y --since limita desde cuándo:
+
+  BASH
+
+  journalctl -u ssh --since "1 hour ago"
+
+Solo los errores desde el último arranque. -p err filtra por prioridad (error o peor) y -b es el
+arranque actual:
+
+  BASH
+
+  journalctl -p err -b
+
+Los últimos 50 eventos, y seguimiento en vivo (Ctrl + C para salir):
+
+  BASH
+
+  journalctl -n 50
+
+  BASH
+
+  journalctl -f
+
+Un rango de tiempo exacto, por ejemplo el de un incidente:
+
+  BASH
+
+  journalctl --since "2026-11-19 03:00" --until "2026-11-19 04:00"
+
+Los logs rotados (viejos) quedan comprimidos con .gz. zgrep busca dentro sin descomprimir. Y
+lastb lista los inicios de sesión fallidos:
+
+  BASH
+
+  zgrep "Failed password" /var/log/auth.log.2.gz
+
+  BASH
+
+  sudo lastb | head
+
+
+
+2.4 Windows y Linux: el mismo diario, otro idioma
+ Qué ocurrió                              Windows (Fase 1 y 2)   Linux
+
+ Inicio de sesión fallido                 Evento 4625            Failed password (auth.log o journalctl)
+
+ Inicio de sesión correcto                Evento 4624            Accepted password o Accepted publickey
+
+ Cuenta creada                            Evento 4720            useradd: new user
+
+ Alguien se dio permisos de               Evento 4732 (grupo)    usermod: add to group sudo o wheel
+ admin
+
+ Privilegios altos usados                 Evento 4672            Líneas de sudo con COMMAND=
+
+ Servicio nuevo instalado                 Evento 7045            Nueva unidad en systemd
+
+ Log borrado                              Evento 1102            Archivo de log vacío o truncado
+
+ Cuenta bloqueada                         Evento 4740            pam_faillock o fail2ban
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                         Página 17
+2.5 Mini caso: ¿qué pasó en el servidor?
+   CASO REAL
+   Imagina que recibes la alerta "actividad inusual en srv" y abres tu muestra.log. Reconstruye
+   la historia en orden de hora:
+   03:12 a 03:25. La IP 203.0.113.45 prueba usuarios como admin, test y root. Son 5 fallos en
+   pocos minutos, con nombres típicos: fuerza bruta (MITRE T1110). Importante: en este log no
+   consigue entrar.
+   03:13. ana falla una contraseña y a los 6 segundos entra desde 192.0.2.15. Un solo error
+   seguido de un éxito es normal.
+   03:20. ana usa sudo para leer /etc/shadow (archivo de hashes: MITRE T1003.008).
+   03:21. Se crea el usuario backup2 y se le da acceso a sudo (MITRE T1136 y persistencia con
+   privilegios).
+
+
+
+   CONCEPTO CLAVE
+   Lo que los datos dicen y lo que NO dicen. Dicen que una cuenta con acceso hizo cosas muy
+   sospechosas en 10 minutos. No dicen que ana sea una persona maliciosa: su cuenta pudo estar
+   comprometida, o ella pudo estar haciendo una tarea de administración no documentada.
+   Tampoco prueban que la IP de fuerza bruta esté relacionada con lo que hizo ana. Un buen N1 no
+   acusa: reúne evidencia y escala.
+
+
+
+   PRÁCTICA
+   Tu ticket de escalamiento. Escribe en 8 líneas, con la plantilla de la Fase 1: qué viste (hora y
+   usuario), qué verificaste, qué no puedes confirmar, qué cuentas e IP están involucradas, qué
+   acción recomiendas (por ejemplo, revisar con ana si hizo esas acciones y deshabilitar backup2
+   mientras se valida) y a quién escalas. Léelo en voz alta como si se lo explicaras a tu jefe.
+
+
+
+
+2.6 Puente a SOC: patrones que se buscan en un log
+ Patrón                                       Qué significa               Dónde se ve
+
+ Muchos fallos desde una IP                   Fuerza bruta                Failed password / 4625 con la misma IP
+
+ Un fallo por cuenta, muchas                  Rociado de contraseñas      Fallos repartidos por usuarios
+ cuentas, misma IP
+
+ Éxito tras muchos fallos                     Posible acceso conseguido   Failed ... luego Accepted del mismo
+                                                                          origen
+
+ Entradas en horas raras o desde              Posible cuenta robada       Hora y geolocalización de la IP
+ otro país
+
+ Cuenta nueva con permisos altos              Persistencia                useradd, usermod, 4720, 4732
+
+ Lectura de archivos de                       Robo de credenciales        sudo cat /etc/shadow
+ credenciales
+
+ Logs borrados o vacíos                       Intento de borrar huellas   Archivo truncado, 1102
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                                 Página 18
+   PUENTE A SOC
+   Un indicador de compromiso (IoC) es una pista concreta: una IP maliciosa, un archivo raro, un
+   usuario nuevo. Un falso positivo es una alerta que parece ataque pero no lo es (ana tecleó mal
+   su contraseña). Tu trabajo como N1 es distinguirlos con evidencia y documentar por qué.
+
+
+
+   TIP · NotebookLM
+   Después de leer este módulo, súbelo como fuente y pídele a NotebookLM, por ejemplo:
+   • "Dame 5 líneas de log inventadas y pídeme que diga si es ataque o falso positivo, y corrígeme."
+   • "Explica la tubería grep, awk, sort, uniq con una analogía diferente."
+   • "Hazme un mini caso de log con una historia distinta y deja que yo escriba el ticket de
+   escalamiento."
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                    Página 19
+Módulo 3 · Monitoreo con Zabbix
+3.1 Qué es monitorear y para qué sirve
+   IMAGINA QUE...
+   El tablero de un avión. El piloto no revisa el motor con la mano: mira indicadores de temperatura,
+   combustible y presión, y si uno sale de su rango, suena una alarma. Monitorear es poner
+   indicadores a tus servidores y redes para enterarte del problema antes de que te llame el
+   usuario.
+
+
+                        NOC (centro de operaciones de red)                      SOC (centro de operaciones de
+                                                                                seguridad)
+
+ Pregunta               ¿Está funcionando y rinde bien?                         ¿Es seguro? ¿Hay alguien atacando?
+
+ Mira                   Disponibilidad, CPU, memoria, disco, red                Intentos de acceso, malware,
+                                                                                comportamientos raros
+
+ Herramientas           Zabbix, Nagios, PRTG, Grafana                           SIEM (Wazuh, Splunk), EDR
+
+ Alerta típica          "Disco al 95%"                                          "500 logins fallidos desde una IP"
+
+Muchas vacantes N1 son en realidad de NOC o con monitoreo (como la de TLD Teledata). Es una
+puerta excelente: aprendes a leer alertas, a priorizar y a escalar, que es exactamente lo que se
+hace en un SOC.
+
+
+
+3.2 Conceptos de Zabbix
+
+
+      EQUIPO VIGILADO                                SERVIDOR ZABBIX                                       ALERTA
+                                    puerto 10051                                      trigger
+              Agent 2                                   guarda y evalúa                               correo, chat, ticket
+
+        mide CPU, RAM, disco                         compara con los triggers                      avisa a quien está de turno
+
+
+
+
+                        El agente escucha en el puerto 10050 (modo pasivo) y el servidor en el 10051.
+                                       Sensor (item) → condición (trigger) → aviso (acción)
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                                             Página 20
+ Concepto                   Qué es                                              Analogía
+
+ Host                       Un equipo vigilado (servidor, router, PC)           El paciente
+
+ Item                       Una métrica concreta (uso de CPU, espacio           Un sensor del paciente (pulso,
+                            libre)                                              temperatura)
+
+ Trigger                    Una condición sobre un item (CPU > 90% por 5        La alarma que suena al pasar el
+                            minutos)                                            umbral
+
+ Problema (evento)          Lo que aparece cuando un trigger se activa          La alarma sonando
+
+ Template                   Un paquete de items y triggers listo para un tipo   Una plantilla de chequeo médico
+                            de equipo                                           estándar
+
+ Acción                     Qué hacer cuando hay un problema (avisar por        Quién recibe la llamada
+                            correo o chat)
+
+ Agente (Agent 2)           Programa instalado en el equipo que recoge y        El enfermero que toma los datos
+                            envía las métricas
+
+ Severidad                  Importancia del problema: Not classified,           Luz verde, amarilla, naranja o roja
+                            Information, Warning, Average, High, Disaster
+
+
+   CONCEPTO CLAVE
+   Zabbix puede obtener datos de varias formas: con el agente (el más común), por SNMP
+   (routers, switches), por ping o por revisiones HTTP de una web. El agente usa el puerto 10050
+   y el servidor escucha en el 10051.
+
+
+
+
+3.3 Versiones y requisitos
+• Zabbix publicó la versión 8.0 LTS el 5 de noviembre de 2026, y la rama 7.0 LTS sigue
+  recibiendo actualizaciones. La documentación oficial recomienda usar solo versiones LTS en
+  producción.
+• Para aprender, la 7.0 LTS tiene más tutoriales por ahora, y la 8.0 funciona igual para lo básico.
+  Elige una y no mezcles guías de versiones distintas.
+• Un servidor pequeño necesita al menos 2 vCPU y 4 GB de RAM. En un PC de 8 GB funciona
+  para el laboratorio si cierras todo lo demás.
+• El servidor de Zabbix se instala sobre Linux (Ubuntu o Debian son lo más sencillo). Los equipos
+  vigilados pueden ser Linux o Windows.
+• El usuario inicial es Admin con contraseña zabbix. Cámbiala al entrar por primera vez.
+
+
+3.4 Laboratorio: tu primer monitoreo
+   IMAGINA QUE...
+   Vas a montar tu propia sala de cámaras y conectarle un equipo que vigilar. Después vas a
+   provocar un problema a propósito para ver sonar la alarma.
+
+
+1. Prepara una VM Linux (Ubuntu o Debian) con 2 vCPU y 4 GB de RAM. Será el servidor.
+2. Instala Zabbix con el asistente oficial de la página de descargas de zabbix.com: eliges
+   versión, sistema operativo, base de datos y servidor web, y te genera los comandos exactos.
+   Así evitas copiar comandos de una versión distinta a la tuya.
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                                 Página 21
+3. Entra a la interfaz web en el navegador (http://IP-DEL-SERVIDOR/zabbix) y completa el
+   instalador. Inicia sesión con Admin y zabbix y cambia la contraseña.
+4. Ve a Monitoring → Hosts: el host "Zabbix server" debe aparecer disponible (verde). Entra a
+   "Latest data" y mira cómo llegan CPU, memoria y disco.
+Agrega un segundo equipo. En la otra máquina (tu Kali, Fedora u otra VM), añade el repositorio
+de Zabbix siguiendo el mismo asistente y instala el agente. Estos comandos son para Debian,
+Ubuntu y Kali:
+
+  BASH
+
+  sudo apt install -y zabbix-agent2
+
+Edita el archivo del agente. Server y ServerActive deben apuntar a la IP del servidor Zabbix, y
+Hostname debe ser el nombre que usarás en la interfaz web:
+
+  BASH
+
+  sudo nano /etc/zabbix/zabbix_agent2.conf
+
+  LÍNEAS A CAMBIAR (CON TUS VALORES)
+
+  Server=192.168.56.10
+  ServerActive=192.168.56.10
+  Hostname=kali-lab
+
+Habilita el agente y comprueba que corre (enable --now lo inicia y lo deja activo al encender):
+
+  BASH
+
+  sudo systemctl enable --now zabbix-agent2
+
+  BASH
+
+  sudo systemctl status zabbix-agent2
+
+5. En la web: Data collection → Hosts → Create host. Pon el mismo nombre que en
+   Hostname, el grupo "Linux servers", agrega una interfaz de tipo Agent con la IP del equipo y
+   asígnale la plantilla Linux by Zabbix agent.
+6. Espera unos minutos hasta que el indicador de disponibilidad del host se ponga verde.
+
+   CUIDADO
+   Si el host no se pone verde, casi siempre es una de tres cosas: el firewall bloquea los puertos
+   10050 o 10051, la IP en Server= está mal escrita, o el Hostname no coincide con el que pusiste
+   en la web. Revisa en ese orden.
+
+
+
+Provoca problemas a propósito
+Prueba 1: agente caído. Detén el agente y espera unos minutos. Debe aparecer un problema
+indicando que el agente no está disponible:
+
+  BASH
+
+  sudo systemctl stop zabbix-agent2
+
+  BASH
+
+  sudo systemctl start zabbix-agent2
+
+Prueba 2: CPU alta. El comando yes escribe sin parar y consume un núcleo. Lánzalo una vez
+por cada núcleo de la VM (& lo deja en segundo plano) y al terminar ciérralos:
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                   Página 22
+  BASH
+
+  yes > /dev/null &
+
+  BASH
+
+  pkill yes
+
+La plantilla trae un trigger de CPU alta que se activa cuando se mantiene por varios minutos. Mira
+la lista de problemas y apunta el nombre exacto, la severidad y la hora de inicio.
+
+
+
+3.5 Cómo reaccionar a una alerta
+   IMAGINA QUE...
+   Una alerta es una luz roja en el tablero. Lo primero no es apagar la luz: es averiguar si hay
+   fuego, si es un sensor dañado o si el motor solo está calentándose un momento.
+
+
+1. Lee la alerta: host, severidad, qué trigger, desde cuándo.
+2. Comprueba si es real entrando al equipo o mirando los últimos datos.
+3. Mira el contexto: ¿hay mantenimiento, un despliegue, una hora de mucha carga?
+4. Actúa según el procedimiento o escala. Reconoce la alerta (Acknowledge) y deja un
+   comentario.
+5. Documenta la causa y la solución.
+
+ Alerta típica                    Causa probable                             Qué verificas
+
+ Disco casi lleno                 Logs grandes, archivos olvidados           df -h y du -sh /var/log/*
+
+ Memoria alta                     Un proceso con fuga o poca RAM             free -h y top
+
+ CPU alta                         Proceso desbocado, carga real o            top y uptime
+                                  minería de criptomonedas
+
+ Agente no disponible             Servicio caído, firewall, equipo apagado   systemctl status zabbix-agent2 y
+                                                                             un ping
+
+ Interfaz de red caída            Cable, switch o configuración              ip a y las luces del puerto
+
+Muestra el espacio de los discos (-h = tamaños legibles) y la memoria:
+
+  BASH
+
+  df -h
+
+  BASH
+
+  free -h
+
+Averigua cuánto ocupan los logs, y mira cuánto lleva encendido el equipo y su carga:
+
+  BASH
+
+  sudo du -sh /var/log/*
+
+  BASH
+
+  uptime
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                                Página 23
+   IMAGINA QUE...
+   La carga (load average) que muestra uptime son tres números: el promedio del último minuto,
+   5 y 15 minutos. Imagina las cajas de un supermercado: si tienes 4 cajeras (núcleos) y la carga es
+   4, todas están ocupadas pero nadie espera. Si es 8, hay cola de gente esperando.
+
+
+
+   PUENTE A SOC
+   Las mismas métricas de salud pueden avisar de un ataque: CPU al 100% a las 3 de la mañana
+   (minería), tráfico de salida enorme (robo de datos), disco lleno por millones de líneas de log
+   (ataque en curso) o un puerto nuevo escuchando. Un SIEM como Wazuh analiza lo que pasa;
+   Zabbix te dice cómo está el sistema. Los dos se complementan.
+
+
+
+   TIP · NotebookLM
+   Después de leer este módulo, súbelo como fuente y pídele a NotebookLM, por ejemplo:
+   • "Hazme preguntas de escenario: te doy una alerta de Zabbix y yo digo qué verificaría."
+   • "Explica la diferencia entre NOC y SOC con un ejemplo de un mismo incidente visto desde cada
+   lado."
+   • "Hazme flashcards con los conceptos de Zabbix: host, item, trigger, template, acción."
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                   Página 24
+Módulo 4 · Scripting para soporte
+y SOC
+4.1 Por qué automatizar
+   IMAGINA QUE...
+   Un robot de cocina. Lo que haces con la mano diez veces, el robot lo hace en segundos y
+   siempre igual. Un script es una receta escrita para que la computadora haga la tarea repetitiva
+   por ti, y tú te dedicas a lo que requiere criterio.
+
+
+
+   CONCEPTO CLAVE
+   Hoy la IA escribe scripts en segundos, y eso es una buena noticia para ti, siempre que
+   entiendas lo que hace cada línea. Úsala como tutora: pídele que explique línea por línea. Nunca
+   ejecutes un script que no sepas leer, y menos con sudo: puede borrar o filtrar datos sin avisar.
+
+
+
+
+4.2 Bash: tu primer script
+• La primera línea #!/bin/bash dice con qué programa se ejecuta.
+• Las variables se asignan sin espacios NOMBRE="valor" y se usan con $NOMBRE.
+• $1, $2 son los argumentos que recibe el script y $0 es su nombre.
+• Un código de salida 0 significa éxito y cualquier otro número, error. Se ve con echo $?.
+• Para ejecutarlo hay que darle permiso: chmod +x script.sh y luego ./script.sh.
+
+Script 1: chequeo de salud del equipo
+  CHEQUEO.SH
+
+  #!/bin/bash
+  # Muestra un resumen rápido del estado del equipo
+
+  echo "=== Chequeo de $(hostname) - $(date) ==="
+  echo "--- Tiempo encendido y carga ---"
+  uptime
+  echo "--- Espacio en disco ---"
+  df -h /
+  echo "--- Memoria ---"
+  free -h
+
+Qué hace: $(comando) ejecuta el comando y mete su resultado en el texto; echo imprime; y el
+resto son los comandos que ya conoces. Guárdalo con nano, dale permiso y ejecútalo:
+
+  BASH
+
+  chmod +x chequeo.sh
+
+  BASH
+
+  ./chequeo.sh
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                   Página 25
+Script 2: IP con más fallos en un log
+  IPS_SOSPECHOSAS.SH
+
+  #!/bin/bash
+  # Uso: ./ips_sospechosas.sh archivo.log [umbral]
+  ARCHIVO="$1"
+  UMBRAL="${2:-3}"
+
+  if [ -z "$ARCHIVO" ] || [ ! -f "$ARCHIVO" ]; then
+     echo "Uso: $0 archivo.log [umbral]"
+     exit 1
+  fi
+
+  echo "IPs con $UMBRAL o más fallos en $ARCHIVO:"
+  grep "Failed password" "$ARCHIVO" \
+    | awk '{print $(NF-3)}' \
+    | sort | uniq -c | sort -nr \
+    | awk -v u="$UMBRAL" '$1 >= u {print $1, $2}'
+
+• UMBRAL="${2:-3}": toma el segundo argumento y, si no lo pasas, usa 3 por defecto.
+• [ -z "$ARCHIVO" ] es verdadero si la variable está vacía, y [ ! -f "$ARCHIVO" ] si el
+  archivo no existe. Ahí el script avisa y termina con exit 1.
+• La barra invertida \ al final de línea hace que el comando siga en la línea siguiente.
+• El último awk recibe el umbral con -v y solo imprime las líneas donde el conteo ($1) es mayor o
+  igual.
+Pruébalo con tu log de práctica:
+
+  BASH
+
+  chmod +x ips_sospechosas.sh
+
+  BASH
+
+  ./ips_sospechosas.sh ~/muestra.log 3
+
+Debería mostrar la IP 203.0.113.45 con 5 fallos. Si cambias el umbral a 1, aparecen las tres.
+
+
+Script 3: alerta de disco
+  DISCO.SH
+
+  #!/bin/bash
+  LIMITE=80
+  USO=$(df / --output=pcent | tail -1 | tr -dc '0-9')
+
+  if [ "$USO" -ge "$LIMITE" ]; then
+     echo "ALERTA: el disco está al ${USO}%"
+  else
+     echo "OK: el disco está al ${USO}%"
+  fi
+
+Qué hace: df / --output=pcent muestra solo el porcentaje de uso, tail -1 se queda con la
+última línea y tr -dc '0-9' elimina todo lo que no sea número. -ge significa "mayor o igual".
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                Página 26
+Script 4: vigilar un servicio y reiniciarlo
+  VIGILAR.SH
+
+  #!/bin/bash
+  SERVICIO="ssh"
+
+  if systemctl is-active --quiet "$SERVICIO"; then
+     echo "$SERVICIO está activo"
+  else
+     echo "$SERVICIO está caído, intentando reiniciar..."
+     sudo systemctl restart "$SERVICIO"
+  fi
+
+is-active --quiet no imprime nada, solo devuelve éxito si el servicio corre. En Fedora cambia
+el nombre a sshd.
+
+
+
+4.3 Python: el mismo análisis, más flexible
+   IMAGINA QUE...
+   Bash es una navaja suiza: perfecta para tareas rápidas en terminal. Python es un taller
+   completo: tardas más en abrirlo, pero hace análisis más grandes y legibles. Los SOC usan los
+   dos.
+
+
+  CONTAR_IPS.PY
+
+  import re
+  from collections import Counter
+
+  patron = re.compile(r"Failed password .* from (\d+\.\d+\.\d+\.\d+)")
+  conteo = Counter()
+
+  with open("muestra.log") as f:
+      for linea in f:
+          m = patron.search(linea)
+          if m:
+              conteo[m.group(1)] += 1
+
+  for ip, n in conteo.most_common():
+      print(f"{ip}: {n} intentos")
+
+• re es el módulo de expresiones regulares y Counter cuenta cuántas veces aparece cada cosa.
+• El patrón busca "Failed password", cualquier texto y luego "from" seguido de una IP. Lo que va
+  entre paréntesis (la IP) es lo que se captura.
+• with open(...) abre el archivo y lo cierra solo al terminar; for linea in f lo recorre línea
+  por línea.
+• conteo.most_common() devuelve de mayor a menor, y f"..." es una cadena que inserta
+  variables entre llaves.
+Ejecútalo en la misma carpeta donde está muestra.log:
+
+  BASH
+
+  python3 contar_ips.py
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                 Página 27
+4.4 Buenas prácticas y retos
+• Comenta tu código con # para que tú mismo lo entiendas en un mes.
+• Prueba primero con datos de ejemplo, como tu muestra.log, antes de usarlo con algo real.
+• Nunca guardes contraseñas ni claves dentro de un script. Si lo subes a GitHub, las
+  expones.
+• No ejecutes scripts de internet sin leerlos. Pídele a una IA que te los explique y verifica lo
+  que hacen.
+• Guarda tus scripts útiles en un repositorio propio: es parte de tu portafolio.
+
+   PRÁCTICA
+   Retos: 1) Haz que el script 2 muestre además la hora del primer y último fallo de cada IP. 2)
+   Cambia el script de Python para que también cuente los usuarios más atacados (root, admin,
+   test). 3) Haz que disco.sh reciba el límite como argumento. 4) Une el script 4 con una tarea
+   programada (investiga cron) para que se ejecute cada 5 minutos en tu VM.
+
+
+
+   TIP · NotebookLM
+   Después de leer este módulo, súbelo como fuente y pídele a NotebookLM, por ejemplo:
+   • "Explícame el script ips_sospechosas.sh línea por línea como si fuera principiante."
+   • "Dame 5 retos de scripting de dificultad creciente con logs de SSH."
+   • "Hazme un quiz de lectura de código: me muestras un script corto y yo digo qué hace."
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                   Página 28
+Módulo 5 · Portugués, entrevista y
+salida de la Fase 3
+5.1 Vocabulario
+ Español                              Português                    Español                   Português
+
+ terminal                             terminal                     carpeta                   pasta / diretório
+
+ archivo                              arquivo                      permiso                   permissão
+
+ usuario / grupo                      usuário / grupo              proceso                   processo
+
+ servicio                             serviço                      registro (log)            registro / log
+
+ monitoreo                            monitoramento                alerta                    alerta
+
+ umbral                               limite / limiar              disco lleno               disco cheio
+
+ intento de acceso fallido            tentativa de login falha     fuerza bruta              força bruta
+
+ falso positivo                       falso positivo               escalar al nivel 2        escalar para o nível 2
+
+ incidente                            incidente                    cuenta comprometida       conta comprometida
+
+
+ Situación                          Frase en portugués
+
+ Explicar lo que viste              Analisei os logs e encontrei várias tentativas de login falhas vindas do mesmo
+                                    IP.
+
+ Indicar que no confirmas           Não é possível confirmar o comprometimento da conta apenas com esses
+                                    dados.
+
+ Escalar con evidencia              Estou escalando o chamado com os horários, o usuário envolvido e os IPs
+                                    identificados.
+
+ Reportar una alerta de             O servidor está com 95% do disco ocupado e o alerta foi aberto há 20 minutos.
+ monitoreo
+
+ Explicar una acción                Reiniciei o serviço e verifiquei que voltou a funcionar normalmente.
+
+
+
+
+5.2 Preguntas de entrevista
+   EN LA ENTREVISTA
+   1. ¿Para qué sirve el directorio /etc y el /var/log?
+   /etc guarda la configuración del sistema y de los servicios. /var/log guarda los registros, que es lo
+   primero que reviso en un problema o incidente.
+
+
+
+   EN LA ENTREVISTA
+   2. ¿Qué significa el permiso 755 y por qué 777 es una mala señal?
+   755 es dueño con todo, y grupo y otros solo leen y ejecutan. 777 deja que cualquiera modifique
+   el archivo, lo que es un riesgo de seguridad.
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                                   Página 29
+   EN LA ENTREVISTA
+   3. ¿Diferencia entre sudo y trabajar como root?
+   Sudo da permisos de administrador solo para un comando y deja registro. Root tiene control total
+   permanente: es más peligroso y menos trazable.
+
+
+
+   EN LA ENTREVISTA
+   4. ¿Cómo ves los procesos y cierras uno que no responde?
+   Con ps aux o top veo el PID y uso kill con ese número; si no responde, kill -9 como último recurso.
+
+
+
+   EN LA ENTREVISTA
+   5. ¿Cómo ves qué puertos están escuchando en un servidor?
+   Con ss -tulpn, que muestra los puertos, el protocolo y el proceso dueño de cada uno.
+
+
+
+   EN LA ENTREVISTA
+   6. ¿Cómo detectas un ataque de fuerza bruta por SSH?
+   Busco en auth.log o journalctl los "Failed password", los cuento por IP con grep, awk, sort y uniq,
+   y veo si alguna IP concentra muchos fallos.
+
+
+
+   EN LA ENTREVISTA
+   7. ¿Cómo reinicias un servicio y haces que arranque con el sistema?
+   Con systemctl restart nombre, y con systemctl enable nombre para el arranque automático.
+
+
+
+   EN LA ENTREVISTA
+   8. ¿Qué es el monitoreo y qué métricas vigilas?
+   Es medir la salud de equipos y redes para actuar antes de que falle algo. Vigilo disponibilidad,
+   CPU, memoria, disco y estado de servicios y red.
+
+
+
+   EN LA ENTREVISTA
+   9. ¿Qué es un trigger en Zabbix?
+   Es la condición sobre una métrica que, al cumplirse, genera un problema y puede disparar un
+   aviso.
+
+
+
+   EN LA ENTREVISTA
+   10. ¿Diferencia entre NOC y SOC?
+   El NOC vigila que los sistemas funcionen y rindan; el SOC vigila que sean seguros y detecta
+   ataques.
+
+
+
+   EN LA ENTREVISTA
+   11. ¿Qué es un falso positivo?
+   Una alerta que parece un ataque pero no lo es. Lo descarto con evidencia, como contexto de la
+   cuenta y horarios, y documento el motivo.
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                      Página 30
+     EN LA ENTREVISTA
+     12. El disco de un servidor está al 95%. ¿Qué haces?
+     Verifico con df -h, busco qué ocupa más con du -sh, reviso si son logs que no rotan, y limpio o
+     escalo según el procedimiento, con aprobación antes de borrar.
+
+
+
+     EN LA ENTREVISTA
+     13. ¿Por qué usar claves SSH en lugar de contraseñas?
+     Porque la clave privada no viaja por la red ni se puede adivinar por fuerza bruta, y permite
+     desactivar el acceso por contraseña.
+
+
+
+
+5.3 Quiz de 20 preguntas
+ #       Pregunta                                                     Respuesta
+
+ 1       ¿Qué directorio guarda los logs?                             /var/log
+
+ 2       ¿Qué comando muestra permisos y dueños?                      ls -l
+
+ 3       ¿Qué valor numérico tiene rwx?                               7 (4 + 2 + 1).
+
+ 4       ¿Qué comando cambia permisos?                                chmod
+
+ 5       ¿Cómo se llama el grupo de admins en Fedora y en Kali?       wheel y sudo.
+
+ 6       ¿Qué comando muestra los puertos que escuchan?               ss -tulpn
+
+ 7       ¿Qué hace tail -f?                                           Muestra un archivo en vivo mientras
+                                                                      se escribe.
+
+ 8       ¿Qué comando reinicia un servicio?                           sudo systemctl restart nombre
+
+ 9       ¿Qué archivo guarda los hashes de contraseñas?               /etc/shadow
+
+ 10      ¿Qué hace el símbolo | ?                                     Pasa la salida de un comando como
+                                                                      entrada del siguiente.
+
+ 11      ¿Para qué sirve uniq -c?                                     Cuenta las líneas repetidas
+                                                                      consecutivas.
+
+ 12      ¿Por qué se usa sort antes de uniq?                          Porque uniq solo junta repeticiones
+                                                                      consecutivas.
+
+ 13      ¿Qué comando muestra logs de un servicio desde hace una      journalctl -u servicio --since "1 hour
+         hora?                                                        ago"
+
+ 14      ¿Qué técnica MITRE es la fuerza bruta?                       T1110.
+
+ 15      ¿Qué puerto usa el agente de Zabbix?                         10050.
+
+ 16      ¿Qué es un item en Zabbix?                                   Una métrica concreta que se mide.
+
+ 17      ¿Qué comando muestra el espacio en disco legible?            df -h
+
+ 18      ¿Qué significa un código de salida 0?                        Éxito.
+
+ 19      ¿Qué hace awk '{print $(NF-3)}'?                             Imprime el campo que está 3
+                                                                      posiciones antes del último.
+
+ 20      ¿Qué es un falso positivo?                                   Una alerta que parece ataque pero
+                                                                      no lo es.
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                           Página 31
+5.4 Checklist para dar la Fase 3 por terminada
+☐ Me muevo por el sistema de archivos y creo, copio, muevo y borro sin dudar.
+
+☐ Leo permisos (rwx y números) y uso chmod y chown correctamente.
+
+☐ Creo y borro usuarios en Linux y los agrego a un grupo.
+
+☐ Gestiono procesos y servicios con ps, top, kill y systemctl.
+
+☐ Veo puertos y red con ip y ss, y sé el equivalente en Windows.
+
+☐ Contesto las 4 preguntas guiadas sobre muestra.log sin mirar las respuestas.
+
+☐ Escribí el ticket de escalamiento del mini caso.
+
+☐ Tengo Zabbix funcionando con un host monitoreado y provoqué dos alertas.
+
+☐ Escribí y ejecuté los 4 scripts de Bash y el de Python.
+
+☐ Respondo las 13 preguntas de entrevista en 30 segundos.
+
+
+
+5.5 Recursos para profundizar
+• TryHackMe: salas de Linux Fundamentals (partes 1 a 3) y la ruta Pre Security.
+• OverTheWire (Bandit): juego gratuito para practicar la línea de comandos de Linux
+  resolviendo niveles.
+• Linux Journey: curso gratuito y muy visual para principiantes.
+• Cisco Networking Academy: cursos Linux Unhatched y Linux Essentials.
+• Documentación oficial de Zabbix: la fuente más fiable para instalar y configurar.
+• MITRE ATT&CK: el catálogo de técnicas de ataque que verás en cada alerta.
+
+   PUENTE A SOC
+   Lo que sigue (Fase 4): el puente final a SOC. Verás un SIEM (Wazuh) recibiendo los logs de tus
+   equipos, análisis de phishing, MITRE ATT&CK en la práctica y cómo documentar un incidente. Con
+   lo que llevas, ya sabes leer la materia prima de un SIEM: los logs.
+
+
+
+   TIP · NotebookLM
+   Después de leer este módulo, súbelo como fuente y pídele a NotebookLM, por ejemplo:
+   • "Hazme un simulacro de entrevista de 10 preguntas sobre Linux y monitoreo y dame
+   retroalimentación."
+   • "Resume en una página lo más importante de la Fase 3 para repasar el día antes de una
+   entrevista."
+   • "Crea un mapa mental de la Fase 3 con los comandos agrupados por tema."
+
+
+
+
+Fase 3 · Linux, logs, monitoreo y scripting                                                  Página 32
+

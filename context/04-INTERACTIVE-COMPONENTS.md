@@ -1,0 +1,2 @@
+# Componentes
+Consultar catálogo de 33 especificaciones en ../design/violet-learning-kit/README.md. Prioridad: concepto, comparación, diagrama por pasos, terminal, laboratorio guiado, quiz explicado, progreso. Después: ticket, topología, CIDR, logs, AD, monitorización. Cada control debe cambiar un estado útil; incluir reinicio, feedback y accesibilidad. Reutilizar motor existente. No exigir los 33 para lanzar.

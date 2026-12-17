@@ -1,0 +1,2 @@
+# Perfil educativo
+Español principal, portugués técnico de Brasil contextual. Preferencia por tarjetas interactivas, diagramas, simuladores, terminales y casos laborales. Explicar qué, por qué, cómo y cuándo falla. Alternar teoría y práctica. Sesión orientativa: 60 min teoría, 45 práctica, 15 portugués. Evitar paredes de texto, brillos excesivos, XP ficticia y navegación confusa. No incluir datos personales ajenos al aprendizaje.

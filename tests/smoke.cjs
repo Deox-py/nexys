@@ -30,6 +30,12 @@ async function smoke(lang) {
   }
   vm.runInContext(`go("lesson","fund-hw")`, ctx);
   assert.ok(els["#main"].innerHTML.includes(lang==="en"?"Lesson glossary":lang==="pt"?"Glossário da aula":"Glosario de la lección"), lang+" lesson glossary");
+  vm.runInContext(`go("lesson","net-subnet")`, ctx);
+  assert.ok(els["#main"].innerHTML.includes("cidr-range"), lang+" subnet calculator");
+  assert.ok(els["#main"].innerHTML.includes("session-summary"), lang+" session summary");
+  vm.runInContext(`go("settings")`, ctx);
+  assert.ok(els["#main"].innerHTML.includes("theme-preview-ocean"), lang+" theme selector");
+  assert.equal((els["#main"].innerHTML.match(/theme-preview-/g)||[]).length >= 6, true, lang+" six theme previews");
   vm.runInContext(`go("lab","auto")`, ctx);
   assert.ok(els["#main"].innerHTML.length > 100, lang+" auto lab");
   return html.length;

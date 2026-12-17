@@ -1,0 +1,1614 @@
+{
+  "meta": {
+    "id": "cero-internet",
+    "sourceLessonId": "cero-internet",
+    "versionModelo": "v14-etapa1.2",
+    "title": {
+      "es": "Desde cero: qué es internet de verdad (y una red)",
+      "pt": "Do zero: o que é a internet de verdade (e uma rede)"
+    },
+    "tagline": {
+      "es": "Red local, direcciones, nombres y el viaje completo de un clic, sin dar nada por sabido.",
+      "pt": "Rede local, endereços, nomes e a viagem completa de um clique, sem dar nada como sabido."
+    },
+    "route": "networking",
+    "minutes": 20,
+    "idiomas": [
+      "es",
+      "pt"
+    ],
+    "fuente": {
+      "archivo": "nexys-contenido-academico-2026-12-17.json",
+      "sha256": "2c6b354de75b73611b09ccb2ff07d0980a42536d24fff3a678ab65f41eaef210",
+      "leccionOriginal": "cero-internet",
+      "apoyo": [
+        "osi",
+        "subnetting"
+      ],
+      "nota": {
+        "es": "Contenido original conservado citado con sourceLessonId; la teoría nueva se marca origen nuevo-v14.",
+        "pt": "Conteúdo original conservado citado com sourceLessonId; a teoria nova é marcada origem novo-v14."
+      }
+    },
+    "apoyo": [
+      {
+        "id": "osi",
+        "title": {
+          "es": "Modelo OSI y TCP/IP: el viaje de un paquete",
+          "pt": "Modelo OSI e TCP/IP: a viagem de um pacote"
+        },
+        "uso": {
+          "es": "Diagnóstico por capas: empezar abajo (enlace/IP) antes que aplicación (DNS).",
+          "pt": "Diagnóstico por camadas: começar embaixo (enlace/IP) antes da aplicação (DNS)."
+        }
+      },
+      {
+        "id": "subnetting",
+        "title": {
+          "es": "Subnetting IPv4 sin miedo",
+          "pt": "Subnetting IPv4 sem medo"
+        },
+        "uso": {
+          "es": "Máscara /24, hosts útiles 254, red y broadcast no asignables.",
+          "pt": "Máscara /24, hosts úteis 254, rede e broadcast não atribuíveis."
+        }
+      }
+    ],
+    "objetivos": [
+      {
+        "es": "Comprender",
+        "pt": "Compreender"
+      },
+      {
+        "es": "Visualizar",
+        "pt": "Visualizar"
+      },
+      {
+        "es": "Experimentar",
+        "pt": "Experimentar"
+      },
+      {
+        "es": "Resolver",
+        "pt": "Resolver"
+      },
+      {
+        "es": "Documentar",
+        "pt": "Documentar"
+      },
+      {
+        "es": "Dominar",
+        "pt": "Dominar"
+      }
+    ],
+    "notaObjetivos": {
+      "es": "Son objetivos de aprendizaje, no una plantilla rígida: cada lección usa los que aportan.",
+      "pt": "São objetivos de aprendizagem, não um modelo rígido: cada lição usa os que contribuem."
+    }
+  },
+  "contenido": {
+    "seccionesOriginales": [
+      {
+        "id": "sec-cero-internet-01",
+        "sourceLessonId": "cero-internet",
+        "origen": "original",
+        "title": {
+          "es": "1 · Una red es computadoras que se hablan",
+          "pt": "1 · Uma rede são computadores que se falam"
+        },
+        "intuition": {
+          "es": "Una red local (LAN) es el grupo de equipos de tu casa u oficina que se hablan entre sí. Internet es la red de redes: miles de LAN conectadas por proveedores. Tu router es la frontera entre tu LAN y el resto del mundo.",
+          "pt": "Uma rede local (LAN) é o grupo de equipamentos da sua casa ou escritório que se falam entre si. A internet é a rede de redes: milhares de LANs conectadas por provedores. Seu roteador é a fronteira entre sua LAN e o resto do mundo."
+        },
+        "body": [
+          {
+            "es": "Para hablar, cada equipo necesita una dirección: la IP (como 192.168.1.50) es su número de casa dentro de la red. El switch reparte mensajes dentro de la LAN; el Wi-Fi hace lo mismo sin cables; el router decide qué sale hacia internet. Cuando entras a una web, tu PC pide a un servidor lejano y la respuesta vuelve por el mismo camino.",
+            "pt": "Para se falar, cada equipamento precisa de um endereço: o IP (como 192.168.1.50) é seu número de casa dentro da rede. O switch distribui mensagens dentro da LAN; o Wi-Fi faz o mesmo sem cabos; o roteador decide o que sai para a internet. Quando você entra num site, seu PC pede a um servidor distante e a resposta volta pelo mesmo caminho."
+          },
+          {
+            "es": "Los humanos usamos nombres (google.com) y las máquinas números (IP). El DNS es la agenda que traduce nombre → IP. El DHCP es el recepcionista que, al conectarte, te entrega tu IP, la salida (gateway) y la agenda (DNS) sin que configures nada.",
+            "pt": "Humanos usam nomes (google.com) e máquinas usam números (IP). O DNS é a agenda que traduz nome → IP. O DHCP é o recepcionista que, ao conectar, entrega seu IP, a saída (gateway) e a agenda (DNS) sem você configurar nada."
+          }
+        ],
+        "real": {
+          "es": "En casa: tu celular, tu PC y la TV están en la misma LAN (192.168.x.x). La impresora también: por eso puedes imprimir sin internet. Si se cae el proveedor, la LAN sigue viva (imprimes, compartes archivos) pero no hay salida al mundo: «hay Wi-Fi pero no hay internet» es exactamente eso.",
+          "pt": "Em casa: seu celular, seu PC e a TV estão na mesma LAN (192.168.x.x). A impressora também: por isso você imprime sem internet. Se o provedor cai, a LAN continua viva (imprime, compartilha arquivos) mas não há saída para o mundo: «tem Wi-Fi mas não tem internet» é exatamente isso."
+        },
+        "fail": {
+          "es": "Si el DNS falla, hay internet pero los nombres no resuelven: «ping a 8.8.8.8 funciona, google.com no». Si el DHCP falla, el equipo se inventa una IP de emergencia (169.254.x.x) y queda aislado. Cada servicio que cae produce un síntoma distinto: esa es la base del diagnóstico N1.",
+          "pt": "Se o DNS falha, há internet mas os nomes não resolvem: «ping para 8.8.8.8 funciona, google.com não». Se o DHCP falha, o equipamento inventa um IP de emergência (169.254.x.x) e fica isolado. Cada serviço que cai produz um sintoma diferente: essa é a base do diagnóstico N1."
+        },
+        "keys": [
+          {
+            "es": "LAN = tu red local · internet = red de redes · router = frontera",
+            "pt": "LAN = sua rede local · internet = rede de redes · roteador = fronteira"
+          },
+          {
+            "es": "IP = dirección · DNS = agenda de nombres · DHCP = recepcionista que configura",
+            "pt": "IP = endereço · DNS = agenda de nomes · DHCP = recepcionista que configura"
+          },
+          {
+            "es": "«Hay Wi-Fi pero no internet» = LAN viva, salida caída",
+            "pt": "«Tem Wi-Fi mas não tem internet» = LAN viva, saída caída"
+          }
+        ]
+      },
+      {
+        "id": "sec-cero-internet-02",
+        "sourceLessonId": "cero-internet",
+        "origen": "original",
+        "title": {
+          "es": "2 · El viaje de un clic, paso a paso",
+          "pt": "2 · A viagem de um clique, passo a passo"
+        },
+        "intuition": {
+          "es": "Escribes una dirección y en menos de un segundo ocurren 5 cosas. Si sabes el orden, sabes dónde mirar cuando una falla.",
+          "pt": "Você digita um endereço e em menos de um segundo acontecem 5 coisas. Se sabe a ordem, sabe onde olhar quando uma falha."
+        },
+        "body": [
+          {
+            "es": "1) Tu PC ya tiene IP/gateway/DNS gracias al DHCP. 2) Pregunta al DNS: «¿qué IP es esta web?». 3) Abre una conexión (TCP) con ese servidor, saliendo por el gateway. 4) Pide la página (HTTP/HTTPS). 5) El servidor responde y el navegador dibuja. Todo eso viaja en paquetes: sobres pequeños que la red reordena al llegar.",
+            "pt": "1) Seu PC já tem IP/gateway/DNS graças ao DHCP. 2) Pergunta ao DNS: «qual IP é este site?». 3) Abre uma conexão (TCP) com esse servidor, saindo pelo gateway. 4) Pede a página (HTTP/HTTPS). 5) O servidor responde e o navegador desenha. Tudo viaja em pacotes: envelopes pequenos que a rede reordena ao chegar."
+          },
+          {
+            "es": "Por eso el método N1 prueba en orden: ¿tengo IP? (ipconfig) → ¿llego a mi gateway? (ping) → ¿llego a internet por número? (ping 8.8.8.8) → ¿resuelven los nombres? (nslookup). El primer paso que falla es tu culpable.",
+            "pt": "Por isso o método N1 testa em ordem: tenho IP? (ipconfig) → chego ao meu gateway? (ping) → chego à internet por número? (ping 8.8.8.8) → os nomes resolvem? (nslookup). O primeiro passo que falha é o culpado."
+          }
+        ],
+        "real": {
+          "es": "Una usuaria: «no abre ninguna página». ipconfig muestra 169.254.x.x → ni siquiera tiene IP válida: el problema es DHCP o el cable/Wi-Fi, no «internet». Diagnóstico en 1 minuto sin tocar nada más.",
+          "pt": "Uma usuária: «não abre nenhuma página». O ipconfig mostra 169.254.x.x → nem IP válido ela tem: o problema é DHCP ou o cabo/Wi-Fi, não «a internet». Diagnóstico em 1 minuto sem tocar em mais nada."
+        },
+        "fail": {
+          "es": "Saltarte pasos cuesta horas: reinstalar el navegador cuando el fallo era el DNS, o culpar al proveedor cuando el cable estaba suelto. El orden es el atajo.",
+          "pt": "Pular passos custa horas: reinstalar o navegador quando a falha era o DNS, ou culpar o provedor quando o cabo estava solto. A ordem é o atalho."
+        },
+        "keys": [
+          {
+            "es": "Orden de diagnóstico: IP → gateway → internet por número → nombres",
+            "pt": "Ordem de diagnóstico: IP → gateway → internet por número → nomes"
+          },
+          {
+            "es": "169.254.x.x = sin DHCP, equipo aislado",
+            "pt": "169.254.x.x = sem DHCP, equipamento isolado"
+          },
+          {
+            "es": "Los datos viajan en paquetes que se reordenan al llegar",
+            "pt": "Os dados viajam em pacotes que se reordenam ao chegar"
+          }
+        ]
+      }
+    ],
+    "teoriaProgresiva": [
+      {
+        "id": "sec-cero-internet-03",
+        "sourceLessonId": "cero-internet",
+        "origen": "nuevo-v14",
+        "title": {
+          "es": "3 · IP y máscara: tu dirección y tu barrio",
+          "pt": "3 · IP e máscara: seu endereço e seu bairro"
+        },
+        "intuition": {
+          "es": "La IP es tu número de casa; la máscara dice qué parte es la calle (la red) y qué parte es la casa (el host). Con eso tu PC decide: ¿el destino está en mi barrio o tengo que salir por el gateway?",
+          "pt": "O IP é seu número de casa; a máscara diz qual parte é a rua (a rede) e qual parte é a casa (o host). Com isso seu PC decide: o destino está no meu bairro ou preciso sair pelo gateway?"
+        },
+        "body": [
+          {
+            "es": "Ejemplo: 192.168.1.50 con máscara 255.255.255.0 (/24). Los tres primeros números identifican la red (192.168.1) y el último el equipo (.50). En esa red caben 254 equipos útiles (.1 a .254): .0 nombra la red y .255 es broadcast (mensaje para todos), ninguno se asigna a un equipo.",
+            "pt": "Exemplo: 192.168.1.50 com máscara 255.255.255.0 (/24). Os três primeiros números identificam a rede (192.168.1) e o último o equipamento (.50). Nessa rede cabem 254 equipamentos úteis (.1 a .254): .0 nomeia a rede e .255 é broadcast (mensagem para todos), nenhum se atribui a um equipamento."
+          },
+          {
+            "es": "Si el destino está en tu misma red (192.168.1.10, la impresora), tu PC le habla directo, sin gateway. Si está fuera (8.8.8.8), entrega el paquete al gateway. Por eso con el gateway caído la LAN sigue funcionando pero internet no.",
+            "pt": "Se o destino está na sua rede (192.168.1.10, a impressora), seu PC fala direto, sem gateway. Se está fora (8.8.8.8), entrega o pacote ao gateway. Por isso com o gateway caído a LAN continua funcionando mas a internet não."
+          }
+        ],
+        "real": {
+          "es": "En ipconfig verás siempre el trío: IPv4, máscara y puerta de enlace. Si la máscara está mal, el PC puede creer que un vecino está «fuera» y mandar todo al gateway, o al revés.",
+          "pt": "No ipconfig você verá sempre o trio: IPv4, máscara e gateway. Se a máscara estiver errada, o PC pode achar que um vizinho está «fora» e mandar tudo ao gateway, ou o contrário."
+        },
+        "fail": {
+          "es": "Error frecuente: ver una IP 169.254.x.x y seguir probando webs. Esa IP no es de tu red: es autoconfigurada (APIPA) porque nadie le dio una concesión DHCP. El diagnóstico empieza ahí, no en el navegador.",
+          "pt": "Erro frequente: ver um IP 169.254.x.x e continuar testando sites. Esse IP não é da sua rede: é autoconfigurado (APIPA) porque ninguém deu uma concessão DHCP. O diagnóstico começa aí, não no navegador."
+        },
+        "keys": [
+          {
+            "es": "IP = dirección del equipo · máscara = tamaño del barrio (red)",
+            "pt": "IP = endereço do equipamento · máscara = tamanho do bairro (rede)"
+          },
+          {
+            "es": "Misma red = directo · otra red = vía gateway",
+            "pt": "Mesma rede = direto · outra rede = via gateway"
+          },
+          {
+            "es": "169.254.x.x = APIPA, sin concesión DHCP",
+            "pt": "169.254.x.x = APIPA, sem concessão DHCP"
+          }
+        ]
+      },
+      {
+        "id": "sec-cero-internet-04",
+        "sourceLessonId": "cero-internet",
+        "origen": "nuevo-v14",
+        "title": {
+          "es": "4 · Gateway: la puerta de salida de la LAN",
+          "pt": "4 · Gateway: a porta de saída da LAN"
+        },
+        "intuition": {
+          "es": "El gateway (normalmente tu router, p. ej. 192.168.1.1) es la única puerta entre tu LAN e internet. Todo paquete cuyo destino no está en tu red se le entrega a él.",
+          "pt": "O gateway (normalmente seu roteador, ex. 192.168.1.1) é a única porta entre sua LAN e a internet. Todo pacote cujo destino não está na sua rede é entregue a ele."
+        },
+        "body": [
+          {
+            "es": "Síntoma típico de gateway caído: ping a la impresora de la LAN funciona, pero ping al gateway y ping 8.8.8.8 fallan. Hay red local, no hay salida: el clásico «hay Wi-Fi pero no hay internet».",
+            "pt": "Sintoma típico de gateway caído: ping para a impressora da LAN funciona, mas ping para o gateway e ping 8.8.8.8 falham. Há rede local, não há saída: o clássico «tem Wi-Fi mas não tem internet»."
+          },
+          {
+            "es": "Ojo: en casa el router suele hacer tres trabajos a la vez (gateway, servidor DHCP y a veces DNS). Que una función caiga no significa que caigan todas: por eso se prueba cada una por separado.",
+            "pt": "Atenção: em casa o roteador costuma fazer três trabalhos ao mesmo tempo (gateway, servidor DHCP e às vezes DNS). Uma função cair não significa que todas caem: por isso testa-se cada uma separadamente."
+          }
+        ],
+        "real": {
+          "es": "En una oficina, si todos pierden internet pero imprimen y comparten archivos, sospecha del gateway/proveedor, no de cada PC.",
+          "pt": "Num escritório, se todos perdem a internet mas imprimem e compartilham arquivos, suspeite do gateway/provedor, não de cada PC."
+        },
+        "fail": {
+          "es": "Error frecuente: reiniciar el PC diez veces cuando el caído es el router. La evidencia (LAN sí, gateway no) ya señala al culpable.",
+          "pt": "Erro frequente: reiniciar o PC dez vezes quando quem caiu é o roteador. A evidência (LAN sim, gateway não) já aponta o culpado."
+        },
+        "keys": [
+          {
+            "es": "Gateway = salida de la LAN hacia otras redes",
+            "pt": "Gateway = saída da LAN para outras redes"
+          },
+          {
+            "es": "LAN ok + gateway no responde = problema de salida",
+            "pt": "LAN ok + gateway não responde = problema de saída"
+          }
+        ]
+      },
+      {
+        "id": "sec-cero-internet-05",
+        "sourceLessonId": "cero-internet",
+        "origen": "nuevo-v14",
+        "title": {
+          "es": "5 · DHCP y DORA: cómo consigues IP sin configurar nada",
+          "pt": "5 · DHCP e DORA: como você consegue IP sem configurar nada"
+        },
+        "intuition": {
+          "es": "Al conectarte no tienes IP todavía, así que gritas a toda la red: «¿alguien me configura?». Ese grito es el primer paso de DORA: Discover, Offer, Request, Ack.",
+          "pt": "Ao conectar você ainda não tem IP, então grita para toda a rede: «alguém me configura?». Esse grito é o primeiro passo do DORA: Discover, Offer, Request, Ack."
+        },
+        "body": [
+          {
+            "es": "DORA paso a paso: 1) Discover — el cliente envía broadcast buscando servidor DHCP. 2) Offer — el servidor ofrece una IP (192.168.1.50) con máscara, gateway, DNS y un tiempo de concesión (lease). 3) Request — el cliente acepta esa oferta. 4) Ack — el servidor confirma y la concesión queda registrada.",
+            "pt": "DORA passo a passo: 1) Discover — o cliente envia broadcast buscando servidor DHCP. 2) Offer — o servidor oferece um IP (192.168.1.50) com máscara, gateway, DNS e um tempo de concessão (lease). 3) Request — o cliente aceita essa oferta. 4) Ack — o servidor confirma e a concessão fica registrada."
+          },
+          {
+            "es": "La concesión no es para siempre: tiene fecha de expiración. A mitad de camino (T1 = 50% del lease) el cliente renueva hablando directo con su servidor (unicast). Si no responde, al 87.5% (T2) grita a toda la red buscando cualquier servidor (rebind, broadcast). Si nadie responde y el lease expira, pierde la IP y cae a APIPA 169.254.x.x, sin gateway ni DNS.",
+            "pt": "A concessão não é para sempre: tem data de expiração. No meio do caminho (T1 = 50% do lease) o cliente renova falando direto com seu servidor (unicast). Se não responde, aos 87,5% (T2) grita para toda a rede buscando qualquer servidor (rebind, broadcast). Se ninguém responde e o lease expira, perde o IP e cai para APIPA 169.254.x.x, sem gateway nem DNS."
+          },
+          {
+            "es": "Idea clave que casi nadie enseña: si el servidor DHCP se apaga, tu concesión vigente sigue válida hasta que expire. Apagar el DHCP no te quita la IP al instante; el problema aparece al renovar (T1/T2) o al conectar un equipo nuevo.",
+            "pt": "Ideia-chave que quase ninguém ensina: se o servidor DHCP desliga, sua concessão vigente continua válida até expirar. Desligar o DHCP não tira seu IP na hora; o problema aparece ao renovar (T1/T2) ou ao conectar um equipamento novo."
+          }
+        ],
+        "real": {
+          "es": "Por eso una oficina puede trabajar horas con el DHCP caído sin notarlo… hasta que los leases empiezan a expirar y los equipos caen uno a uno a 169.254.x.x.",
+          "pt": "Por isso um escritório pode trabalhar horas com o DHCP caído sem perceber… até os leases começarem a expirar e os equipamentos caírem um a um para 169.254.x.x."
+        },
+        "fail": {
+          "es": "Error frecuente: «se cayó el DHCP, por eso este PC perdió internet al instante». No: si tenía concesión válida, la conserva. Revisa ipconfig: si la IP es 169.254.x.x, nunca obtuvo concesión o ya expiró.",
+          "pt": "Erro frequente: «caiu o DHCP, por isso este PC perdeu a internet na hora». Não: se tinha concessão válida, ele a conserva. Confira o ipconfig: se o IP é 169.254.x.x, nunca obteve concessão ou já expirou."
+        },
+        "keys": [
+          {
+            "es": "DORA: Discover → Offer → Request → Ack",
+            "pt": "DORA: Discover → Offer → Request → Ack"
+          },
+          {
+            "es": "T1 = 50% renueva (unicast) · T2 = 87.5% rebind (broadcast) · expiración = APIPA",
+            "pt": "T1 = 50% renova (unicast) · T2 = 87,5% rebind (broadcast) · expiração = APIPA"
+          },
+          {
+            "es": "DHCP caído ≠ IP perdida al instante: la concesión vigente sobrevive",
+            "pt": "DHCP caído ≠ IP perdido na hora: a concessão vigente sobrevive"
+          }
+        ]
+      },
+      {
+        "id": "sec-cero-internet-06",
+        "sourceLessonId": "cero-internet",
+        "origen": "nuevo-v14",
+        "title": {
+          "es": "6 · DNS: la agenda de nombres (no es internet)",
+          "pt": "6 · DNS: a agenda de nomes (não é a internet)"
+        },
+        "intuition": {
+          "es": "Las máquinas se hablan por IP; los humanos recordamos nombres. El DNS traduce google.com → 142.250.x.x antes de que empiece la conexión. Sin DNS hay internet, pero no hay nombres.",
+          "pt": "As máquinas se falam por IP; humanos lembram nomes. O DNS traduz google.com → 142.250.x.x antes de a conexão começar. Sem DNS há internet, mas não há nomes."
+        },
+        "body": [
+          {
+            "es": "Síntoma inconfundible de DNS caído: ping 8.8.8.8 responde (hay salida por número) pero ping google.com dice «no se pudo encontrar el host» y nslookup agota el tiempo de espera. La conectividad IP está sana; falla solo la agenda.",
+            "pt": "Sintoma inconfundível de DNS caído: ping 8.8.8.8 responde (há saída por número) mas ping google.com diz «não foi possível encontrar o host» e o nslookup esgota o tempo de espera. A conectividade IP está saudável; falha só a agenda."
+          },
+          {
+            "es": "nslookup pregunta directamente al servidor DNS y te dice cuál respondió: sirve para separar «no resuelve» de «no hay ruta». Nota: las respuestas DNS se guardan en caché un tiempo (TTL), así que a veces un nombre sigue funcionando unos minutos tras la caída; en el simulador se omite la caché para ver el síntoma puro.",
+            "pt": "O nslookup pergunta direto ao servidor DNS e diz qual respondeu: serve para separar «não resolve» de «não há rota». Nota: as respostas DNS ficam em cache por um tempo (TTL), então às vezes um nome continua funcionando minutos após a queda; no simulador o cache é omitido para ver o sintoma puro."
+          }
+        ],
+        "real": {
+          "es": "Ticket real N1: «no abre ninguna página, pero el correo y las apps ya abiertas siguen». Clásico DNS: lo ya resuelto/conectado sobrevive, lo nuevo por nombre falla.",
+          "pt": "Ticket real N1: «não abre nenhuma página, mas o e-mail e os apps já abertos continuam». Clássico DNS: o já resolvido/conectado sobrevive, o novo por nome falha."
+        },
+        "fail": {
+          "es": "Error frecuente: culpar «a internet» o al proveedor cuando ping por IP funciona. Si el número responde y el nombre no, el culpable es DNS, no la conexión.",
+          "pt": "Erro frequente: culpar «a internet» ou o provedor quando o ping por IP funciona. Se o número responde e o nome não, o culpado é o DNS, não a conexão."
+        },
+        "keys": [
+          {
+            "es": "DNS traduce nombre → IP; no transporta tus datos",
+            "pt": "DNS traduz nome → IP; não transporta seus dados"
+          },
+          {
+            "es": "ping IP ok + ping nombre falla = DNS",
+            "pt": "ping IP ok + ping nome falha = DNS"
+          }
+        ]
+      },
+      {
+        "id": "sec-cero-internet-07",
+        "sourceLessonId": "cero-internet",
+        "origen": "nuevo-v14",
+        "title": {
+          "es": "7 · Diagnóstico ordenado N1: el primer paso que falla es el culpable",
+          "pt": "7 · Diagnóstico ordenado N1: o primeiro passo que falha é o culpado"
+        },
+        "intuition": {
+          "es": "No adivines: prueba en orden, de lo local a lo lejano. Cada paso descarta una capa entera de sospechosos.",
+          "pt": "Não adivinhe: teste em ordem, do local ao distante. Cada passo descarta uma camada inteira de suspeitos."
+        },
+        "body": [
+          {
+            "es": "Orden: 1) ipconfig — ¿tengo IP válida o 169.254.x.x (APIPA)? 2) ping al gateway (192.168.1.1) — ¿salgo de mi equipo a la puerta? 3) ping 8.8.8.8 — ¿hay salida a internet por número? 4) nslookup / ping por nombre — ¿resuelven los nombres? El primer paso que falla acota el culpable: APIPA → DHCP/enlace; gateway no → router/salida local; 8.8.8.8 no pero gateway sí → proveedor; nombre no pero número sí → DNS.",
+            "pt": "Ordem: 1) ipconfig — tenho IP válido ou 169.254.x.x (APIPA)? 2) ping para o gateway (192.168.1.1) — saio do meu equipamento até a porta? 3) ping 8.8.8.8 — há saída para a internet por número? 4) nslookup / ping por nome — os nomes resolvem? O primeiro passo que falha delimita o culpado: APIPA → DHCP/enlace; gateway não → roteador/saída local; 8.8.8.8 não mas gateway sim → provedor; nome não mas número sim → DNS."
+          },
+          {
+            "es": "Documenta cada evidencia con su comando y resultado. Un ticket que dice «no hay internet» no ayuda; uno que dice «ipconfig: 192.168.1.50/24, ping gateway ok, ping 8.8.8.8 ok, nslookup timeout → DNS» se resuelve en minutos.",
+            "pt": "Documente cada evidência com seu comando e resultado. Um ticket que diz «não há internet» não ajuda; um que diz «ipconfig: 192.168.1.50/24, ping gateway ok, ping 8.8.8.8 ok, nslookup timeout → DNS» resolve-se em minutos."
+          }
+        ],
+        "real": {
+          "es": "Este orden es el mismo que te preguntarán en una entrevista Service Desk/NOC N1. Saberlo con evidencias vale más que memorizar definiciones.",
+          "pt": "Essa ordem é a mesma que perguntarão numa entrevista Service Desk/NOC N1. Sabê-la com evidências vale mais que memorizar definições."
+        },
+        "fail": {
+          "es": "Error frecuente: empezar por el navegador o por reiniciar todo. Sin orden, cada «solución» borra la evidencia del fallo original.",
+          "pt": "Erro frequente: começar pelo navegador ou reiniciando tudo. Sem ordem, cada «solução» apaga a evidência da falha original."
+        },
+        "keys": [
+          {
+            "es": "ipconfig → ping gateway → ping 8.8.8.8 → nslookup",
+            "pt": "ipconfig → ping gateway → ping 8.8.8.8 → nslookup"
+          },
+          {
+            "es": "El primer paso que falla es el culpable",
+            "pt": "O primeiro passo que falha é o culpado"
+          }
+        ]
+      }
+    ],
+    "erroresFrecuentes": [
+      {
+        "id": "err-dhcp-caida-instantanea",
+        "title": {
+          "es": "«Se cayó el DHCP y perdí la IP al instante»",
+          "pt": "«Caiu o DHCP e perdi o IP na hora»"
+        },
+        "explicacion": {
+          "es": "Falso: la concesión vigente sobrevive hasta T1/T2/expiración. Solo los equipos nuevos o los que renuevan notan la caída.",
+          "pt": "Falso: a concessão vigente sobrevive até T1/T2/expiração. Só equipamentos novos ou que renovam percebem a queda."
+        }
+      },
+      {
+        "id": "err-dns-es-internet",
+        "title": {
+          "es": "«No abre páginas = no hay internet»",
+          "pt": "«Não abre páginas = não há internet»"
+        },
+        "explicacion": {
+          "es": "Si ping 8.8.8.8 responde, hay internet por número; lo que falla es el DNS (los nombres).",
+          "pt": "Se ping 8.8.8.8 responde, há internet por número; o que falha é o DNS (os nomes)."
+        }
+      },
+      {
+        "id": "err-wifi-internet",
+        "title": {
+          "es": "«Hay Wi-Fi = hay internet»",
+          "pt": "«Tem Wi-Fi = tem internet»"
+        },
+        "explicacion": {
+          "es": "Wi-Fi solo te conecta a la LAN. Sin gateway/proveedor, la LAN vive pero no hay salida.",
+          "pt": "Wi-Fi só conecta você à LAN. Sem gateway/provedor, a LAN vive mas não há saída."
+        }
+      },
+      {
+        "id": "err-apipa-ip-valida",
+        "title": {
+          "es": "«Tengo IP 169.254.x.x, estoy conectado»",
+          "pt": "«Tenho IP 169.254.x.x, estou conectado»"
+        },
+        "explicacion": {
+          "es": "APIPA es autoconfigurada sin gateway ni DNS: el equipo está aislado de la red útil.",
+          "pt": "APIPA é autoconfigurado sem gateway nem DNS: o equipamento está isolado da rede útil."
+        }
+      },
+      {
+        "id": "err-reiniciar-sin-evidencia",
+        "title": {
+          "es": "Reiniciar todo antes de mirar",
+          "pt": "Reiniciar tudo antes de olhar"
+        },
+        "explicacion": {
+          "es": "Reiniciar borra la evidencia. Primero ipconfig/ping/nslookup, después la acción.",
+          "pt": "Reiniciar apaga a evidência. Primeiro ipconfig/ping/nslookup, depois a ação."
+        }
+      }
+    ],
+    "glosario": [
+      {
+        "id": "term-apipa",
+        "termino": "APIPA",
+        "definicion": {
+          "es": "IP autoconfigurada 169.254.x.x sin gateway ni DNS cuando no hay concesión DHCP.",
+          "pt": "IP autoconfigurado 169.254.x.x sem gateway nem DNS quando não há concessão DHCP."
+        }
+      },
+      {
+        "id": "term-lease",
+        "termino": "Lease / concesión",
+        "definicion": {
+          "es": "Tiempo durante el que la IP asignada por DHCP es válida.",
+          "pt": "Tempo durante o qual o IP atribuído pelo DHCP é válido."
+        }
+      },
+      {
+        "id": "term-dora",
+        "termino": "DORA",
+        "definicion": {
+          "es": "Discover, Offer, Request, Ack: los 4 pasos para obtener configuración DHCP.",
+          "pt": "Discover, Offer, Request, Ack: os 4 passos para obter configuração DHCP."
+        }
+      }
+    ]
+  },
+  "presentacion": {
+    "diagramTitle": {
+      "es": "Un clic, cinco pasos",
+      "pt": "Um clique, cinco passos"
+    },
+    "nodosOriginales": [
+      {
+        "label": {
+          "es": "Tu PC",
+          "pt": "Seu PC"
+        },
+        "sub": "DHCP ya te configuró",
+        "color": "#38bdf8",
+        "icon": "pc"
+      },
+      {
+        "label": {
+          "es": "DNS (agenda)",
+          "pt": "DNS (agenda)"
+        },
+        "sub": "nombre → IP",
+        "color": "#2dd4bf",
+        "icon": "server"
+      },
+      {
+        "label": {
+          "es": "Gateway",
+          "pt": "Gateway"
+        },
+        "sub": "salida de la LAN",
+        "color": "#8b5cf6",
+        "icon": "router"
+      },
+      {
+        "label": {
+          "es": "Servidor web",
+          "pt": "Servidor web"
+        },
+        "sub": "HTTPS 443",
+        "color": "#fbbf24",
+        "icon": "globe"
+      }
+    ],
+    "pasosOriginales": [
+      {
+        "from": 0,
+        "to": 1,
+        "message": {
+          "es": "¿Qué IP es esta web?",
+          "pt": "Qual IP é este site?"
+        },
+        "description": {
+          "es": "Antes de viajar, tu PC consulta la agenda DNS.",
+          "pt": "Antes de viajar, seu PC consulta a agenda DNS."
+        },
+        "color": "#2dd4bf"
+      },
+      {
+        "from": 1,
+        "to": 0,
+        "message": {
+          "es": "Es 142.250.x.x",
+          "pt": "É 142.250.x.x"
+        },
+        "description": {
+          "es": "Con el número, ya puede abrir la conexión.",
+          "pt": "Com o número, já pode abrir a conexão."
+        },
+        "color": "#2dd4bf"
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "message": {
+          "es": "Salgo por el gateway",
+          "pt": "Saio pelo gateway"
+        },
+        "description": {
+          "es": "Todo destino fuera de tu LAN se entrega al router.",
+          "pt": "Todo destino fora da sua LAN é entregue ao roteador."
+        },
+        "color": "#8b5cf6"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "message": {
+          "es": "Petición HTTPS",
+          "pt": "Pedido HTTPS"
+        },
+        "description": {
+          "es": "La petición cruza internet hasta el servidor.",
+          "pt": "O pedido cruza a internet até o servidor."
+        },
+        "color": "#fbbf24"
+      },
+      {
+        "from": 3,
+        "to": 0,
+        "message": {
+          "es": "Página en pantalla",
+          "pt": "Página na tela"
+        },
+        "description": {
+          "es": "La respuesta vuelve y el navegador dibuja. Cinco pasos, menos de un segundo.",
+          "pt": "A resposta volta e o navegador desenha. Cinco passos, menos de um segundo."
+        },
+        "color": "#38bdf8"
+      }
+    ],
+    "diagramaSimulador": {
+      "id": "diag-cero-internet-sim",
+      "nodos": [
+        {
+          "id": "nodo-pc",
+          "label": {
+            "es": "Tu PC",
+            "pt": "Seu PC"
+          },
+          "rol": "cliente"
+        },
+        {
+          "id": "nodo-dhcp-dns",
+          "label": {
+            "es": "Servidor DHCP/DNS",
+            "pt": "Servidor DHCP/DNS"
+          },
+          "rol": "servicios-lan"
+        },
+        {
+          "id": "nodo-gateway",
+          "label": {
+            "es": "Gateway (router)",
+            "pt": "Gateway (roteador)"
+          },
+          "rol": "salida"
+        },
+        {
+          "id": "nodo-internet",
+          "label": {
+            "es": "Internet",
+            "pt": "Internet"
+          },
+          "rol": "externo"
+        }
+      ],
+      "enlaces": [
+        {
+          "desde": "nodo-pc",
+          "hasta": "nodo-dhcp-dns",
+          "label": {
+            "es": "DORA · consultas DNS",
+            "pt": "DORA · consultas DNS"
+          }
+        },
+        {
+          "desde": "nodo-pc",
+          "hasta": "nodo-gateway",
+          "label": {
+            "es": "todo destino fuera de la LAN",
+            "pt": "todo destino fora da LAN"
+          }
+        },
+        {
+          "desde": "nodo-gateway",
+          "hasta": "nodo-internet",
+          "label": {
+            "es": "proveedor",
+            "pt": "provedor"
+          }
+        }
+      ],
+      "pasos": [
+        {
+          "orden": 1,
+          "texto": {
+            "es": "El PC pide configuración: DORA con el servidor DHCP.",
+            "pt": "O PC pede configuração: DORA com o servidor DHCP."
+          }
+        },
+        {
+          "orden": 2,
+          "texto": {
+            "es": "El PC pregunta al DNS la IP del nombre.",
+            "pt": "O PC pergunta ao DNS o IP do nome."
+          }
+        },
+        {
+          "orden": 3,
+          "texto": {
+            "es": "El paquete sale por el gateway hacia internet.",
+            "pt": "O pacote sai pelo gateway para a internet."
+          }
+        },
+        {
+          "orden": 4,
+          "texto": {
+            "es": "La respuesta vuelve por el mismo camino.",
+            "pt": "A resposta volta pelo mesmo caminho."
+          }
+        }
+      ]
+    }
+  },
+  "simulacion": {
+    "id": "sim-dhcp-dns-gateway",
+    "sourceLessonId": "cero-internet",
+    "estadoInicial": {
+      "t": 0,
+      "dhcpUp": true,
+      "dnsUp": true,
+      "gatewayUp": true,
+      "config": null,
+      "leaseDurationSegSim": 120,
+      "clientIp": "192.168.1.50",
+      "mask": "255.255.255.0",
+      "gateway": "192.168.1.1",
+      "dns": "192.168.1.1",
+      "lanPeer": "192.168.1.10",
+      "apipaIp": "169.254.73.20"
+    },
+    "acciones": [
+      {
+        "id": "act-conectar",
+        "label": {
+          "es": "Conectar (DORA)",
+          "pt": "Conectar (DORA)"
+        }
+      },
+      {
+        "id": "act-apagar-dhcp",
+        "label": {
+          "es": "Apagar/encender DHCP",
+          "pt": "Desligar/ligar DHCP"
+        }
+      },
+      {
+        "id": "act-apagar-dns",
+        "label": {
+          "es": "Apagar/encender DNS",
+          "pt": "Desligar/ligar DNS"
+        }
+      },
+      {
+        "id": "act-apagar-gateway",
+        "label": {
+          "es": "Apagar/encender gateway",
+          "pt": "Desligar/ligar gateway"
+        }
+      },
+      {
+        "id": "act-avanzar-reloj",
+        "label": {
+          "es": "Avanzar reloj acelerado",
+          "pt": "Avançar relógio acelerado"
+        }
+      },
+      {
+        "id": "act-renew",
+        "label": {
+          "es": "ipconfig /renew",
+          "pt": "ipconfig /renew"
+        }
+      },
+      {
+        "id": "act-comandos",
+        "label": {
+          "es": "Comandos ipconfig / ping / nslookup",
+          "pt": "Comandos ipconfig / ping / nslookup"
+        }
+      }
+    ],
+    "reglas": [
+      {
+        "id": "regla-dora",
+        "cuando": {
+          "es": "Conectar con DHCP encendido",
+          "pt": "Conectar com DHCP ligado"
+        },
+        "entonces": {
+          "es": "Discover→Offer→Request→Ack; concesión 192.168.1.50/24, gw y DNS 192.168.1.1, T1=50%, T2=87.5%.",
+          "pt": "Discover→Offer→Request→Ack; concessão 192.168.1.50/24, gw e DNS 192.168.1.1, T1=50%, T2=87,5%."
+        }
+      },
+      {
+        "id": "regla-dhcp-caido-concesion-viva",
+        "cuando": {
+          "es": "Apagar DHCP con concesión válida vigente",
+          "pt": "Desligar DHCP com concessão válida vigente"
+        },
+        "entonces": {
+          "es": "La IP se conserva hasta renovar/expirar; no hay caída instantánea.",
+          "pt": "O IP se conserva até renovar/expirar; não há queda instantânea."
+        }
+      },
+      {
+        "id": "regla-t1",
+        "cuando": {
+          "es": "Reloj alcanza T1 (50%)",
+          "pt": "Relógio atinge T1 (50%)"
+        },
+        "entonces": {
+          "es": "Renovación unicast; si DHCP responde, lease nuevo; si no, se conserva la IP.",
+          "pt": "Renovação unicast; se o DHCP responde, lease novo; se não, o IP se conserva."
+        }
+      },
+      {
+        "id": "regla-t2",
+        "cuando": {
+          "es": "Reloj alcanza T2 (87.5%) sin renovar",
+          "pt": "Relógio atinge T2 (87,5%) sem renovar"
+        },
+        "entonces": {
+          "es": "Rebind broadcast a cualquier servidor; si nadie responde, se conserva hasta expirar.",
+          "pt": "Rebind broadcast para qualquer servidor; se ninguém responde, conserva até expirar."
+        }
+      },
+      {
+        "id": "regla-expiracion-apipa",
+        "cuando": {
+          "es": "Lease expira sin renovación",
+          "pt": "Lease expira sem renovação"
+        },
+        "entonces": {
+          "es": "Se pierde la IP; APIPA 169.254.x.x /16 sin gateway ni DNS; reintento DHCP periódico.",
+          "pt": "Perde-se o IP; APIPA 169.254.x.x /16 sem gateway nem DNS; nova tentativa DHCP periódica."
+        }
+      },
+      {
+        "id": "regla-dns-caido",
+        "cuando": {
+          "es": "DNS caído con IP y gateway sanos",
+          "pt": "DNS caído com IP e gateway saudáveis"
+        },
+        "entonces": {
+          "es": "ping por IP ok; ping por nombre y nslookup fallan.",
+          "pt": "ping por IP ok; ping por nome e nslookup falham."
+        }
+      },
+      {
+        "id": "regla-gateway-caido",
+        "cuando": {
+          "es": "Gateway caído con IP válida",
+          "pt": "Gateway caído com IP válido"
+        },
+        "entonces": {
+          "es": "LAN ok (impresora, DNS local); gateway e internet por IP/nombre fallan.",
+          "pt": "LAN ok (impressora, DNS local); gateway e internet por IP/nome falham."
+        }
+      }
+    ],
+    "simplificaciones": [
+      {
+        "es": "Reloj acelerado: lease de 120 s simulados en vez de horas/días reales.",
+        "pt": "Relógio acelerado: lease de 120 s simulados em vez de horas/dias reais."
+      },
+      {
+        "es": "Un solo cliente y un solo servidor DHCP; sin relay, sin opciones avanzadas (reservas, scopes, failover).",
+        "pt": "Um só cliente e um só servidor DHCP; sem relay, sem opções avançadas (reservas, escopos, failover)."
+      },
+      {
+        "es": "DNS sin caché/TTL detallado (solo mención en teoría) y con dos registros de ejemplo.",
+        "pt": "DNS sem cache/TTL detalhado (só menção na teoria) e com dois registros de exemplo."
+      },
+      {
+        "es": "Gateway y DNS comparten IP 192.168.1.1 como en un router doméstico, pero se apagan por separado con fines didácticos.",
+        "pt": "Gateway e DNS compartilham IP 192.168.1.1 como num roteador doméstico, mas desligam separadamente com fins didáticos."
+      },
+      {
+        "es": "Sin IPv6, sin Wi-Fi real, sin latencia ni pérdida de paquetes.",
+        "pt": "Sem IPv6, sem Wi-Fi real, sem latência nem perda de pacotes."
+      }
+    ]
+  },
+  "evaluacion": {
+    "competencias": [
+      {
+        "id": "comp-ip-mascara-gateway",
+        "nombre": {
+          "es": "Interpretar IP, máscara y gateway",
+          "pt": "Interpretar IP, máscara e gateway"
+        },
+        "criterios": [
+          {
+            "es": "Explica qué parte de la IP es red y cuál host en un /24",
+            "pt": "Explica qual parte do IP é rede e qual é host num /24"
+          },
+          {
+            "es": "Decide si un destino es local o requiere gateway",
+            "pt": "Decide se um destino é local ou requer gateway"
+          }
+        ],
+        "evidencias": [
+          {
+            "es": "Respuesta correcta en preguntas asociadas y diagnóstico de escenario",
+            "pt": "Resposta correta em perguntas associadas e diagnóstico de cenário"
+          }
+        ]
+      },
+      {
+        "id": "comp-dhcp-concesion",
+        "nombre": {
+          "es": "Explicar DHCP/DORA y el ciclo de concesión",
+          "pt": "Explicar DHCP/DORA e o ciclo de concessão"
+        },
+        "criterios": [
+          {
+            "es": "Ordena DORA y qué entrega el Ack",
+            "pt": "Ordena o DORA e o que o Ack entrega"
+          },
+          {
+            "es": "Predice qué pasa al apagar DHCP con concesión vigente, en T1, T2 y expiración (APIPA)",
+            "pt": "Prevê o que acontece ao desligar o DHCP com concessão vigente, em T1, T2 e expiração (APIPA)"
+          }
+        ],
+        "evidencias": [
+          {
+            "es": "Simulador: provoca expiración y observa APIPA; preguntas q-05/q-06",
+            "pt": "Simulador: provoca expiração e observa APIPA; perguntas q-05/q-06"
+          }
+        ]
+      },
+      {
+        "id": "comp-dns-vs-ip",
+        "nombre": {
+          "es": "Distinguir fallo DNS de fallo de conectividad IP",
+          "pt": "Distinguir falha DNS de falha de conectividade IP"
+        },
+        "criterios": [
+          {
+            "es": "Interpreta ping por IP ok + nombre falla como DNS",
+            "pt": "Interpreta ping por IP ok + nome falha como DNS"
+          },
+          {
+            "es": "Usa nslookup como evidencia separada de ping",
+            "pt": "Usa nslookup como evidência separada do ping"
+          }
+        ],
+        "evidencias": [
+          {
+            "es": "Práctica guiada DNS y pregunta q-07",
+            "pt": "Prática guiada DNS e pergunta q-07"
+          }
+        ]
+      },
+      {
+        "id": "comp-gateway-lan",
+        "nombre": {
+          "es": "Distinguir LAN viva de salida caída",
+          "pt": "Distinguir LAN viva de saída caída"
+        },
+        "criterios": [
+          {
+            "es": "Interpreta LAN ok + gateway/internet no como salida caída",
+            "pt": "Interpreta LAN ok + gateway/internet não como saída caída"
+          }
+        ],
+        "evidencias": [
+          {
+            "es": "Escenario autónomo y pregunta q-08",
+            "pt": "Cenário autônomo e pergunta q-08"
+          }
+        ]
+      },
+      {
+        "id": "comp-diagnostico-ordenado",
+        "nombre": {
+          "es": "Diagnosticar en orden y documentar un ticket",
+          "pt": "Diagnosticar em ordem e documentar um ticket"
+        },
+        "criterios": [
+          {
+            "es": "Aplica ipconfig → ping gateway → ping 8.8.8.8 → nslookup sin saltar pasos",
+            "pt": "Aplica ipconfig → ping gateway → ping 8.8.8.8 → nslookup sem pular passos"
+          },
+          {
+            "es": "Ticket con síntoma, evidencias con comandos, causa, acción y verificación",
+            "pt": "Ticket com sintoma, evidências com comandos, causa, ação e verificação"
+          }
+        ],
+        "evidencias": [
+          {
+            "es": "Práctica autónoma sin pistas y ticket evaluado con rúbrica",
+            "pt": "Prática autônoma sem pistas e ticket avaliado com rubrica"
+          }
+        ]
+      }
+    ],
+    "preguntasOriginales": [
+      {
+        "id": "q-cero-internet-01",
+        "sourceLessonId": "cero-internet",
+        "origen": "original",
+        "competencia": "comp-diagnostico-ordenado",
+        "q": {
+          "es": "«Hay Wi-Fi pero no hay internet». ¿Qué significa?",
+          "pt": "«Tem Wi-Fi mas não tem internet». O que significa?"
+        },
+        "options": [
+          {
+            "es": "El Wi-Fi está roto",
+            "pt": "O Wi-Fi está quebrado"
+          },
+          {
+            "es": "La LAN vive pero la salida (proveedor/router) cayó",
+            "pt": "A LAN vive mas a saída (provedor/roteador) caiu"
+          },
+          {
+            "es": "El PC no tiene RAM",
+            "pt": "O PC não tem RAM"
+          },
+          {
+            "es": "El DNS borró la web",
+            "pt": "O DNS apagou o site"
+          }
+        ],
+        "correct": 1,
+        "explanation": {
+          "es": "Conectado a la red local ≠ conectado al mundo: falta la salida.",
+          "pt": "Conectado à rede local ≠ conectado ao mundo: falta a saída."
+        }
+      },
+      {
+        "id": "q-cero-internet-02",
+        "sourceLessonId": "cero-internet",
+        "origen": "original",
+        "competencia": "comp-diagnostico-ordenado",
+        "q": {
+          "es": "¿Quién te entrega IP, gateway y DNS al conectarte?",
+          "pt": "Quem entrega IP, gateway e DNS ao conectar?"
+        },
+        "options": [
+          {
+            "es": "El DNS",
+            "pt": "O DNS"
+          },
+          {
+            "es": "El DHCP",
+            "pt": "O DHCP"
+          },
+          {
+            "es": "El navegador",
+            "pt": "O navegador"
+          },
+          {
+            "es": "El switch",
+            "pt": "O switch"
+          }
+        ],
+        "correct": 1,
+        "explanation": {
+          "es": "DHCP es el recepcionista de la red.",
+          "pt": "DHCP é o recepcionista da rede."
+        }
+      },
+      {
+        "id": "q-cero-internet-03",
+        "sourceLessonId": "cero-internet",
+        "origen": "original",
+        "competencia": "comp-diagnostico-ordenado",
+        "q": {
+          "es": "ping 8.8.8.8 funciona pero google.com no abre. ¿Culpable?",
+          "pt": "ping 8.8.8.8 funciona mas google.com não abre. Culpado?"
+        },
+        "options": [
+          {
+            "es": "El cable",
+            "pt": "O cabo"
+          },
+          {
+            "es": "El gateway",
+            "pt": "O gateway"
+          },
+          {
+            "es": "El DNS",
+            "pt": "O DNS"
+          },
+          {
+            "es": "La RAM",
+            "pt": "A RAM"
+          }
+        ],
+        "correct": 2,
+        "explanation": {
+          "es": "Hay conectividad por número; falla la agenda de nombres.",
+          "pt": "Há conectividade por número; falha a agenda de nomes."
+        }
+      },
+      {
+        "id": "q-cero-internet-04",
+        "sourceLessonId": "cero-internet",
+        "origen": "original",
+        "competencia": "comp-diagnostico-ordenado",
+        "q": {
+          "es": "¿Cuál es el primer paso del diagnóstico de red N1?",
+          "pt": "Qual é o primeiro passo do diagnóstico de rede N1?"
+        },
+        "options": [
+          {
+            "es": "Reinstalar Windows",
+            "pt": "Reinstalar o Windows"
+          },
+          {
+            "es": "Verificar si el equipo tiene IP válida (ipconfig)",
+            "pt": "Verificar se o equipamento tem IP válido (ipconfig)"
+          },
+          {
+            "es": "Llamar al proveedor",
+            "pt": "Ligar para o provedor"
+          },
+          {
+            "es": "Cambiar el router",
+            "pt": "Trocar o roteador"
+          }
+        ],
+        "correct": 1,
+        "explanation": {
+          "es": "Sin IP válida no hay nada más que probar: empieza por ipconfig.",
+          "pt": "Sem IP válido não há mais nada para testar: comece pelo ipconfig."
+        }
+      }
+    ],
+    "preguntasAutonomas": [
+      {
+        "id": "q-cero-internet-05",
+        "sourceLessonId": "cero-internet",
+        "origen": "nuevo-v14",
+        "competencia": "comp-dhcp-concesion",
+        "q": {
+          "es": "El servidor DHCP se apaga a las 10:00. Tu PC obtuvo concesión a las 09:00 por 4 horas. A las 10:05, ¿qué pasa con tu IP?",
+          "pt": "O servidor DHCP desliga às 10:00. Seu PC obteve concessão às 09:00 por 4 horas. Às 10:05, o que acontece com seu IP?"
+        },
+        "options": [
+          {
+            "es": "La pierdes al instante y caes a APIPA",
+            "pt": "Você perde na hora e cai para APIPA"
+          },
+          {
+            "es": "La conservas: la concesión sigue válida hasta renovar/expirar",
+            "pt": "Você conserva: a concessão segue válida até renovar/expirar"
+          },
+          {
+            "es": "Se convierte en IP pública",
+            "pt": "Vira IP público"
+          },
+          {
+            "es": "El DNS te asigna otra",
+            "pt": "O DNS atribui outro"
+          }
+        ],
+        "correct": 1,
+        "explanation": {
+          "es": "Apagar el DHCP no revoca concesiones vigentes; el riesgo llega en T1 (50%), T2 (87.5%) y la expiración.",
+          "pt": "Desligar o DHCP não revoga concessões vigentes; o risco chega em T1 (50%), T2 (87,5%) e na expiração."
+        }
+      },
+      {
+        "id": "q-cero-internet-06",
+        "sourceLessonId": "cero-internet",
+        "origen": "nuevo-v14",
+        "competencia": "comp-dhcp-concesion",
+        "q": {
+          "es": "En T1 (50% del lease) el cliente renueva… ¿cómo?",
+          "pt": "Em T1 (50% do lease) o cliente renova… como?"
+        },
+        "options": [
+          {
+            "es": "Broadcast a toda la red",
+            "pt": "Broadcast para toda a rede"
+          },
+          {
+            "es": "Unicast directo a su servidor DHCP",
+            "pt": "Unicast direto ao seu servidor DHCP"
+          },
+          {
+            "es": "Preguntando al DNS",
+            "pt": "Perguntando ao DNS"
+          },
+          {
+            "es": "No renueva hasta expirar",
+            "pt": "Não renova até expirar"
+          }
+        ],
+        "correct": 1,
+        "explanation": {
+          "es": "T1 = unicast al servidor conocido; el broadcast (rebind) llega en T2 = 87.5%.",
+          "pt": "T1 = unicast ao servidor conhecido; o broadcast (rebind) chega em T2 = 87,5%."
+        }
+      },
+      {
+        "id": "q-cero-internet-07",
+        "sourceLessonId": "cero-internet",
+        "origen": "nuevo-v14",
+        "competencia": "comp-dns-vs-ip",
+        "q": {
+          "es": "ipconfig: 192.168.1.50/24, gw 192.168.1.1. ping gateway ok, ping 8.8.8.8 ok, nslookup agota el tiempo. ¿Culpable?",
+          "pt": "ipconfig: 192.168.1.50/24, gw 192.168.1.1. ping gateway ok, ping 8.8.8.8 ok, nslookup esgota o tempo. Culpado?"
+        },
+        "options": [
+          {
+            "es": "DHCP",
+            "pt": "DHCP"
+          },
+          {
+            "es": "Gateway",
+            "pt": "Gateway"
+          },
+          {
+            "es": "DNS",
+            "pt": "DNS"
+          },
+          {
+            "es": "La máscara",
+            "pt": "A máscara"
+          }
+        ],
+        "correct": 2,
+        "explanation": {
+          "es": "Hay IP válida y salida por número; solo falla la resolución de nombres: DNS.",
+          "pt": "Há IP válido e saída por número; só falha a resolução de nomes: DNS."
+        }
+      },
+      {
+        "id": "q-cero-internet-08",
+        "sourceLessonId": "cero-internet",
+        "origen": "nuevo-v14",
+        "competencia": "comp-gateway-lan",
+        "q": {
+          "es": "ping a la impresora 192.168.1.10 funciona, ping al gateway 192.168.1.1 y a 8.8.8.8 fallan. ¿Qué concluyes?",
+          "pt": "ping para a impressora 192.168.1.10 funciona, ping para o gateway 192.168.1.1 e para 8.8.8.8 falham. O que você conclui?"
+        },
+        "options": [
+          {
+            "es": "Falla el DNS",
+            "pt": "Falha o DNS"
+          },
+          {
+            "es": "La LAN vive pero la salida (gateway) está caída",
+            "pt": "A LAN vive mas a saída (gateway) está caída"
+          },
+          {
+            "es": "Falta concesión DHCP",
+            "pt": "Falta concessão DHCP"
+          },
+          {
+            "es": "La impresora bloquea internet",
+            "pt": "A impressora bloqueia a internet"
+          }
+        ],
+        "correct": 1,
+        "explanation": {
+          "es": "Misma red = directo sin gateway; todo lo que necesita salida falla: gateway.",
+          "pt": "Mesma rede = direto sem gateway; tudo que precisa de saída falha: gateway."
+        }
+      }
+    ],
+    "practicaGuiada": {
+      "id": "prac-guiada-dns",
+      "escenario": {
+        "es": "DNS caído con IP y gateway sanos",
+        "pt": "DNS caído com IP e gateway saudáveis"
+      },
+      "pistas": [
+        {
+          "es": "Empieza por ipconfig: ¿la IP es válida o 169.254.x.x?",
+          "pt": "Comece pelo ipconfig: o IP é válido ou 169.254.x.x?"
+        },
+        {
+          "es": "Prueba ping 8.8.8.8 (número) y luego ping google.com (nombre). ¿Cuál falla?",
+          "pt": "Teste ping 8.8.8.8 (número) e depois ping google.com (nome). Qual falha?"
+        },
+        {
+          "es": "Si el número responde y el nombre no, la agenda (DNS) es la culpable. Confírmalo con nslookup.",
+          "pt": "Se o número responde e o nome não, a agenda (DNS) é a culpada. Confirme com nslookup."
+        }
+      ]
+    },
+    "practicaAutonoma": {
+      "id": "prac-autonoma-variante",
+      "descripcion": {
+        "es": "Variante aleatoria entre DNS caído, gateway caído, concesión expirada (APIPA) y red sana; sin pistas.",
+        "pt": "Variante aleatória entre DNS caído, gateway caído, concessão expirada (APIPA) e rede saudável; sem pistas."
+      }
+    },
+    "rubricaTicket": [
+      {
+        "id": "rub-sintoma",
+        "criterio": {
+          "es": "Síntoma descrito en palabras del usuario",
+          "pt": "Sintoma descrito nas palavras do usuário"
+        },
+        "peso": 1
+      },
+      {
+        "id": "rub-evidencias",
+        "criterio": {
+          "es": "Evidencias con comandos y resultados (ipconfig/ping/nslookup)",
+          "pt": "Evidências com comandos e resultados (ipconfig/ping/nslookup)"
+        },
+        "peso": 2
+      },
+      {
+        "id": "rub-causa",
+        "criterio": {
+          "es": "Causa raíz identificada y coherente con la evidencia",
+          "pt": "Causa raiz identificada e coerente com a evidência"
+        },
+        "peso": 2
+      },
+      {
+        "id": "rub-accion",
+        "criterio": {
+          "es": "Acción tomada o escalado justificado",
+          "pt": "Ação tomada ou escalonamento justificado"
+        },
+        "peso": 1
+      },
+      {
+        "id": "rub-verificacion",
+        "criterio": {
+          "es": "Verificación posterior (qué se probó y resultado)",
+          "pt": "Verificação posterior (o que foi testado e resultado)"
+        },
+        "peso": 1
+      }
+    ],
+    "criterioDominio": {
+      "es": "Dominio = competencias evidenciadas (diagnóstico autónomo correcto, ticket según rúbrica, preguntas), nunca XP ni tiempo en pantalla.",
+      "pt": "Domínio = competências evidenciadas (diagnóstico autônomo correto, ticket segundo rubrica, perguntas), nunca XP nem tempo em tela."
+    },
+    "reglasEtapa11": {
+      "evidencia": {
+        "es": "La evidencia es el registro de comandos ejecutados en el intento actual y sus resultados; el texto libre nunca cuenta como evidencia.",
+        "pt": "A evidência é o registro de comandos executados na tentativa atual e seus resultados; texto livre nunca conta como evidência."
+      },
+      "ticketPuertasDuras": {
+        "es": "Sin evidencias registradas coherentes con el incidente, o sin verificación posterior OK tras la corrección, el ticket no aprueba aunque el resto sume puntos.",
+        "pt": "Sem evidências registradas coerentes com o incidente, ou sem verificação posterior OK após a correção, o ticket não aprova mesmo que o resto some pontos."
+      },
+      "autonoma": {
+        "es": "Un solo envío por intento, con investigación previa y justificación coherente con la evidencia; fallar cierra sin revelar la causa y el siguiente incidente es distinto; con pista queda como práctica asistida sin crédito.",
+        "pt": "Um único envio por tentativa, com investigação prévia e justificativa coerente com a evidência; errar fecha sem revelar a causa e o próximo incidente é diferente; com dica fica como prática assistida sem crédito."
+      },
+      "controlesOcultos": {
+        "es": "Durante la evaluación autónoma y el ticket se ocultan los interruptores de avería y el estado del diagrama.",
+        "pt": "Durante a avaliação autônoma e o ticket ocultam-se os interruptores de falha e o estado do diagrama."
+      },
+      "antiRelleno": {
+        "es": "Texto repetitivo, de baja diversidad léxica o que cita evidencia no registrada se rechaza; no basta longitud ni palabras clave.",
+        "pt": "Texto repetitivo, de baixa diversidade léxica ou que cita evidência não registrada é rejeitado; não basta comprimento nem palavras-chave."
+      }
+    },
+    "hibridaEtapa12": {
+      "descripcion": {
+        "es": "Evaluación híbrida determinista sin IA ni APIs externas: evidencias registradas vinculadas a intento/escenario/modo, selección estructurada de hipótesis/síntoma/acción, tabla causal con resultados esperados vs observados, acción correctiva ejecutada en el simulador, verificación posterior y redacción libre solo complementaria (puede restar, nunca aprobar sola).",
+        "pt": "Avaliação híbrida determinista sem IA nem APIs externas: evidências registradas vinculadas a tentativa/cenário/modo, seleção estruturada de hipótese/sintoma/ação, tabela causal com resultados esperados vs observados, ação corretiva executada no simulador, verificação posterior e redação livre apenas complementar (pode subtrair, nunca aprovar sozinha)."
+      },
+      "tablaCausal": {
+        "DNS_DOWN": {
+          "componente": "dns",
+          "competencia": "comp-dns-vs-ip",
+          "requerido": [
+            [
+              "ip-valida",
+              "ping-ext-ok"
+            ],
+            [
+              "ping-ext-ok"
+            ],
+            [
+              "nslookup-fail",
+              "ping-nombre-fail"
+            ]
+          ],
+          "verificacion": [
+            "nslookup-ok",
+            "ping-nombre-ok"
+          ],
+          "predicciones": {
+            "ip-valida": true,
+            "ping-ext-ok": true,
+            "ping-gateway-ok": true,
+            "nslookup-ok": false,
+            "ping-nombre-ok": false
+          },
+          "acciones": [
+            "reiniciar-servicio-dns",
+            "escalar-dns-n2"
+          ],
+          "sintomas": [
+            "no-abre-paginas",
+            "hay-wifi-sin-internet"
+          ]
+        },
+        "GATEWAY_DOWN": {
+          "componente": "gateway",
+          "competencia": "comp-gateway-lan",
+          "requerido": [
+            [
+              "ip-valida",
+              "ping-lan-ok"
+            ],
+            [
+              "ping-lan-ok"
+            ],
+            [
+              "ping-gateway-fail",
+              "ping-ext-fail"
+            ]
+          ],
+          "verificacion": [
+            "ping-ext-ok",
+            "ping-gateway-ok"
+          ],
+          "predicciones": {
+            "ip-valida": true,
+            "ping-lan-ok": true,
+            "nslookup-ok": true,
+            "ping-gateway-ok": false,
+            "ping-ext-ok": false
+          },
+          "acciones": [
+            "reiniciar-gateway",
+            "escalar-salida-proveedor"
+          ],
+          "sintomas": [
+            "no-abre-paginas",
+            "hay-wifi-sin-internet"
+          ]
+        },
+        "DHCP_OR_LINK": {
+          "componente": "dhcp",
+          "competencia": "comp-dhcp-concesion",
+          "requerido": [
+            [
+              "apipa"
+            ],
+            [
+              "ping-gateway-fail",
+              "ping-ext-fail",
+              "nslookup-fail",
+              "ping-nombre-fail"
+            ]
+          ],
+          "verificacion": [
+            "ip-valida",
+            "renew-ok"
+          ],
+          "predicciones": {
+            "apipa": true,
+            "ip-valida": false,
+            "ping-ext-ok": false,
+            "nslookup-ok": false
+          },
+          "acciones": [
+            "renovar-concesion-dhcp",
+            "revisar-enlace-dhcp"
+          ],
+          "sintomas": [
+            "no-abre-paginas",
+            "sin-conexion-ip-rara"
+          ]
+        },
+        "HEALTHY": {
+          "componente": "ninguno",
+          "competencia": "comp-diagnostico-ordenado",
+          "requerido": [
+            [
+              "ip-valida"
+            ],
+            [
+              "ping-ext-ok"
+            ],
+            [
+              "nslookup-ok"
+            ]
+          ],
+          "verificacion": [],
+          "predicciones": {
+            "ip-valida": true,
+            "ping-ext-ok": true,
+            "ping-gateway-ok": true,
+            "nslookup-ok": true
+          },
+          "acciones": [
+            "no-tocar-documentar"
+          ],
+          "sintomas": [
+            "todo-funciona"
+          ]
+        }
+      },
+      "acciones": [
+        {
+          "id": "reiniciar-servicio-dns",
+          "nombre": {
+            "es": "Reiniciar el servicio DNS",
+            "pt": "Reiniciar o serviço DNS"
+          }
+        },
+        {
+          "id": "escalar-dns-n2",
+          "nombre": {
+            "es": "Escalar el DNS a N2",
+            "pt": "Escalonar o DNS para N2"
+          }
+        },
+        {
+          "id": "reiniciar-gateway",
+          "nombre": {
+            "es": "Reiniciar el gateway/router",
+            "pt": "Reiniciar o gateway/roteador"
+          }
+        },
+        {
+          "id": "escalar-salida-proveedor",
+          "nombre": {
+            "es": "Escalar la salida al proveedor",
+            "pt": "Escalonar a saída ao provedor"
+          }
+        },
+        {
+          "id": "renovar-concesion-dhcp",
+          "nombre": {
+            "es": "Renovar la concesión DHCP",
+            "pt": "Renovar a concessão DHCP"
+          }
+        },
+        {
+          "id": "revisar-enlace-dhcp",
+          "nombre": {
+            "es": "Revisar enlace y servidor DHCP",
+            "pt": "Revisar enlace e servidor DHCP"
+          }
+        },
+        {
+          "id": "no-tocar-documentar",
+          "nombre": {
+            "es": "No tocar nada y documentar (sin avería)",
+            "pt": "Não tocar em nada e documentar (sem falha)"
+          }
+        },
+        {
+          "id": "reinstalar-windows",
+          "nombre": {
+            "es": "Reinstalar Windows",
+            "pt": "Reinstalar o Windows"
+          }
+        },
+        {
+          "id": "cambiar-impresora",
+          "nombre": {
+            "es": "Cambiar la impresora",
+            "pt": "Trocar a impressora"
+          }
+        }
+      ],
+      "sintomas": [
+        {
+          "id": "no-abre-paginas",
+          "nombre": {
+            "es": "No abre ninguna página web",
+            "pt": "Não abre nenhuma página web"
+          }
+        },
+        {
+          "id": "hay-wifi-sin-internet",
+          "nombre": {
+            "es": "Hay Wi-Fi pero no hay internet",
+            "pt": "Tem Wi-Fi mas não tem internet"
+          }
+        },
+        {
+          "id": "sin-conexion-ip-rara",
+          "nombre": {
+            "es": "Sin conexión, IP rara 169.254.x.x",
+            "pt": "Sem conexão, IP estranho 169.254.x.x"
+          }
+        },
+        {
+          "id": "todo-funciona",
+          "nombre": {
+            "es": "Todo funciona, solo era una duda",
+            "pt": "Tudo funciona, era só uma dúvida"
+          }
+        },
+        {
+          "id": "impresora-no-imprime",
+          "nombre": {
+            "es": "La impresora no imprime",
+            "pt": "A impressora não imprime"
+          }
+        }
+      ],
+      "observableVsInterno": {
+        "es": "El registro interno del simulador nombra la causa (SERVICE_DOWN) y solo se muestra en práctica guiada. En evaluación autónoma y ticket solo es observable lo que vería un técnico: salidas de comandos sin anotaciones que interpreten la causa.",
+        "pt": "O registro interno do simulador nomeia a causa (SERVICE_DOWN) e só é mostrado na prática guiada. Na avaliação autônoma e no ticket só é observável o que um técnico veria: saídas de comandos sem anotações que interpretem a causa."
+      },
+      "vinculoIntento": {
+        "es": "Cada evidencia lleva attemptId, scenarioId y modo, y el estado del simulador al registrarse. Reiniciar o cambiar de escenario invalida el intento abierto; evidencia de otro intento, modo o estado no cuenta.",
+        "pt": "Cada evidência leva attemptId, scenarioId e modo, e o estado do simulador ao ser registrada. Reiniciar ou mudar de cenário invalida a tentativa aberta; evidência de outra tentativa, modo ou estado não conta."
+      },
+      "competenciasPorHistorial": {
+        "es": "Las competencias se calculan solo desde intentos completados registrados con su escenario. Generar un escenario nuevo no acredita nada; nunca se usa el tipo del escenario actualmente abierto.",
+        "pt": "As competências são calculadas apenas a partir de tentativas completadas registradas com seu cenário. Gerar um cenário novo não credita nada; nunca se usa o tipo do cenário atualmente aberto."
+      },
+      "ticketSinHealthy": {
+        "es": "El generador de tickets nunca produce HEALTHY: un ticket exige avería, acción correctiva y verificación posterior.",
+        "pt": "O gerador de tickets nunca produz HEALTHY: um ticket exige falha, ação corretiva e verificação posterior."
+      }
+    }
+  },
+  "progreso": {
+    "esquema": {
+      "version": 1,
+      "sinDatosPersonales": true,
+      "campos": {
+        "lessonId": "string (ID estable)",
+        "competencias": "{compId: {estado: sin-evidencia|en-progreso|evidenciada, evidencias: [ids]}}",
+        "preguntas": "{qId: {intentos: int, ultimoCorrecto: bool}}",
+        "practicas": "{pracId: {completada: bool, diagnosticoCorrecto: bool}}",
+        "ticket": "{rubrica: {rubId: bool}}",
+        "actualizadoEn": "ISO-8601"
+      },
+      "nota": {
+        "es": "Esquema separado del contenido; referencia IDs estables, nunca títulos ni posiciones; sin datos personales.",
+        "pt": "Esquema separado do conteúdo; referencia IDs estáveis, nunca títulos nem posições; sem dados pessoais."
+      }
+    }
+  }
+}

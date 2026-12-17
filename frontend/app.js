@@ -23,7 +23,19 @@ const links=()=>({
   settings:tr("Ajustes","Ajustes"),menu:tr("Más","Mais"),academy:tr("Academia completa","Academia completa"),workshift:"WorkShift",customer:"Customer LAB",noclive:"NOC Live",guided:tr("Sesiones guiadas","Sessões guiadas"),deep911:tr("Módulos 9–11","Módulos 9–11"),finalexam:tr("Examen final","Exame final"),audit:tr("Auditoría","Auditoria"),diagrams:tr("Diagramas vivos","Diagramas vivos"),compare:tr("Comparativas","Comparativos"),ready:tr("¿Listo para trabajar?","Pronto para trabalhar?"),applyplan:tr("Plan de postulación","Plano de candidatura"),interviewpt:tr("Entrevista PT","Entrevista PT")
 });
 const native=window.__TAURI__?.core?.invoke;
-const theme=()=>{try{return localStorage.getItem("nexys-theme")||"graphite"}catch{return "graphite"}};
+const themes={
+  graphite:{name:"Graphite Lavender",label:"Graphite Lavanda",en:"Graphite Lavender"},
+  violet:{name:"Violet Night",label:"Noite Violeta",en:"Violet Night"},
+  midnight:{name:"Midnight Blue",label:"Azul Noturno",en:"Midnight Blue"},
+  ocean:{name:"Ocean Cyan",label:"Ciano Oceânico",en:"Ocean Cyan"},
+  amber:{name:"Terminal Amber",label:"Terminal Âmbar",en:"Terminal Amber"},
+  light:{name:"Lavender Light",label:"Lavanda Claro",en:"Lavender Light"}
+};
+const themeNames=id=>themes[id]? (s.lang==="pt"?themes[id].label:s.lang==="en"?themes[id].en:themes[id].name) : themes.graphite.name;
+const theme=()=>{
+  let saved; try { saved=localStorage.getItem("nexys-theme"); } catch { return "graphite"; }
+  return Object.hasOwn(themes,saved)?saved:"graphite";
+};
 const applyTheme=()=>document.documentElement.dataset.theme=theme();
 let s=Progress.fresh(),page="home",param="",status="",timer,feedback=null,stage=0,offline=false,fromLesson="",selectedTab="cards";
 const store=Progress.storage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},native,kind=>{status=kind;notice()});
@@ -137,7 +149,16 @@ function settingsView(){
    `<section class="card"><h2>${tr("Perfil e idioma","Perfil e idioma")}</h2><form id="profile" class="actions">
     <label>${tr("Nombre","Nome")} <input required maxlength="30" name="name" value="${esc(s.name)}"></label>
     <button class="soft">${tr("Guardar","Salvar")}</button></form>
-    <div class="actions">${button("Español","language","es",s.lang==="es"?"primary":"soft")}${button("Português (BR)","language","pt",s.lang==="pt"?"primary":"soft")}${button("English","language","en",s.lang==="en"?"primary":"soft")}</div><h3>${tr("Tema","Tema")}</h3><div class="actions">${button("Graphite Lavender","theme","graphite",theme()==="graphite"?"primary":"soft")}${button("Violet","theme","violet",theme()==="violet"?"primary":"soft")}</div></section>
+    <div class="actions">${button("Español","language","es",s.lang==="es"?"primary":"soft")}${button("Português (BR)","language","pt",s.lang==="pt"?"primary":"soft")}${button("English","language","en",s.lang==="en"?"primary":"soft")}</div>
+    <h3>${tr("Tema visual","Tema visual")}</h3>
+    <p>${tr("Selecciona una paleta para escritorio y móvil.","Selecione uma paleta para desktop e celular.")}</p>
+    <div class="theme-grid">${Object.keys(themes).map(id=>{
+      const active=theme()===id;
+      return `<button type="button" class="theme-option ${active?"active":""}" data-a="theme" data-v="${id}" aria-pressed="${active}">
+        <span class="theme-preview theme-preview-${id}" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="theme-meta"><b>${esc(themeNames(id))}</b><small>${active?tr("Activo","Ativo","Active"):tr("Aplicar","Aplicar","Apply")}</small></span>
+      </button>`;
+    }).join("")}</div></section>
    <section class="card"><h2>${tr("Copias de progreso","Cópias de progresso")}</h2>
     <p>${native?tr("En este dispositivo y en el archivo local de NExys.","Neste dispositivo e no arquivo local do NExys."):tr("Guardado en este navegador.","Salvo neste navegador.")} ${tr("Exporta antes de cambiar de teléfono o reinstalar. La copia puede contener texto de las prácticas.","Exporte antes de trocar de celular ou reinstalar. A cópia pode conter texto das práticas.")}</p>
     <div class="actions">${button(tr("Exportar JSON","Exportar JSON"),"export")}${button(tr("Mostrar copia","Mostrar cópia"),"show","","soft")}</div>
@@ -188,6 +209,23 @@ document.addEventListener("click",event=>{
 });
 document.addEventListener("change",async e=>{
   if(e.target.id==="server"){offline=!e.target.checked;stage=0;refreshDiagram()}
+  if(e.target.id==="cidr-range"){
+    const prefix=Number(e.target.value);
+    const octets=[0,0,0,0];
+    for(let i=0;i<4;i++){
+      const remaining=prefix-i*8;
+      if(remaining>=8)octets[i]=255;
+      else if(remaining>0)octets[i]=256-(1<<(8-remaining));
+    }
+    const mask=octets.join(".");
+    const block=32-prefix;
+    const addresses=2**block;
+    const hosts=prefix===32?1:prefix===31?2:Math.max(0,addresses-2);
+    $("#cidr-prefix").textContent="/"+prefix;
+    $("#cidr-mask").textContent=mask;
+    $("#cidr-addresses").textContent=addresses.toLocaleString(document.documentElement.lang);
+    $("#cidr-hosts").textContent=hosts.toLocaleString(document.documentElement.lang);
+  }
   if(e.target.id==="file"){
     const f=e.target.files[0];
     if(!f)return;
