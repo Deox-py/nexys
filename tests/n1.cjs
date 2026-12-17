@@ -72,7 +72,7 @@ function labs(){
 function complete(s,modules){
   for(const m of modules)for(const l of m.lessons){
     P.grade(s,l,l.quiz.map(q=>q.answer),0);
-    P.recordLab(s,solve(l.lab,P.variant(l)));
+    P.recordLab(s,solve(l.lab,P.variant(l)),0,l.id);
     assert.equal(P.passed(s,l),true,l.id);
   }
 }

@@ -1,5 +1,11 @@
 # NExys — Changelog
 
+## 2026-12-17 — P0: evidencia por competencia (Milo)
+- Corregida la acreditación cruzada: resolver `tickets.0` ya no acredita ITIL, SLA, documentación ni restauración; cada competencia exige evidencia propia (id, rúbrica, caso, semilla, modo, acciones, verificación, resultado).
+- Cuatro prácticas separadas accesibles en su lección con acierto/fallo y explicación ES/PT.
+- Migración de esquema 2 a 3: XP y logros históricos conservados, evidencia ambigua marcada para revalidación, reimportación idempotente sin XP extra.
+- Prueba nueva `tests/competencies.cjs` en `npm test`.
+
 ## 2026-12-17 — Temas visuales Violet
 - Añadidas seis paletas persistentes inspiradas en las referencias: Graphite Lavender, Violet Night, Midnight Blue, Ocean Cyan, Terminal Amber y Lavender Light.
 - Selector visual con previsualización, estado activo y compatibilidad ES/PT/EN.

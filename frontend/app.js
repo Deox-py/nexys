@@ -247,6 +247,7 @@ document.addEventListener("submit",e=>{
     s.name=String(data.get("name")).trim().slice(0,30)||s.name;save();render(false);toast(tr("Perfil guardado","Perfil salvo"));
   }else if(form.id==="command")labAction("submit",data.get("text"));
   else if(form.id==="quiz")gradeQuiz(data);
+  else if(form.id==="practice-form")gradePractice(data);
 });
 function updatePrefix(input){
     const prefix=Number(input.value);

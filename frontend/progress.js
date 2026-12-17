@@ -3,9 +3,9 @@
 globalThis.Progress = (() => {
   const key = "nexys-progress-v1", day = 86400000;
   const fresh = () => ({
-    schema:2, revision:0, name:"Maick", lang:"es", xp:0, done:{}, cards:{},
+    schema:3, revision:0, name:"Maick", lang:"es", xp:0, done:{}, cards:{},
     quizBest:null, labSolved:false, studyMinutes:0, errors:{}, attempts:0,
-    correct:0, portfolio:{}, variants:{}, labs:{}, exam:null, results:[], passes:0, last:""
+    correct:0, portfolio:{}, variants:{}, labs:{}, exam:null, results:[], passes:0, last:"", competencies:{}
   });
   const object = v => v && typeof v === "object" && !Array.isArray(v);
   const natural = v => Number.isSafeInteger(v) && v >= 0 && v < Number.MAX_SAFE_INTEGER;
@@ -15,8 +15,8 @@ globalThis.Progress = (() => {
       if (["__proto__","constructor","prototype"].includes(k)) throw Error("invalid key");
       return v;
     });
-    if (!object(a) || !natural(a.xp) || ![undefined,1,2].includes(a.schema)) throw Error("format");
-    const s = {...fresh(),...a,schema:2};
+    if (!object(a) || !natural(a.xp) || ![undefined,1,2,3].includes(a.schema)) throw Error("format");
+    const s = {...fresh(),...a,schema:3};
     if (!["es","pt","en"].includes(s.lang) || typeof s.name !== "string" || typeof s.last !== "string"
       || ![s.revision,s.passes,s.attempts,s.correct,s.studyMinutes].every(natural)
       || s.correct>s.attempts || ![s.done,s.cards,s.errors,s.portfolio,s.variants,s.labs].every(object)
@@ -26,7 +26,7 @@ globalThis.Progress = (() => {
       || !Object.values(s.cards).every(v=>object(v)&&Number.isFinite(v.due))
       || typeof s.labSolved!=="boolean") throw Error("shape");
     if (s.parity && (!object(s.parity)||!object(s.parity.done)||!object(s.parity.checks)||!object(s.parity.scores))) throw Error("academy");
-    if(s.schema===2 && !s.name.trim()) s.name="Maick";
+    if(!s.name.trim()) s.name="Maick";
     for (const [key,p] of [...Object.entries(s.portfolio),...Object.entries(s.variants)]) {
       const [id,variantId]=key.split(".");
       if (!Labs.ids.includes(id) || !object(p) || !natural(p.seed) || !natural(p.time) ||
@@ -64,9 +64,52 @@ globalThis.Progress = (() => {
       if(!Assessment.verified(r)||seen.has(r.attempt))throw Error("invalid or reused exam");
       seen.add(r.attempt);
     }
+    if (!object(s.competencies)) throw Error("competencies");
+    for (const [id,c] of Object.entries(s.competencies)) {
+      if (!object(c) || !Array.isArray(c.evidence) || !natural(c.attempts||0)) throw Error("competency");
+      for (const e of c.evidence)
+        if (!object(e) || e.competency!==id || typeof e.id!=="string" || !natural(e.rubric)
+          || typeof e.caseId!=="string" || !natural(e.seed) || typeof e.mode!=="string"
+          || !Array.isArray(e.actions) || !("verification" in e)
+          || !["passed","failed","historical-ambiguous"].includes(e.result) || !natural(e.at))
+          throw Error("competency evidence");
+    }
+    migrateCompetencies(s);
     // Preserve old achievements, including n1v1-* and the old quiz record, separately.
     // An old pass is not equivalent to a fresh, independent practical exam.
     return s;
+  }
+  const lessons=()=>Course.flatMap(m=>m.lessons);
+  function competency(s,id){
+    if(!object(s.competencies))s.competencies={};
+    return s.competencies[id] ||= {attempts:0,evidence:[],revalidate:false};
+  }
+  // P0.4: la evidencia antigua por variante compartida es ambigua: se conserva
+  // como histórica y se marca para revalidación, sin acreditar ninguna competencia.
+  function migrateCompetencies(s){
+    if(!object(s.competencies))s.competencies={};
+    for(const key of Object.keys(s.variants||{})){
+      const [lab,v]=key.split(".");
+      for(const l of lessons().filter(x=>x.lab===lab && String(variant(x))===v)){
+        const c=competency(s,l.id);
+        const hid="historical."+key;
+        if(c.evidence.some(e=>e.result==="passed"))continue;
+        if(!c.evidence.some(e=>e.id===hid))
+          c.evidence.push({id:hid,competency:l.id,rubric:0,caseId:key,seed:Number(v)||0,
+            mode:"historical",actions:[],verification:"ambiguous-shared-variant",
+            result:"historical-ambiguous",at:s.variants[key].time||0});
+        c.revalidate=true;
+      }
+    }
+  }
+  function recordEvidence(s,e){
+    const c=competency(s,e.competency);
+    c.attempts++;
+    const entry={...e,id:e.competency+"."+e.caseId+"."+e.seed+"."+c.attempts};
+    c.evidence.push(entry);
+    if(e.result!=="passed")return 0;
+    c.revalidate=false;
+    return award(s,"practice."+e.competency,40);
   }
   function award(s,id,points) {
     if (s.done[id]===true) return 0;
@@ -91,13 +134,18 @@ globalThis.Progress = (() => {
     const xp=success?award(s,"learn."+l.id,25):0;
     return {good,success,xp};
   }
-  function recordLab(s,lab,now=Date.now()) {
+  function recordLab(s,lab,now=Date.now(),lessonId="") {
     const v=Labs.view(lab,0);
     if (!v.done) return 0;
     s.portfolio[lab.id]={time:now,seed:lab.seed,es:v.evidence,pt:Labs.view(lab,1).evidence,en:Labs.view(lab,2).evidence};
     const key=lab.id+"."+lab.seed%2;
     s.variants[key]=s.portfolio[lab.id];
     if(lab.id==="windows"&&lab.seed%500===0) s.labSolved=true;
+    // P0.2: el crédito es de la competencia en contexto, nunca de la variante compartida.
+    const target=lessons().find(l=>l.id===lessonId && l.lab===lab.id && variant(l)===lab.seed%2);
+    if(target) return recordEvidence(s,{competency:target.id,rubric:1,caseId:lab.id,
+      seed:lab.seed,mode:"guided",actions:(lab.log||[]).slice(-20),
+      verification:v.evidence,result:"passed",at:now});
     return award(s,"practice."+key,40);
   }
   const learned=(s,l)=>s.done["learn."+l.id]===true;
@@ -106,7 +154,19 @@ globalThis.Progress = (() => {
     if (l.id.startsWith("auto-") && l.lab==="powershell") return 1;
     return ["fund-files","fund-diag","net-ip","net-subnet","net-vpn","corp-mfa","corp-m365","corp-remote","desk-talk","linux-shell"].includes(l.id)?1:0;
   }
-  const practiced=(s,l)=>!!s.variants[l.lab+"."+variant(l)];
+  const practiced=(s,l)=>!!s.competencies?.[l.id]?.evidence?.some(e=>e.competency===l.id&&e.result==="passed");
+  function competencyState(s,l,now=Date.now()){
+    const c=s.competencies?.[l.id];
+    if(practiced(s,l)){
+      const passedAt=Math.max(...c.evidence.filter(e=>e.result==="passed").map(e=>e.at));
+      if(s.cards[l.id]?.due<=now && passedAt<s.cards[l.id].due) return "review";
+      return c.evidence.some(e=>e.result==="passed"&&e.mode==="autonomous")?"demonstrated":"guided";
+    }
+    if(c?.revalidate) return "revalidate";
+    if(learned(s,l)) return "theory";
+    if(c?.attempts||s.last===l.id) return "studying";
+    return "not-started";
+  }
   const passed=(s,l)=>learned(s,l)&&practiced(s,l);
   const count=(s,m)=>m.lessons.filter(l=>passed(s,l)).length;
   const ready=s=>Course.slice(0,5).every(m=>count(s,m)===m.lessons.length);
@@ -174,6 +234,6 @@ globalThis.Progress = (() => {
     }
     return {load,save,restore,before:()=>read(key+".before-import"),flush:()=>queue};
   }
-  return {fresh,parse,storage,key,grade,learned,passed,variant,practiced,count,answer,recordLab,award,ready,
+  return {fresh,parse,storage,key,grade,learned,passed,variant,practiced,competencyState,recordEvidence,count,answer,recordLab,award,ready,
     unlocked,percent,due,level:xp=>1+Math.floor(xp/100)};
 })();

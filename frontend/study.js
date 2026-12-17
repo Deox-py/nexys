@@ -235,6 +235,28 @@ function caseStudy(l){
  (lang()===0?'<p class="desk-note">'+esc(signal)+'</p><h2>'+esc(q)+'</h2>':'<p>'+esc(pair(l.job))+'</p>')+
  '<details><summary>'+tr("Ver el razonamiento","Ver o raciocínio","Show reasoning")+'</summary><p>'+esc(lang()===0?why:pair(l.how))+'</p></details></section>';
 }
+function practiceView(l){
+  const def=typeof Practices!=="undefined"&&Practices.defs[l.id];
+  if(!def)return "";
+  const state=Progress.competencyState(s,l);
+  const note=state==="revalidate"?`<p class="callout warn">${tr("Tu evidencia anterior era compartida entre competencias. Repite esta práctica para revalidarla; tu XP histórico se conserva.","Sua evidência anterior era compartilhada entre competências. Repita esta prática para revalidar; seu XP histórico é mantido.","Your previous evidence was shared across competencies. Repeat this practice to revalidate; historical XP is kept.")}</p>`:"";
+  return `<section class="card" id="competency-practice"><h2>${esc(pair(def.title))}</h2>
+   <small>${tr("Práctica con evidencia propia de esta competencia.","Prática com evidência própria desta competência.","Practice with evidence for this competency only.")} · ${esc(state)}</small>${note}
+   <form id="practice-form">${def.questions.map((q,i)=>`<fieldset><legend>${i+1}. ${esc(pair(q.q))}</legend>
+    ${q.options.map((o,j)=>`<label class="choice"><input type="radio" name="p${i}" value="${j}" required> ${esc(pair(o))}</label>`).join("")}
+    <div id="pfeedback${i}"></div></fieldset>`).join("")}
+   <button class="primary">${tr("Comprobar práctica","Verificar prática","Check practice")}</button></form>
+   <div id="practice-result" role="status" tabindex="-1"></div></section>`;
+}
+function gradePractice(data){
+  const def=Practices.defs[param];if(!def)return;
+  const answers=def.questions.map((_,i)=>Number(data.get("p"+i)??-1));
+  const r=Practices.grade(s,param,answers);
+  save();sidebar();
+  def.questions.forEach((q,i)=>{$("#pfeedback"+i).innerHTML=`<p class="${r.good[i]?'ok':'warn'}">${r.good[i]?"✓":"✗"} ${esc(pair(q.feedback))}</p>`});
+  $("#practice-result").innerHTML=`<h3>${r.passed?tr("Competencia demostrada en práctica guiada","Competência demonstrada em prática guiada","Competency shown in guided practice"):tr("Aún no: revisa la explicación y reintenta","Ainda não: revise a explicação e tente de novo","Not yet: review the explanation and retry")}${r.xp?" · +"+r.xp+" XP":""}</h3>`;
+  $("#practice-result").focus();
+}
 function lessonView(){
   const l=lesson(param),m=moduleOf(l);
   const part=(t,v)=>`<h3>${t}</h3><p>${esc(pair(v))}</p>`;
@@ -318,7 +340,7 @@ function lessonView(){
     <div class="actions">${button(icon("labs")+esc(Labs.view(Labs.create(l.lab),contentLang()).title),"lab",l.lab)}
     <small id="learn-status">${Progress.practiced(s,l)?tr("Laboratorio verificado","Laboratório verificado")+" ✓":""}
     ${Progress.learned(s,l)?tr("Evaluación","Avaliação")+" ✓":""}</small></div>
-  </section>`+lessonDepth(l)+quizView(l.quiz)+sessionSummary;
+  </section>`+lessonDepth(l)+practiceView(l)+quizView(l.quiz)+sessionSummary;
 }
 function refreshDiagram(){
   $("#diagram").innerHTML=diagram(page==="lesson"?param:$("#diagram").dataset.diagram,stage,offline);
@@ -404,7 +426,7 @@ function labAction(action,input=""){
   else{
     s.labs[param]=now;
     if(view.done&&!Labs.view(old,0).done){
-      const xp=Progress.recordLab(s,now);
+      const xp=Progress.recordLab(s,now,Date.now(),fromLesson);
       if(xp)toast("+"+xp+" XP");
     }
   }

@@ -19,7 +19,7 @@ function prerequisites(lang) {
   for (const m of Course.slice(0, 5)) {
     for (const lesson of m.lessons) {
       Progress.grade(state, lesson, lesson.quiz.map(q => q.answer));
-      Progress.recordLab(state, solve(lesson.lab, Progress.variant(lesson)));
+      Progress.recordLab(state, solve(lesson.lab, Progress.variant(lesson)), Date.now(), lesson.id);
     }
   }
   assert.equal(Progress.percent(state), 49);
