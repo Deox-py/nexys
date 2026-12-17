@@ -1,6 +1,6 @@
 "use strict";
 const fs = require("fs"), vm = require("vm"), assert = require("assert");
-const scripts = ["course.js","course.network.js","course.desk.js","course.ops.js","lab-view.js","reference.js","labs.js","labs-office.js","labs-auto.js","career.js","progress.js","visuals.js","lesson-depth.js","study.js","assessment-ui.js","parity.js","i18n-en-course.js","i18n-en-labs.js","i18n-en-ref.js","app.js"];
+const scripts = ["course.js","course.network.js","course.desk.js","course.ops.js","lab-view.js","reference.js","labs.js","labs-office.js","labs-auto.js","career.js","progress.js","visuals.js","lesson-depth.js","practices.js","network-cards.js","study.js","assessment-ui.js","parity.js","i18n-en-course.js","i18n-en-labs.js","i18n-en-ref.js","app.js"];
 async function smoke(lang) {
   const els = {};
   const mk = () => ({ innerHTML:"", textContent:"", dataset:{}, style:{}, focus(){}, setAttribute(){}, querySelector(){return null} });

@@ -5,7 +5,7 @@ globalThis.Progress = (() => {
   const fresh = () => ({
     schema:3, revision:0, name:"Maick", lang:"es", xp:0, done:{}, cards:{},
     quizBest:null, labSolved:false, studyMinutes:0, errors:{}, attempts:0,
-    correct:0, portfolio:{}, variants:{}, labs:{}, exam:null, results:[], passes:0, last:"", competencies:{}
+    correct:0, portfolio:{}, variants:{}, labs:{}, exam:null, results:[], passes:0, last:"", competencies:{}, awardHistory:[]
   });
   const object = v => v && typeof v === "object" && !Array.isArray(v);
   const natural = v => Number.isSafeInteger(v) && v >= 0 && v < Number.MAX_SAFE_INTEGER;
@@ -64,6 +64,8 @@ globalThis.Progress = (() => {
       if(!Assessment.verified(r)||seen.has(r.attempt))throw Error("invalid or reused exam");
       seen.add(r.attempt);
     }
+    if (s.awardHistory!==undefined && (!Array.isArray(s.awardHistory) || !s.awardHistory.every(a=>object(a)&&typeof a.id==="string"&&natural(a.points)&&natural(a.at)&&typeof a.reason==="string"))) throw Error("award history");
+    if (!Array.isArray(s.awardHistory)) s.awardHistory=[];
     if (!object(s.competencies)) throw Error("competencies");
     for (const [id,c] of Object.entries(s.competencies)) {
       if (!object(c) || !Array.isArray(c.evidence) || !natural(c.attempts||0)) throw Error("competency");
@@ -109,14 +111,21 @@ globalThis.Progress = (() => {
     c.evidence.push(entry);
     if(e.result!=="passed")return 0;
     c.revalidate=false;
-    return award(s,"practice."+e.competency,40);
+    return award(s,"practice."+e.competency,40,"practice."+e.competency,e.at);
   }
-  function award(s,id,points) {
+  function award(s,id,points,reason=id,at=Date.now()) {
     if (s.done[id]===true) return 0;
     s.done[id]=true;
     s.xp+=points;
+    if(!Array.isArray(s.awardHistory))s.awardHistory=[];
+    s.awardHistory.push({id,points,at,reason});
     return points;
   }
+  // P0.6 · Historial visible: fecha y motivo de cada acreditación.
+  const history=s=>[...(s.awardHistory||[])].sort((a,b)=>a.at-b.at);
+  const criticalErrors=(s,id)=>{const c=s.competencies?.[id];if(!c)return[];
+    const lastPass=Math.max(0,...c.evidence.filter(e=>e.result==="passed").map(e=>e.at));
+    return c.evidence.filter(e=>e.critical===true&&e.at>lastPass);};
   function answer(s,key,ok) {
     s.attempts++;
     if (ok) s.correct++;
@@ -157,8 +166,10 @@ globalThis.Progress = (() => {
   const practiced=(s,l)=>!!s.competencies?.[l.id]?.evidence?.some(e=>e.competency===l.id&&e.result==="passed");
   function competencyState(s,l,now=Date.now()){
     const c=s.competencies?.[l.id];
+    if(criticalErrors(s,l.id).length) return "critical";
     if(practiced(s,l)){
       const passedAt=Math.max(...c.evidence.filter(e=>e.result==="passed").map(e=>e.at));
+      if(c.evidence.some(e=>e.result==="passed"&&e.mode==="retention")) return "retained";
       if(s.cards[l.id]?.due<=now && passedAt<s.cards[l.id].due) return "review";
       return c.evidence.some(e=>e.result==="passed"&&e.mode==="autonomous")?"demonstrated":"guided";
     }
@@ -234,6 +245,6 @@ globalThis.Progress = (() => {
     }
     return {load,save,restore,before:()=>read(key+".before-import"),flush:()=>queue};
   }
-  return {fresh,parse,storage,key,grade,learned,passed,variant,practiced,competencyState,recordEvidence,count,answer,recordLab,award,ready,
+  return {fresh,parse,storage,key,grade,learned,passed,variant,practiced,competencyState,recordEvidence,count,answer,recordLab,award,history,criticalErrors,ready,
     unlocked,percent,due,level:xp=>1+Math.floor(xp/100)};
 })();

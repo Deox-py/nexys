@@ -235,6 +235,19 @@ function caseStudy(l){
  (lang()===0?'<p class="desk-note">'+esc(signal)+'</p><h2>'+esc(q)+'</h2>':'<p>'+esc(pair(l.job))+'</p>')+
  '<details><summary>'+tr("Ver el razonamiento","Ver o raciocínio","Show reasoning")+'</summary><p>'+esc(lang()===0?why:pair(l.how))+'</p></details></section>';
 }
+const ncardState={};
+const NCARD_BY_LESSON={"net-dhcp":"dhcp","net-dns":"dns","net-subnet":"subnet","net-ip":"gateway"};
+function ncardView(id){ncardState[id]??=NetworkCards.fresh(id);return NetworkCards.view(id,ncardState[id],lang())}
+function evidencePanel(l){
+  const m=typeof Practices!=="undefined"&&Practices.matrix[l.id];if(!m)return "";
+  const state=Progress.competencyState(s,l);
+  const labels={guided:tr("Práctica guiada","Prática guiada","Guided practice"),demonstrated:tr("Dominio autónomo","Domínio autônomo","Autonomous mastery"),retained:tr("Retención comprobada","Retenção comprovada","Retention verified"),review:tr("Pendiente de repaso","Revisão pendente","Review due"),critical:tr("Error crítico sin corregir","Erro crítico sem correção","Uncorrected critical error"),revalidate:tr("Pendiente de revalidación","Revalidação pendente","Revalidation pending"),theory:tr("Concepto comprendido","Conceito compreendido","Concept understood"),studying:tr("En estudio","Em estudo","Studying"),"not-started":tr("No iniciado","Não iniciado","Not started")};
+  const hist=Progress.history(s).filter(a=>a.id.endsWith(l.id)).map(a=>`<li>${new Date(a.at).toLocaleDateString()} · +${a.points} XP · ${esc(a.reason)}</li>`).join("");
+  const crit=Progress.criticalErrors(s,l.id).length?`<p class="callout warn" role="alert">${tr("Hay un error crítico registrado: la competencia no se acredita hasta corregirlo, aunque el promedio sea alto.","Há um erro crítico registrado: a competência não é creditada até corrigi-lo, mesmo com média alta.","A critical error is on record: no credit until it is corrected, even with a high average.")}</p>`:"";
+  return `<section class="card" id="evidence-panel"><h2>${tr("Evidencia de la competencia","Evidência da competência","Competency evidence")}</h2>
+   <p><b>${esc(labels[state]||state)}</b> · ${m[2]==="specific"?tr("Práctica con evidencia específica","Prática com evidência específica","Practice with specific evidence"):tr("Laboratorio guiado en contexto; dominio autónomo y retención pendientes","Laboratório guiado em contexto; domínio autônomo e retenção pendentes","Guided lab in context; autonomous mastery and retention pending")}</p>
+   <p>${esc(m[3])}</p>${crit}${hist?`<ul>${hist}</ul>`:""}</section>`;
+}
 function practiceView(l){
   const def=typeof Practices!=="undefined"&&Practices.defs[l.id];
   if(!def)return "";
@@ -340,7 +353,7 @@ function lessonView(){
     <div class="actions">${button(icon("labs")+esc(Labs.view(Labs.create(l.lab),contentLang()).title),"lab",l.lab)}
     <small id="learn-status">${Progress.practiced(s,l)?tr("Laboratorio verificado","Laboratório verificado")+" ✓":""}
     ${Progress.learned(s,l)?tr("Evaluación","Avaliação")+" ✓":""}</small></div>
-  </section>`+lessonDepth(l)+practiceView(l)+quizView(l.quiz)+sessionSummary;
+  </section>`+(NCARD_BY_LESSON[param]?ncardView(NCARD_BY_LESSON[param]):"")+lessonDepth(l)+evidencePanel(l)+practiceView(l)+quizView(l.quiz)+sessionSummary;
 }
 function refreshDiagram(){
   $("#diagram").innerHTML=diagram(page==="lesson"?param:$("#diagram").dataset.diagram,stage,offline);
@@ -460,11 +473,11 @@ function reviewView(){
     </section></div>`;
 }
 function library(){
-  const tabs={cards:tr("Fichas","Fichas"),procedures:tr("Procedimientos","Procedimentos"),glossary:tr("Glosario","Glossário")};
+  const tabs={cards:tr("Fichas","Fichas"),network:tr("Redes V15","Redes V15","Networking V15"),procedures:tr("Procedimientos","Procedimentos"),glossary:tr("Glosario","Glossário")};
   return title(links().learn)+`<div class="actions">${Object.entries(tabs).map(([k,n])=>button(n,"tab",k,k===selectedTab?"primary":"soft")).join("")}
     ${button(tr("Prueba de redes","Prova de redes"),"go","networkQuiz","link")}</div>
     <input id="search" type="search" placeholder="${tr("Buscar","Buscar")}" aria-label="${tr("Buscar","Buscar")}">
-    ${selectedTab==="glossary"?`<div class="glossaryGrid">${Reference.glossary.map(c=>`<details class="card glossaryCard searchable"><summary>${esc(pair(c.title))}</summary><p>${esc(pair(c.what))}</p></details>`).join("")}</div>`:
+    ${selectedTab==="network"?NetworkCards.ids.map(id=>ncardView(id)).join(""):selectedTab==="glossary"?`<div class="glossaryGrid">${Reference.glossary.map(c=>`<details class="card glossaryCard searchable"><summary>${esc(pair(c.title))}</summary><p>${esc(pair(c.what))}</p></details>`).join("")}</div>`:
     `<div class="card list">${(selectedTab==="cards"?Object.keys(specimens).map(id=>Reference.cards.find(x=>x.id===id)):Reference[selectedTab]).map(c=>selectedTab==="cards"?
       button(`<span class="grow"><b>${esc(pair(c.title))}</b><small>${esc(pair(c.what))}</small></span>${icon("right")}`,"card",c.id,"row searchable"):
       `<details class="searchable"><summary>${esc(pair(c.title))}</summary>${c.what?`<p>${esc(pair(c.what))}</p>`:
@@ -504,7 +517,14 @@ function cardView(){
 function networkQuiz(){
   return back("learn")+title(tr("Prueba de redes","Prova de redes"),tr("Aprobación","Aprovação")+" · 6/8")+quizView(Reference.quiz);
 }
+document.addEventListener("input",e=>{const r=e.target.closest("[data-ncard-range]");if(!r)return;
+  ncardState.subnet=NetworkCards.act("subnet",ncardState.subnet,"prefix:"+r.value);
+  const card=r.closest(".network-card");if(card)card.outerHTML=ncardView("subnet");
+  const nr=document.querySelector("[data-ncard-range]");if(nr)nr.focus({preventScroll:true});});
 function studyAction(a,v){
+  if(a==="ncard"){const [id,...rest]=v.split(":");ncardState[id]=NetworkCards.act(id,ncardState[id],rest.join(":"));
+    document.querySelectorAll('[data-ncard="'+id+'"]').forEach(c=>c.outerHTML=ncardView(id));
+    return true}
   if(a==="predict"){
     const [,,,key,,why]=specimens[param],good=Number(v)===key;
     document.querySelectorAll('[data-a="predict"]').forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)));

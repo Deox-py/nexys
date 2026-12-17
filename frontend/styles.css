@@ -312,3 +312,9 @@ summary{cursor:pointer;font-weight:600;padding:15px 0}
   .ws-map button{min-height:98px}
 }
 @media(max-width:370px){#ticket-entry{grid-template-columns:1fr}}
+
+.network-card .chip{border:1px solid var(--border,#333);border-radius:999px;padding:.15rem .6rem}
+.network-card .bits{font-family:ui-monospace,monospace;word-break:break-all;letter-spacing:.08em}
+.network-card .bit-net{color:#c4b5fd;font-weight:700}
+.network-card .bit-host{opacity:.65}
+.network-card input[type=range]{width:100%;min-height:44px}

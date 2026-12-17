@@ -43,6 +43,48 @@ globalThis.Practices = (() => {
         options:[["Sobrescribir producción y mirar","Sobrescrever produção e olhar"],["Restaurar en destino aislado y verificar contenido, permisos e integridad","Restaurar em destino isolado e verificar conteúdo, permissões e integridade"],["Confiar en que la copia terminó bien","Confiar que o backup terminou bem"]], answer:1,
         feedback:["Copia terminada no equivale a recuperación comprobada.","Backup concluído não equivale a recuperação comprovada."] } ] }
   };
+  // P0.5 · Matriz de las 37 competencias: evidencia exigida y estado honesto.
+  // "specific" = práctica propia; "guided-lab" = laboratorio en contexto, solo
+  // acredita práctica guiada; dominio autónomo y retención siguen pendientes.
+  const MATRIX = {
+    "fund-hw":["task",0,"guided-lab","Ordenar procesos y contrastar CPU, memoria y disco antes y después."],
+    "fund-files":["task",1,"guided-lab","Identificar la versión correcta entre homónimos por ruta, fecha y contenido."],
+    "fund-diag":["printer",1,"guided-lab","Aislar una variable con comparación controlada y repetir la tarea original."],
+    "win-user":["ad",0,"guided-lab","Contrastar permisos efectivos y validar acceso mínimo con la cuenta afectada."],
+    "win-process":["task",0,"guided-lab","Reconocer tarea bloqueada, proteger el trabajo y comprobar recuperación."],
+    "win-service":["powershell",0,"guided-lab","Leer estado y eventos, actuar con permiso y verificar servicio y función."],
+    "win-print":["printer",0,"guided-lab","Localizar la cola correcta y confirmar página física sin borrar trabajos ajenos."],
+    "win-cmd":["windows",0,"guided-lab","Guardar salida de interfaz, puerta y nombre; distinguir fallo de red y de servicio."],
+    "net-ip":["network",1,"guided-lab","Elegir siguiente salto local y remoto y justificar la ruta."],
+    "net-subnet":["network",1,"guided-lab","Calcular red, difusión y hosts de una subred nueva; rechazar puerta fuera del bloque."],
+    "net-dhcp":["windows",0,"guided-lab","Identificar la etapa DORA interrumpida y comprobar concesión, puerta y servicio."],
+    "net-dns":["network",0,"guided-lab","Separar NXDOMAIN, timeout y fallo HTTP; repetir consulta y abrir por nombre."],
+    "net-wifi":["network",0,"guided-lab","Comparar dos puestos y ubicaciones; aislar asociación, señal o IP."],
+    "net-vpn":["windows",1,"guided-lab","Comprobar túnel, ruta y resolución interna; validar el recurso autorizado."],
+    "corp-ad":["ad",0,"guided-lab","Comprobar identidad, origen del bloqueo y ausencia de recurrencia."],
+    "corp-mfa":["ad",1,"guided-lab","Gestionar solicitud no reconocida, registrar hora y confirmar recepción."],
+    "corp-m365":["mail",1,"guided-lab","Distinguir cuenta, licencia y aprovisionamiento; probar el buzón web."],
+    "corp-outlook":["mail",0,"guided-lab","Comparar el mismo mensaje en web y escritorio y verificar sincronización."],
+    "corp-remote":["tickets",1,"guided-lab","Pedir consentimiento, delimitar el control remoto y confirmar el fin de sesión."],
+    "desk-itil":["tickets",0,"specific","Clasificar alta e interrupción; justificar prioridad con alcance y alternativa."],
+    "desk-sla":["tickets",0,"specific","Calcular vencimiento con otra hora inicial; avisar sin prometer reparación."],
+    "desk-talk":["tickets",1,"guided-lab","Redactar en PT-BR empatía, pregunta de alcance y próximo contacto."],
+    "desk-record":["tickets",0,"specific","Documentar síntoma, comprobación y responsable; diferenciar escalamiento de cierre."],
+    "linux-infra":["monitor",0,"guided-lab","Relacionar error del cliente con una dependencia y probar el recorrido completo."],
+    "linux-shell":["linux",1,"guided-lab","Encontrar un registro por ruta y extraer el evento sin cambiar archivos."],
+    "linux-perms":["linux",0,"guided-lab","Interpretar propietario, grupo y permisos; quién puede escribir y por qué."],
+    "linux-systemd":["linux",0,"guided-lab","Correlacionar unidad y eventos; comprobar función aunque diga active."],
+    "auto-pipe":["powershell",1,"guided-lab","Filtrar objetos por propiedad y contrastar con muestra manual."],
+    "auto-if":["powershell",1,"guided-lab","Procesar éxitos y fallos sin reutilizar estado; conciliar totales."],
+    "auto-check":["powershell",1,"guided-lab","Detectar alcance excesivo en vista previa y tratar el error sin cambios accidentales."],
+    "ops-baseline":["monitor",0,"guided-lab","Comparar ventanas equivalentes, explicar p95 frente a media y confirmar retorno."],
+    "ops-change":["linux",0,"guided-lab","Contrastar con y sin cambio; aplicar reversión y medir de nuevo."],
+    "ops-restore":["tickets",0,"specific","Seleccionar copia válida, brecha y tiempo; restaurar en prueba y validar contenido."],
+    "soc-cia":["ad",0,"guided-lab","Relacionar evidencia con confidencialidad, integridad o disponibilidad."],
+    "soc-phishing":["monitor",1,"guided-lab","Reconocer señales, reportar por el canal previsto y conservar la referencia."],
+    "soc-siem":["monitor",1,"guided-lab","Correlacionar hora, origen, cuenta y MFA; separar hechos e hipótesis."],
+    "soc-response":["monitor",1,"guided-lab","Preparar relevo con evidencia y responsable; obtener acuse de recibo."]
+  };
   function grade(s, id, answers, now = Date.now()) {
     const def = defs[id];
     if (!def || !Array.isArray(answers)) return { passed:false, xp:0, good:[] };
@@ -54,5 +96,5 @@ globalThis.Practices = (() => {
     });
     return { passed, xp, good };
   }
-  return { defs, grade };
+  return { defs, grade, matrix:MATRIX };
 })();

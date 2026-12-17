@@ -1,5 +1,12 @@
 # NExys — Changelog
 
+## 2026-12-17 — P0.5/P0.6 + piloto V15 redes (Milo)
+- Matriz de las 37 competencias en código (`Practices.matrix`): laboratorio, variante, evidencia exigida y estado honesto; 4 con práctica específica y 33 como laboratorio guiado en contexto, sin falsear dominio autónomo ni retención.
+- Panel de evidencia en cada lección: estado guiada/autónoma/retención/repaso/crítico, requisito y historial con fecha y motivo.
+- Falsas señales cerradas con pruebas: repetir, recargar, importar y cambiar idioma no dan XP; límite 49% sin cinco módulos + evaluación independiente; el repaso no altera exámenes previos; error crítico visible aunque el promedio sea alto.
+- Piloto V15: tarjetas interactivas DHCP DORA/APIPA, DNS caché/NXDOMAIN/timeout, subnetting con bits/CIDR /31 /32 y gateway/salto, con predicción, efecto, explicación y enlace a práctica; en Biblioteca → Redes V15 y en las lecciones de red, ES/PT/EN, sin XP por explorar.
+- Prueba nueva `tests/p05-p06-v15.cjs` en `npm test`.
+
 ## 2026-12-17 — P0: evidencia por competencia (Milo)
 - Corregida la acreditación cruzada: resolver `tickets.0` ya no acredita ITIL, SLA, documentación ni restauración; cada competencia exige evidencia propia (id, rúbrica, caso, semilla, modo, acciones, verificación, resultado).
 - Cuatro prácticas separadas accesibles en su lección con acierto/fallo y explicación ES/PT.
