@@ -1,0 +1,2 @@
+# Estado de referencia — 2026-12-17
+Muse entregó etapa 1.2 en 4817ed3225435d4e255542a186971cbeb118bfb5, rama import/muse-recovery. Run 49906842910 reportó Windows, Android y Cargo check exitosos; esto no demuestra integración del prototipo. Kit Violet: 33 especificaciones y demo HTML, no 33 componentes implementados. Verificar HEAD, inventario de lecciones, integración, persistencia y artefactos antes de actualizar este estado. No declarar disponibilidad sin evidencia.
