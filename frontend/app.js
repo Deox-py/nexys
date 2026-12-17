@@ -22,33 +22,26 @@ const defaultState = () => ({
   quizBest: null,    // mejor puntaje de la evaluacion (0-8)
   cards: {},         // SRS: { id: { interval: dias, due: timestamp } }
   labSolved: false,
-  activeRoute: "networking",
+  activeRoute: "service-desk",
 });
 let state = defaultState();
-let saveTimer = null;
+let saveQueue = Promise.resolve();
 
 function persist() {
-  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* sin almacenamiento */ }
+  state.revision = (state.revision || 0) + 1;
+  const snapshot = JSON.stringify(state);
+  try { localStorage.setItem(LS_KEY, snapshot); } catch {}
   if (tauriInvoke) {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      tauriInvoke("save_progress", { state: JSON.stringify(state) }).catch(() => {});
-    }, 400);
+    saveQueue = saveQueue.then(() => tauriInvoke("save_progress", { state: snapshot })).catch(() => {});
   }
 }
 
 async function loadState() {
-  // 1) Archivo nativo (Tauri) si existe; 2) localStorage; 3) valores por defecto.
-  if (tauriInvoke) {
-    try {
-      const raw = await tauriInvoke("load_progress");
-      if (raw) { state = Object.assign(defaultState(), JSON.parse(raw)); return; }
-    } catch (e) { /* seguir con localStorage */ }
-  }
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if (raw) state = Object.assign(defaultState(), JSON.parse(raw));
-  } catch (e) { /* valores por defecto */ }
+  let disk, local;
+  try { if (tauriInvoke) disk = JSON.parse(await tauriInvoke("load_progress")); } catch {}
+  try { local = JSON.parse(localStorage.getItem(LS_KEY)); } catch {}
+  const latest = !disk || (local?.revision || 0) > (disk.revision || 0) ? local : disk;
+  state = Object.assign(defaultState(), latest);
 }
 
 function addXp(amount, milestone) {
@@ -73,7 +66,7 @@ const I18N = {
     navGlossary: "Glosario", navSettings: "Ajustes", level: "Nivel",
     panelTitle: "Hola, Maick", panelLead: "Tu progreso se guarda automáticamente en este dispositivo.",
     kpiXp: "Experiencia total", kpiLevel: "Nivel actual", kpiStudy: "Minutos de estudio",
-    kpiDue: "Tarjetas para repasar hoy", continueTitle: "Continúa donde quedaste",
+    kpiDue: "Fichas disponibles", continueTitle: "Práctica complementaria",
     continueText: "Lección: Fundamentos de redes — IP, DNS, DHCP y puerta de enlace.",
     continueBtn: "Ir a la lección", routesTitle: "Rutas de aprendizaje",
     routesLead: "Elige una ruta. Networking ya tiene su primera lección completa; las demás muestran su temario.",
@@ -101,7 +94,7 @@ const I18N = {
     navGlossary: "Glossário", navSettings: "Ajustes", level: "Nível",
     panelTitle: "Olá, Maick", panelLead: "Seu progresso é salvo automaticamente neste dispositivo.",
     kpiXp: "Experiência total", kpiLevel: "Nível atual", kpiStudy: "Minutos de estudo",
-    kpiDue: "Cartões para revisar hoje", continueTitle: "Continue de onde parou",
+    kpiDue: "Fichas disponíveis", continueTitle: "Prática complementar",
     continueText: "Lição: Fundamentos de redes — IP, DNS, DHCP e gateway.",
     continueBtn: "Ir para a lição", routesTitle: "Trilhas de aprendizagem",
     routesLead: "Escolha uma trilha. Networking já tem a primeira lição completa; as outras mostram o conteúdo.",
@@ -216,14 +209,12 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
 }
-const dueCards = () => FLASHCARDS.filter((c) => {
-  const s = state.cards[c.id];
-  return !s || s.due <= Date.now();
-});
+
 
 /* ---------- Navegación ---------- */
 const VIEWS = [
   { id: "panel", key: "navPanel" },
+  { id: "career", key: "Service Desk N1" },
   { id: "routes", key: "navRoutes" },
   { id: "lesson", key: "navLesson" },
   { id: "lab", key: "navLab" },
@@ -256,7 +247,7 @@ function renderNav() {
 function go(view) {
   currentView = view;
   renderNav();
-  ({ panel: viewPanel, routes: viewRoutes, lesson: viewLesson, lab: viewLab,
+  ({ panel: viewPanel, career: viewCareer, routes: viewRoutes, lesson: viewLesson, lab: viewLab,
      review: viewReview, glossary: viewGlossary, settings: viewSettings }[view])();
   $("#main").focus({ preventScroll: true });
   window.scrollTo(0, 0);
@@ -264,10 +255,11 @@ function go(view) {
 
 /* ---------- Panel ---------- */
 function viewPanel() {
-  const due = dueCards().length;
+  const due = FLASHCARDS.length;
   $("#main").innerHTML = `
     <h1>${esc(t("panelTitle"))}</h1>
     <p class="lead">${esc(t("panelLead"))}</p>
+    ${n1Summary()}
     <div class="grid">
       <div class="card"><div class="kpi">${state.xp}</div><div class="kpi-label">${esc(t("kpiXp"))} (XP)</div></div>
       <div class="card"><div class="kpi">${levelOf(state.xp)}</div><div class="kpi-label">${esc(t("kpiLevel"))}</div>
@@ -286,6 +278,7 @@ function viewPanel() {
         <button class="btn secondary" id="go-review" type="button">${esc(t("navReview"))} (${due})</button>
       </div>
     </div>`;
+  $("#n1-open").onclick = () => go("career");
   $("#go-lesson").addEventListener("click", () => go("lesson"));
   $("#go-review").addEventListener("click", () => go("review"));
 }
@@ -303,7 +296,7 @@ function viewRoutes() {
           <div class="muted small"><b>${esc(t("modules"))}</b></div>
           <ul>${r.modules.map((m, i) => `<li>${esc(m)}${r.id === "networking" && i === 0 ? " ✓" : ""}</li>`).join("")}</ul>
           <div class="btn-row">
-            ${r.id === "networking"
+            ${r.id === "service-desk" ? `<span class="tag teal">${n1Count(state)*10}% · N1</span>` : r.id === "networking"
               ? `<button class="btn" type="button" data-open-lesson>${esc(t("openLesson"))}</button>`
               : `<span class="tag amber">${esc(t("comingSoon"))}</span>`}
           </div>
@@ -313,7 +306,8 @@ function viewRoutes() {
     const open = () => {
       state.activeRoute = card.dataset.route;
       persist();
-      if (card.dataset.route === "networking") go("lesson");
+      if (card.dataset.route === "service-desk") go("career");
+      else if (card.dataset.route === "networking") go("lesson");
       else toast(card.querySelector(".tag").textContent + ": " + t("comingSoon"));
     };
     card.addEventListener("click", open);
@@ -554,6 +548,9 @@ function runCommand(raw, print) {
   } else if (cmd === "clear" || cmd === "cls") {
     $("#term-out").innerHTML = "";
   } else if (cmd === "ipconfig") {
+    if (parts.length > 2 || !["", "/all", "/renew", "/release", "/flushdns"].includes(arg)) {
+      print("Uso: ipconfig [/all | /renew | /release | /flushdns]", "err"); return;
+    }
     if (arg === "/renew") {
       if (lab.broken) {
         lab.broken = false; lab.gatewayVerified = false; lab.dnsVerified = false;
@@ -564,6 +561,8 @@ function runCommand(raw, print) {
       } else print("La configuración ya es válida (192.168.1.50). Nada que renovar.");
     } else if (arg === "/release") {
       lab.broken = true; lab.gatewayVerified = false; lab.dnsVerified = false;
+      lab.diagnosed = false;
+      $("#lab-status").textContent = "Estado: sin IP válida";
       print("Configuración liberada. El equipo quedó sin IP válida (APIPA al reconectar).");
     } else if (arg === "/flushdns") {
       print("Caché de resolución DNS vaciada correctamente.");
@@ -704,7 +703,7 @@ async function viewSettings() {
   $("#reset-btn").addEventListener("click", () => {
     if (!confirm(t("resetConfirm"))) return;
     const lang = state.lang;
-    state = defaultState(); state.lang = lang;
+    state = { ...defaultState(), lang, revision: state.revision || 0 };
     lab.broken = true; lab.hintsUsed = 0; lab.diagnosed = false; lab.gatewayVerified = false; lab.dnsVerified = false;
     persist(); renderSidebar(); go("panel");
   });
