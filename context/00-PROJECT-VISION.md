@@ -1,0 +1,2 @@
+# Visión
+NExys existe para que Maick estudie diariamente y consiga empleo IT. Éxito: una unidad completa accesible, práctica útil, progreso persistente y siguiente paso claro. No medir éxito por líneas de código. Entregar incrementos instalables; ampliar mientras el usuario estudia.
