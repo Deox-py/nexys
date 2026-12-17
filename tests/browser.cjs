@@ -209,7 +209,7 @@ async function exercise(browser, [width, height], language) {
     assert.equal(await ui("lab","tickets").isVisible(),true);
     await main.locator("#lab-find").fill("");
     assert.equal(await ui("hub").count(),13);
-    for(const [id,action] of [[["guided","g-pick"],["deep911","deep-pick"],["interviewpt","i-pick"]]){
+    for(const [id,action] of [["guided","g-pick"],["deep911","deep-pick"],["interviewpt","i-pick"]]){
       await click("hub",id);
       if(id==="noclive")await click("noc-var","wan");
       await click(action,"1");
