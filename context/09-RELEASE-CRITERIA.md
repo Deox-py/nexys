@@ -1,0 +1,2 @@
+# Lanzamiento
+Bloqueantes: no abre, lección inaccesible, error educativo grave, pérdida de progreso, laboratorio imposible, evaluación sustancialmente incorrecta. Prueba mínima: abrir, continuar, estudiar, interactuar, practicar, evaluar, cerrar y reabrir conservando progreso. Verificar Windows/Android según alcance. Publicar primera unidad útil sin esperar currículo completo. Registrar defectos cosméticos y mejoras futuras sin bloquear.
