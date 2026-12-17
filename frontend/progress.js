@@ -28,7 +28,10 @@ globalThis.Progress = (() => {
     if (s.parity && (!object(s.parity)||!object(s.parity.done)||!object(s.parity.checks)||!object(s.parity.scores))) throw Error("academy");
     if(s.schema===2 && !s.name.trim()) s.name="Maick";
     for (const [key,p] of [...Object.entries(s.portfolio),...Object.entries(s.variants)]) {
-      if (!Labs.ids.includes(key.split(".")[0]) || !object(p) || !natural(p.seed) || typeof p.es!=="string" || typeof p.pt!=="string" || !natural(p.time)) throw Error("evidence");
+      const [id,variantId]=key.split(".");
+      if (!Labs.ids.includes(id) || !object(p) || !natural(p.seed) || !natural(p.time) ||
+          ![p.es,p.pt].every(v=>typeof v==="string"&&v.trim()) ||
+          (variantId!==undefined && key!==id+"."+p.seed%2)) throw Error("evidence");
     }
     function validLab(id,l) {
       if (!object(l) || !Labs.ids.includes(id) || l.id!==id || !natural(l.seed) || (l.commandHistory!==undefined&&(!Array.isArray(l.commandHistory)||l.commandHistory.length>8||!l.commandHistory.every(x=>typeof x==="string"&&x.length<=220)))) throw Error("lab");
@@ -43,17 +46,23 @@ globalThis.Progress = (() => {
         validLab(Assessment.ids[e.answers.length],e.lab);
         if(e.lab.seed!==Assessment.variant(e,e.answers.length)) throw Error("case mismatch");
       }
-      if(e.protocol!==1){s.previousExam=e;s.exam=null}
-      else if(typeof e.attempt!=="string" || !e.attempt || (e.answers.length<6 && e.lab.attempt!==e.attempt) || !Array.isArray(e.evidence)||e.evidence.length!==Math.min(e.answers.length,6))throw Error("evidence");
+      if(e.protocol===undefined||e.protocol===1){s.previousExam=e;s.exam=null}
+      else {
+        if(!Assessment.verified(e)||!Array.isArray(e.events)) throw Error("exam evidence");
+        if(e.answers.length<6){
+          const lab=Assessment.replay(e,e.answers.length,e.events);
+          if(!lab||lab.steps!==e.lab.steps||e.lab.attempt!==e.attempt)throw Error("attempt mismatch");
+          // Reconstruct operational state from this attempt, never imported flags.
+          e.lab=lab;
+        }else if(e.lab!==null||e.events.length)throw Error("unexpected lab");
+      }
     }
-    for(const entry of [s.exam,...s.results]){
-      if(!entry || entry.evidence===undefined)continue;
-      if(!Array.isArray(entry.evidence) || entry.evidence.length!==Math.min(6,entry.answers.length)) throw Error("report");
-      entry.evidence.forEach((p,i)=>{
-        if(!entry.answers[i] && p===null)return;
-        if(!entry.answers[i] || !p || p.id!==Assessment.ids[i] || p.seed!==Assessment.variant(entry,i) || !natural(p.steps)|| !p.steps ||
-           ![p.es,p.pt,p.en].every(x=>typeof x==="string" && x.length>0)) throw Error("exam proof");
-      });
+    const seen=new Set(s.exam?[s.exam.attempt]:[]);
+    for(const r of s.results){
+      // Older builds saved a score but no reproducible chain of actions.
+      if(r.protocol===undefined||r.protocol===1)continue;
+      if(!Assessment.verified(r)||seen.has(r.attempt))throw Error("invalid or reused exam");
+      seen.add(r.attempt);
     }
     // Preserve old achievements, including n1v1-* and the old quiz record, separately.
     // An old pass is not equivalent to a fresh, independent practical exam.
@@ -101,7 +110,7 @@ globalThis.Progress = (() => {
   const passed=(s,l)=>learned(s,l)&&practiced(s,l);
   const count=(s,m)=>m.lessons.filter(l=>passed(s,l)).length;
   const ready=s=>Course.slice(0,5).every(m=>count(s,m)===m.lessons.length);
-  const unlocked=s=>ready(s)&&s.results.some(r=>Assessment.score(r.answers).passed);
+  const unlocked=s=>ready(s)&&s.results.some(r=>Assessment.verified(r)&&Assessment.score(r.answers).passed);
   function percent(s) {
     const all=Course.reduce((v,m)=>v+(m.end-m.start)*count(s,m)/m.lessons.length,0);
     const first=Course.slice(0,5).reduce((v,m)=>v+(m.end-m.start)*count(s,m)/m.lessons.length,0);
@@ -109,7 +118,7 @@ globalThis.Progress = (() => {
   }
   const due=(s,now=Date.now())=>Course.flatMap(m=>m.lessons).filter(l=>s.cards[l.id]?.due<=now);
   function storage(local,invoke,notice=()=>{}) {
-    let queue=Promise.resolve(), rev=0;
+    let queue=Promise.resolve(), rev=0, lastLocal;
     const read=k=>{try{return local.getItem(k)}catch{return null}};
     async function load(){
       const values=[read(key),read(key+".bak")];
@@ -135,9 +144,10 @@ globalThis.Progress = (() => {
       try {
         const old=read(key);
         if (old) {
-          try { parse(old);local.setItem(key+".bak",old); } catch {}
+          try { if(old!==lastLocal)parse(old);local.setItem(key+".bak",old); } catch {}
         }
         local.setItem(key,snap);
+        lastLocal=snap;
         cached=true;
       } catch {}
       if(!invoke){notice(cached?"ok":"failed");return Promise.resolve(cached)}

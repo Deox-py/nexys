@@ -5,7 +5,8 @@ function shuffled(values){
   return v;
 }
 function quizView(items){
-  return `<section class="card" id="assessment"><h2>${tr("Comprueba lo aprendido","Verifique o aprendizado")}</h2><form id="quiz">
+  return `<section class="card" id="assessment"><h2>${tr("Comprueba lo aprendido","Verifique o aprendizado")}</h2>
+    <small>${tr("Práctica guiada. La resolución autónoma se evalúa por separado.","Prática guiada. A resolução autônoma é avaliada separadamente.","Guided practice. Independent work is assessed separately.")}</small><form id="quiz">
     ${items.map((q,i)=>`<fieldset><legend>${i+1}. ${esc(pair(q.q))}</legend>
       ${shuffled(q.options.map((_,i)=>i)).map(j=>`<label class="choice"><input type="radio" name="q${i}" value="${j}" required> ${esc(pair(q.options[j]))}</label>`).join("")}
       <div id="feedback${i}"></div></fieldset>`).join("")}
@@ -13,6 +14,9 @@ function quizView(items){
     <div id="result" role="status" tabindex="-1"></div></section>`;
 }
 function gradeQuiz(data){
+  const form=$("#quiz");
+  if(!form || form.dataset.submitted==="yes")return;
+  form.dataset.submitted="yes";
   const l=lesson(param), quiz=l?l.quiz:Reference.quiz;
   const answers=quiz.map((_,i)=>Number(data.get("q"+i)??-1));
   const old=s.xp;
@@ -78,7 +82,7 @@ function sandbox(state,exam){
   const v=Labs.view(state,contentLang());
   const prompt=({windows:"C:\\Users\\N1>",powershell:"PS C:\\Suporte>",linux:"n1@host:~$",auto:"logs $"})[state.id];
   const action=(a,i)=>button(esc(a.label),"act",a.id,"soft");
-  const done=v.done?`<div class="callout success"><b>${tr("Verificado","Verificado")} ✓</b><p>${esc(v.evidence)}</p></div>`:"";
+  const done=exam&&state.policyViolation?`<p class="callout warn" role="alert">${tr("Decisión incorrecta. Puedes continuar el diagnóstico, pero este caso ya no acredita dominio en el intento actual.","Decisão incorreta. Continue o diagnóstico, mas este caso não comprova domínio nesta tentativa.","Incorrect decision. You may continue, but this case can no longer earn credit on this attempt.")}</p>`:v.done?`<div class="callout success"><b>${tr("Verificado","Verificado")} ✓</b><p>${esc(v.evidence)}</p></div>`:"";
   return (exam?`<h2>${esc(v.title)}</h2>`:title(esc(v.title),tr("Simulación local","Simulação local")+" · "+v.steps+tr(" acciones"," ações")))+
     `<section class="card sandbox">
      <div class="eyebrow">${tr("Objetivo","Objetivo")}</div><p class="intro">${esc(v.goal)}</p><p>${esc(v.context)}</p>
@@ -88,7 +92,7 @@ function sandbox(state,exam){
      ${v.placeholder?`<form id="command" class="command"><input aria-label="${esc(v.placeholder)}" name="text" placeholder="${esc(v.placeholder)}" maxlength="220" spellcheck="false" autocomplete="off" autocapitalize="off" required><button class="primary">${tr("Enviar","Enviar")}</button></form>`:""}
      <div class="actions">${v.actions.filter(a=>state.id!=="task"||!["cpu","ram"].includes(a.id)).map(action).join("")}</div>${done}
      <div class="actions">${exam?
-       (v.done?button(tr("Entregar evidencia","Entregar evidência"),"submitExam"):button(tr("Omitir y marcar como fallo","Pular e marcar como erro"),"skip","","link")):
+       (v.done&&state.policyViolation?button(tr("Terminar caso sin crédito","Concluir caso sem crédito","Finish without credit"),"submitExam"):v.done?button(tr("Entregar evidencia","Entregar evidência"),"submitExam"):button(tr("Omitir y marcar como fallo","Pular e marcar como erro"),"skip","","link")):
        (v.done&&fromLesson?button(tr("Volver a la lección","Voltar à aula"),"lesson",fromLesson):"")+
        button(tr("Reiniciar caso","Reiniciar caso"),"reset","","link")+button(tr("Otra variante","Outra variante"),"variant","","link")}</div>
     </section>`;
@@ -96,7 +100,7 @@ function sandbox(state,exam){
 function labAction(action,input=""){
   const exam=page==="exam";
   const old=exam?s.exam.lab:s.labs[param];
-  const now=Labs.act(old,action,input);
+  const now=exam?Assessment.act(s,action,input):Labs.act(old,action,input);
   const view=Labs.view(now,contentLang());
   if(view.error){const key="lab."+now.id;s.errors[key]=(s.errors[key]||0)+1}
   if(exam){

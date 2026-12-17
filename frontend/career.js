@@ -103,10 +103,67 @@ globalThis.Assessment=(()=>{
     return {percent,passed:answers.length===10 && percent>=80 && critical.every(i=>answers[i]===true)};
   }
   function start(s,seed){
-    if(!Progress.ready(s)||s.exam) return false;
+    if(!Progress.ready(s)||s.exam||!Number.isSafeInteger(seed)||seed<0||seed>99999) return false;
     const attempt=seed+"-"+Date.now()+"-"+Math.random().toString(36).slice(2);
-    s.exam={seed,protocol:1,attempt,answers:[],evidence:[],lab:{...Labs.create(ids[0],seed*2),attempt}};
+    s.exam={seed,protocol:2,attempt,answers:[],evidence:[],decisions:[],events:[],lab:{...Labs.create(ids[0],seed*2),attempt}};
     return true;
+  }
+  // Practice can be retried freely. In an independent case a wrong operational
+  // decision cannot be erased by selecting the other action afterwards.
+  const decisions={
+    ad:["phone","portal","unlock","code","reset"],
+    mail:["online","auth","delete"],
+    printer:["resume","cable","purge"],
+    tickets:["a","b","promise","close","erp","vpn","submit"]
+  };
+  function step(lab,action,input){
+    const next=Labs.act(lab,action,input);
+    if(next.error && decisions[lab.id]?.includes(action)) next.policyViolation=true;
+    return next;
+  }
+  function act(s,action,input=""){
+    const e=s.exam,lab=e.lab;
+    const next=step(lab,action,input);
+    // Never copy arbitrary failed text into a backup. An empty rejected
+    // submission replays the failure without exposing the original input.
+    e.events.push([action,action==="submit"&&!next.error?input.trim().replace(/\s+/g," "):""]);
+    e.lab=next;
+    return next;
+  }
+  function replay(e,i,events){
+    if(!Array.isArray(events))return null;
+    let lab={...Labs.create(ids[i],variant(e,i)),attempt:e.attempt};
+    for(const row of events){
+      if(!Array.isArray(row)||row.length!==2)return null;
+      const [action,input]=row;
+      if(typeof input!=="string"||input.length>220||typeof action!=="string")return null;
+      if(action!=="submit" && (input!==""||!Labs.view(lab,0).actions.some(a=>a.id===action)))return null;
+      lab=step(lab,action,input);
+      if(lab.error && input!=="")return null;
+    }
+    return lab;
+  }
+  // A local backup is not a signed certificate. Replay checks internal
+  // consistency even when a user imports a JSON from another device.
+  function verified(e){
+    if(e?.protocol!==2||typeof e.attempt!=="string"||!e.attempt||!Array.isArray(e.answers)||
+       !Number.isInteger(e.seed)||e.seed<0||e.seed>99999||e.answers.length>10||
+       !Array.isArray(e.evidence)||e.evidence.length!==Math.min(6,e.answers.length)||
+       !Array.isArray(e.decisions)||e.decisions.length!==Math.max(0,e.answers.length-6))return false;
+    return e.answers.every((answer,i)=>{
+      if(typeof answer!=="boolean")return false;
+      if(i>=6){
+        const d=e.decisions[i-6],q=question(e,i,0);
+        return d?.attempt===e.attempt && d.index===i && Number.isInteger(d.choice) &&
+          d.choice>=0 && d.choice<q.options.length && answer===(d.choice===q.answer);
+      }
+      const p=e.evidence[i];
+      if(!answer)return p===null;
+      if(p?.attempt!==e.attempt||p.seed!==variant(e,i)||p.id!==ids[i])return false;
+      const lab=replay(e,i,p.events);
+      if(!lab || !lab.steps || lab.steps!==p.steps || lab.policyViolation || !Labs.view(lab,0).done)return false;
+      return ["es","pt","en"].every((key,n)=>p[key]===Labs.view(lab,n).evidence);
+    });
   }
   const enText=t=>globalThis.EN_REF?.[t]??t;
   function interview(index,lang){
@@ -133,18 +190,30 @@ globalThis.Assessment=(()=>{
   }
   function submit(s,value,now=Date.now()){
     const e=s.exam;
-    if(!e || !Progress.ready(s)) return false;
+    if(!e || !Progress.ready(s) || !verified(e)) return false;
     const i=e.answers.length;
-    const complete=i<ids.length && e.lab.id===ids[i] && e.lab.seed===variant(e,i) && e.lab.attempt===e.attempt && e.lab.steps>0 && Labs.view(e.lab,0).done===true;
-    const ok=i<ids.length?value!==null && complete && !e.lab.policyViolation:
-      value===question(e,i,0).answer;
-    if(i<ids.length && !complete && value!==null) return false;
-    if(i<ids.length) e.evidence.push(ok?{id:e.lab.id,seed:e.lab.seed,steps:e.lab.steps,es:Labs.view(e.lab,0).evidence,pt:Labs.view(e.lab,1).evidence,en:Labs.view(e.lab,2).evidence}:null);
+    let ok;
+    if(i<ids.length){
+      if(value!==true && value!==null)return false;
+      const lab=replay(e,i,e.events);
+      if(value!==null && (!lab||!lab.steps||lab.steps!==e.lab.steps||e.lab.id!==lab.id||
+          e.lab.seed!==lab.seed||e.lab.attempt!==e.attempt||!Labs.view(lab,0).done||!Labs.view(e.lab,0).done))return false;
+      ok=value!==null && !lab.policyViolation && !e.lab.policyViolation;
+      e.evidence.push(ok?{id:lab.id,seed:lab.seed,steps:lab.steps,attempt:e.attempt,events:e.events,
+        es:Labs.view(lab,0).evidence,pt:Labs.view(lab,1).evidence,en:Labs.view(lab,2).evidence}:null);
+      e.events=[];
+    }else{
+      const q=question(e,i,0);
+      if(value?.attempt!==e.attempt||value.index!==i||!Number.isInteger(value.choice)||
+         value.choice<0||value.choice>=q.options.length)return false;
+      ok=value.choice===q.answer;
+      e.decisions.push({attempt:e.attempt,index:i,choice:value.choice});
+    }
     Progress.answer(s,"exam."+i,ok);
     e.answers.push(ok);
     const next=e.answers.length;
     if(next===10){
-      const result={time:now,answers:e.answers,seed:e.seed,evidence:e.evidence};
+      const result={time:now,protocol:e.protocol,attempt:e.attempt,answers:e.answers,seed:e.seed,evidence:e.evidence,decisions:e.decisions};
       s.results.unshift(result);
       if(score(result.answers).passed) {
         s.passes++;
@@ -154,5 +223,5 @@ globalThis.Assessment=(()=>{
     }else e.lab=next<ids.length?{...Labs.create(ids[next],variant(e,next)),attempt:e.attempt}:null;
     return true;
   }
-  return {ids,labels,critical,score,variant,start,question,submit,interview};
+  return {ids,labels,critical,score,variant,start,act,replay,verified,question,submit,interview};
 })();

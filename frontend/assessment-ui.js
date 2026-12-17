@@ -12,13 +12,17 @@ function rubric(result){
    }).join("")}</section>`;
 }
 function careerView(){
-  const passed=Progress.unlocked(s),ready=Progress.ready(s),last=s.results[0];
+  const passed=Progress.unlocked(s),ready=Progress.ready(s),last=s.results.find(Assessment.verified);
+  const legacy=s.results.filter(r=>r.protocol!==2);
   const next=suggested();
   const heading=passed?tr("Preparación profesional","Preparação profissional"):tr("Evaluación de empleabilidad","Avaliação de empregabilidade");
   return title(heading,"Service Desk N1 · Brasil")+
     `<section class="card"><h2>${passed?tr("Hito del 50% aprobado","Marco de 50% aprovado"):tr("Prueba práctica independiente","Prova prática independente")}</h2>
       <p>${tr("Completa los primeros cinco módulos. Para alcanzar el 50% resuelve al menos 8 de 10 casos y todas las competencias críticas. Cada intento usa nuevos escenarios sin reutilizar los logros del curso.","Conclua os cinco primeiros módulos. Para chegar a 50%, resolva pelo menos 8 dos 10 casos e todas as competências críticas. Cada tentativa usa novos cenários sem reaproveitar conquistas do curso.")}</p>
-      <p>${tr("En el examen, solicitar un código MFA o restablecer una clave sin permiso invalida Identidad, incluso si después recuperas la cuenta.","Na prova, pedir código MFA ou redefinir senha sem permissão reprova Identidade, mesmo se depois recuperar a conta.","In the exam, asking for an MFA code or resetting a password without permission fails Identity, even if access is recovered.")}</p>
+      <p>${tr("Verifica antes de intervenir. Pedir un código MFA, actuar sin permiso, elegir una reparación equivocada o registrar datos incorrectos invalida el caso, aunque lo corrijas. Las decisiones se entregan una sola vez.","Verifique antes de intervir. Pedir código MFA, agir sem permissão, escolher um reparo errado ou registrar dados incorretos reprova o caso, mesmo que você corrija depois. Cada decisão é enviada uma única vez.","Verify before intervening. Requesting an MFA code, acting without permission, selecting the wrong repair or submitting inaccurate records fails the case even after correction. Each decision is final.")}</p>
+      ${legacy.length||s.previousExam?`<details><summary>${tr("Historial anterior","Histórico anterior","Earlier records")}</summary>
+        <p>${tr("Conservamos los resultados previos y tus XP. Para acreditar autonomía necesitas un nuevo intento con acciones verificables.","Preservamos os resultados anteriores e seus XP. Para demonstrar autonomia é necessária uma nova tentativa com ações verificáveis.","Previous results and XP are preserved. Demonstrating autonomy requires a fresh attempt with verifiable actions.")}</p>
+        ${legacy.map(r=>`<p>${new Date(r.time).toLocaleDateString(document.documentElement.lang)} · ${Assessment.score(r.answers).percent}%</p>`).join("")}</details>`:""}
       <div class="actions">${ready?button(s.exam?tr("Continuar prueba","Continuar prova"):last?tr("Nuevo intento","Nova tentativa"):tr("Comenzar evaluación","Iniciar avaliação"),"start"):
       button(icon("lock")+tr("Continuar la ruta","Continuar a trilha"),"lesson",next.id)}
       ${button(tr("Simular entrevista","Simular entrevista"),"interview",Math.floor(Math.random()*20),"soft")}</div></section>`+
@@ -43,7 +47,8 @@ function professional(){
 }
 function choices(q,a){
   return `<section class="card"><div class="eyebrow">${esc(q.title)}</div><h2>${esc(q.q)}</h2>
-    ${shuffled(q.options.map((_,i)=>i)).map(i=>button(esc(q.options[i]),a,i,"choice option")).join("")}</section>`;
+    ${shuffled(q.options.map((_,i)=>i)).map(i=>button(esc(q.options[i]),a,
+      a==="decision"?JSON.stringify({attempt:s.exam.attempt,index:s.exam.answers.length,choice:i}):i,"choice option")).join("")}</section>`;
 }
 function interviewView(){
   const i=Number(param),q=Assessment.interview(i,contentLang());
@@ -68,6 +73,6 @@ function careerAction(a,v){
   }
   if(!s.exam||!["decision","skip","submitExam"].includes(a))return;
   if(a==="skip"&&!confirm(tr("¿Dejar este caso sin aprobar?","Deixar este caso sem aprovação?")))return;
-  const val=a==="skip"?null:a==="decision"?Number(v):true;
+  const val=a==="skip"?null:a==="decision"?JSON.parse(v):true;
   if(Assessment.submit(s,val)){save();go(s.exam?"exam":"career")}
 }

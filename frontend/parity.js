@@ -52,7 +52,7 @@ function workshiftView(){
     return title("WorkShift",tr("Turno completado","Turno concluído","Shift complete"))+pCard(tr("Rúbrica del turno","Rubrica do turno","Shift rubric"),
       rubricBars([[tr("Diagnóstico","Diagnóstico","Diagnosis"),catPct("diag")],[tr("Comunicación PT","Comunicação PT","PT communication"),catPct("comm")],[tr("Seguridad/procedimiento","Segurança/procedimento","Safety/procedure"),catPct("safety")],[tr("Documentación","Documentação","Documentation"),catPct("doc")]])+
       `<p><b>${pct}%</b> · ${wsCrit?tr("Error crítico: turno reprobado aunque el porcentaje alcance.","Erro crítico: turno reprovado mesmo com percentual suficiente.","Critical error: shift failed even if the score is enough."):ok?tr("Handover listo para entregar.","Handover pronto para entregar.","Handover ready."):tr("Repite reforzando prioridades P1–P3.","Repita reforçando prioridades P1–P3.","Retry, reinforcing P1–P3 priorities.")}</p>
-       <p><i>Handover: P1 escalado com evidências; conta desbloqueada após verificação; impressora testada com o usuário.</i></p>
+       ${ok?`<p><i>${tr("Ejemplo de relevo","Exemplo de passagem de turno","Example handover")} · P1 escalado com evidências. Acesso e impressão validados pelo usuário.</i></p>`:""}
        <div class="actions">${pBtn(tr("Repetir turno","Repetir turno","Repeat shift"),"ws-reset")}</div>`);
   }
   const t=WS[wsStep];
@@ -236,7 +236,7 @@ function finalexamView(){
     const good=Object.values(fByBlock).reduce((a,b)=>a+b,0),pct=Math.round(good/FINAL.length*100);
     const ok=pct>=80&&rows.every(r=>r[1]>=75)&&!fCrit;
     return title(tr("Examen final NOC","Exame final NOC","NOC final exam"),tr("Veredicto","Veredito","Verdict"))+
-      pCard(ok?tr("Listo para empezar a postularte a NOC N1","Pronto para começar a se candidatar a NOC N1","Ready to start applying for NOC N1"):tr("Aún no: refuerza los bloques débiles","Ainda não: reforce os blocos fracos","Not yet: reinforce weak blocks"),
+      pCard(ok?tr("Prueba teórica NOC superada","Prova teórica NOC aprovada","NOC theory test passed"):tr("Aún no: refuerza los bloques débiles","Ainda não: reforce os blocos fracos","Not yet: reinforce weak blocks"),
       rubricBars(rows)+`<p><b>${pct}%</b> · ${tr("80% global, 75% por bloque, errores críticos reprueban. Aprobar no garantiza empleo.","80% geral, 75% por bloco, erros críticos reprovam. Aprovar não garante emprego.","80% overall, 75% per block, critical errors fail. Passing does not guarantee a job.")}</p>
       <div class="actions">${pBtn(tr("Repetir examen","Repetir exame","Retake exam"),"f-reset")}</div>`);
   }
@@ -341,6 +341,16 @@ function auditView(){
     `<section class="card list"><h2>${tr("Camino a NOC · módulos 0–11","Camino a NOC · módulos 0–11","Path to NOC · modules 0–11")}</h2>${mods.map(([n,a,b])=>`<div class="row"><span class="tile">${n}</span><span class="grow"><b>${a}</b></span><strong>${b}</strong></div>`).join("")}</section>`+
     `<section class="card list">${rows.map(([a,b])=>`<div class="row"><span class="grow"><b>${a}</b></span><strong>${b}</strong></div>`).join("")}</section>`+
     pCard(tr("Exportar evidencias","Exportar evidências","Export evidence"),`<div class="actions">${pBtn(tr("Exportar progreso JSON","Exportar progresso JSON","Export progress JSON"),"go","settings")}</div>`);
+}
+
+// A restore must never carry decisions from a different profile into this one.
+function resetAcademy(){
+  wsStep=0;wsCats={};wsCrit=false;wsMsg="";
+  custStep=0;custScore=0;custCrit=false;custMsg="";
+  nocVar=null;nocStep=0;nocScore=0;nocCrit=false;
+  gStep=0;gScore=0;gMsg="";gHelp=false;
+  diagId="dns";diagStep=0;deepStep=0;deepScore=0;deepCrit=false;deepMsg="";
+  fStep=0;fByBlock={};fCrit=false;iStep=0;iScore=0;iCrit=false;
 }
 
 /* ---------- Actions ---------- */

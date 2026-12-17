@@ -17,3 +17,7 @@ Se ejecutaron en Windows las pruebas de contenido, motores, N1, traducciones her
 ## Pendientes del siguiente bloque
 
 El workflow de `340645a` solo responde a push en main o inicio manual. No hay compilación de ese SHA. Se está preparando una ejecución experimental en esta rama, con pruebas antes del empaquetado. La revisión adicional detectó que era posible importar una matriz de aciertos sin prueba del intento. Cerrar esa brecha antes de certificar el hito del 50 %, comprobar tickets y variantes, actualizar los informes y verificar los artefactos. La fuente del último SHA es `git log -1 --format=%H` y debe coincidir con el SHA del run en GitHub.
+
+## Verificación de competencias
+
+Se corrigió la aceptación de aciertos importados sin respaldo. En el protocolo 2, Assessment.verified reproduce los eventos de cada laboratorio acreditado. Las decisiones están vinculadas a un intento y una posición. El historial anterior continúa disponible sin sustituir esta prueba. La práctica y el examen se contabilizan por separado. Se hicieron pruebas negativas de relleno de tickets, reenvíos y evidencias ajenas. Las pruebas de contenido, motores, N1, inglés heredado, Academia y renderizado inicial pasaron localmente. Se volvió a validar el progreso instalado en modo lectura. Falta contrastar la compilación en Actions.

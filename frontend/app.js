@@ -168,13 +168,14 @@ async function backup(a){
       const raw=a==="undo"?store.before():json.value;
       const next=Progress.parse(raw);
       if(!confirm(tr("¿Restaurar esta copia? Se conservará una copia anterior.","Restaurar esta cópia? Uma cópia anterior será preservada.")+" ("+next.xp+" XP)"))return;
-      s=store.restore(s,raw);status="";save();go("home");
+      s=store.restore(s,raw);resetAcademy();fromLesson="";status="";save();go("home");
     }
   }catch{err.textContent=tr("Operación fallida. Comprueba el JSON, la versión y el espacio disponible.","Falha na operação. Verifique o JSON, a versão e o espaço disponível.")}
 }
 document.addEventListener("click",event=>{
   const b=event.target.closest("button[data-a]");
   if(!b)return;
+  if(!b.isConnected || b.disabled)return;
   const {a,v}=b.dataset;
   if(a==="go")return go(v);
   if(a==="language"){s.lang=v;save();return render(false)}
